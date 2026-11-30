@@ -15,7 +15,8 @@ html = html.split('/*__SITE__*/').join(SITE);            // todas las aparicione
 if (launched) html = html.replace('<meta name="robots" content="noindex">\n', '<link rel="canonical" href="' + SITE + '">\n');
 html = sub(html, '/*__CSS__*/', r('src/style.css'));
 html = sub(html, '/*__THREE__*/', r('vendor/three.min.js'));
-html = sub(html, '/*__JS__*/', '"use strict";\n' + js.replace('const GS = {};', 'const GS = {};\nGS.LOGO = "' + logo + '";\nGS.MODELS = ' + JSON.stringify(models) + ';'));
+const thumbs = {}; if (fs.existsSync(path.join(__dirname, 'assets/thumbs'))) fs.readdirSync(path.join(__dirname, 'assets/thumbs')).filter(f => /\.jpg$/.test(f)).forEach(f => { thumbs[f.replace('.jpg', '')] = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(__dirname, 'assets/thumbs', f)).toString('base64'); });
+html = sub(html, '/*__JS__*/', '"use strict";\n' + js.replace('const GS = {};', 'const GS = {};\nGS.LOGO = "' + logo + '";\nGS.MODELS = ' + JSON.stringify(models) + ';\nGS.THUMBS = ' + JSON.stringify(thumbs) + ';'));
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist/index.html'), html);
 fs.writeFileSync(path.join(__dirname, 'index.html'), html);   // copia en la raíz: es la que se publica

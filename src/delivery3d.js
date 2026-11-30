@@ -42,6 +42,12 @@ GS.Delivery3D = (() => {
 
   /* ---------- fábricas por tipo de objeto ---------- */
   const CARS = [0x4a78c8, 0xc84a4a, 0x8a94a2, 0xeeeeee, 0x3f9a84], TRUCKS = [0xf2f2f2, 0x2e90d8, 0xf0a020, 0x3bb54a], SHIRT = [0xe10600, 0x2e90d8, 0xf5c518, 0x3bb54a, 0xf2f2f2, 0x8a3fc0], SKINC = [0xe0ac7e, 0xc68a5c, 0xf0c8a0], HAIR = [0x2a1c12, 0x4a3424, 0x15151a, 0xb08040];
+  const NPC_ROPA = [0xe10600, 0x2e90d8, 0xf5c518, 0x3bb54a, 0xf2f2f2, 0x8a3fc0, 0xf07020, 0x23232b], NPC_PANT = [0x2f3d5c, 0x3a3a42, 0x6a5a48, 0x1f2a44, 0x8a8e98], NPC_PELO = [0x2a1c12, 0x4a3424, 0x15151a, 0xb08040, 0xc8c8cc, 0x7a3a1c];
+  function person(v, ci) {      /* peatón de Blender (gente_a..d) con la ropa, el pantalón, el pelo y la piel de color según ci; null si todavía no está el modelo */
+    if (!(GS.MODELS && GS.MODELS.gente)) return null; const all = model('gente'), k = 'abcd'[v % 4], root = all.userData.by['gente_' + k]; if (!root) return null;
+    const C = { npc_ropa: NPC_ROPA[ci % 8], npc_pant: NPC_PANT[(ci * 3 + v) % 5], npc_pelo: k === 'd' ? 0xc8c8cc : NPC_PELO[(ci + v) % 6], npc_piel: SKINC[ci % 3], npc_detalle: NPC_ROPA[(ci + 3) % 8] };
+    const u = { legs: [], arms: [] }; root.traverse(x => { if (x.isMesh && C[x.material.name] != null) x.material = mat(C[x.material.name]); if (x.name.indexOf(k + '_pierna') === 0) u.legs.push(x); if (x.name.indexOf(k + '_brazo') === 0) u.arms.push(x); });
+    const g = new T.Group(); g.add(root); root.position.set(0, 0, 0); g.userData = u; g.userData.rot = true; return g; }
   const wheel = (g, x, z, r) => { const w = M(cyl(r, 0.16, 12), mat(0x16161a), x, r, z, g); w.rotation.z = Math.PI / 2; return w; };
   function vehicle(k, o) {
     const g = new T.Group();
@@ -90,6 +96,9 @@ GS.Delivery3D = (() => {
     if (k === 'rama') { const sd = o.sd, far = sd * (1.95 - sd * o.x), wood = mat(0x6a5038);      /* far = dónde queda el tronco respecto del carril */
       M(cyl(0.11, 3.0, 10), wood, far, 1.5, 0, g); const dx = far, ln = Math.hypot(dx, 0.75), br = M(box(ln, 0.13, 0.13), wood, dx / 2, 2.3, 0, g); br.rotation.z = Math.atan2(0.75 * (dx > 0 ? 1 : -1), Math.abs(dx)) * (dx > 0 ? 1 : 1) * (dx > 0 ? 1 : -1) * -1 + 0; br.rotation.z = (dx > 0 ? 1 : -1) * Math.atan2(0.75, Math.abs(dx));
       M(sph(0.62), P.leaf, far, 3.1, 0, g); M(sph(0.5), P.leaf, far * 0.55, 2.75, 0.1, g); const c = P.leaf; M(sph(0.5), c, 0, 1.62, 0, g).scale.set(1.05, 0.8, 1.2); M(sph(0.36), c, -0.3, 1.5, 0.12, g); M(sph(0.36), c, 0.3, 1.52, -0.1, g); M(sph(0.3), c, 0.05, 1.32, 0.25, g); blob(g, 1.3, 1.2); return g; }
+    if (k === 'bici' && GS.MODELS && GS.MODELS.gente && model('gente').userData.by.ciclista) {      /* ciclista de Blender; pedalea */
+      const all = model('gente'), root = all.userData.by.ciclista, ci = o._ci || 0, C = { npc_ropa: NPC_ROPA[ci + 1], npc_pant: NPC_PANT[ci], bici_cuadro: CARS[ci], npc_piel: SKINC[ci % 3], bici_casco: NPC_ROPA[(ci + 4) % 8] }; g.userData.legs = [];
+      root.traverse(x => { if (x.isMesh && C[x.material.name] != null) x.material = mat(C[x.material.name]); if (x.name.indexOf('ciclista_pierna') === 0) { x.userData.y0 = x.position.y; g.userData.legs.push(x); } }); root.position.set(0, 0, 0); g.add(root); g.userData.pedal = true; blob(g, 0.6, 1.5); return g; }
     if (k === 'bici') {      /* ciclista: va por el carril, no se lo puede saltar */
       const fr = mat(CARS[o._ci || 0]), dk = mat(0x1a1a20); [-0.42, 0.42].forEach(z => { const w = M(cyl(0.27, 0.05, 14), dk, 0, 0.27, z, g); w.rotation.z = Math.PI / 2; const r = M(cyl(0.18, 0.055, 12), mat(0xb8bcc6), 0, 0.27, z, g); r.rotation.z = Math.PI / 2; });
       M(box(0.05, 0.05, 0.84), fr, 0, 0.52, 0, g); M(box(0.05, 0.4, 0.05), fr, 0, 0.66, 0.14, g); M(box(0.05, 0.42, 0.05), fr, 0, 0.68, -0.38, g); M(box(0.4, 0.04, 0.04), dk, 0, 0.9, -0.38, g); M(box(0.16, 0.05, 0.22), dk, 0, 0.88, 0.16, g);
@@ -123,7 +132,8 @@ GS.Delivery3D = (() => {
       g.userData.beam = M(new T.CylinderGeometry(0.5, 0.5, 3.4, 24, 1, true), curved(new T.MeshBasicMaterial({ color: 0x5dff9b, transparent: true, opacity: 0.16, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending })), 0, 1.7, 0, g);
       const pin = new T.Group(); pin.position.y = 2.75; g.add(pin); g.userData.pin = pin; M(sph(0.34), glow(0x3bb54a), 0, 0.3, 0, pin); const tip = M(new T.ConeGeometry(0.25, 0.5, 16), glow(0x3bb54a), 0, -0.14, 0, pin); tip.rotation.x = Math.PI; M(plane(0.4, 0.4), glow(0xffffff, { map: label('📦', null, '#fff', 128, 128), transparent: true }), 0, 0.3, 0.345, pin);
       /* el cliente esperando en la vereda de ese lado, saludando */
-      const cl = new T.Group(); cl.position.set(0.78, 0, 0); g.add(cl); M(box(0.3, 0.42, 0.2), mat(0x23232b), 0, 0.21, 0, cl); M(box(0.34, 0.5, 0.24), mat(0x2d6cdf), 0, 0.67, 0, cl); M(sph(0.2), mat(0xe0ac7e), 0, 1.1, 0, cl); M(sph(0.21), mat(0x4a3424), 0, 1.16, -0.03, cl).scale.set(1, 0.8, 1); const arm = M(box(0.09, 0.4, 0.09), mat(0x2d6cdf), -0.2, 1.05, 0, cl); arm.rotation.z = -0.5; g.userData.arm = arm; blob(cl, 0.6, 0.6); }
+      const cl = new T.Group(); cl.position.set(0.78, 0, 0); g.add(cl); const pc = person(1 + (Math.random() * 3 | 0), Math.random() * 8 | 0); if (pc) { pc.rotation.y = Math.PI * 0.8; cl.add(pc); g.userData.arm = pc.userData.arms[0]; g.userData.armR = true; blob(cl, 0.6, 0.6); } else {
+       M(box(0.3, 0.42, 0.2), mat(0x23232b), 0, 0.21, 0, cl); M(box(0.34, 0.5, 0.24), mat(0x2d6cdf), 0, 0.67, 0, cl); M(sph(0.2), mat(0xe0ac7e), 0, 1.1, 0, cl); M(sph(0.21), mat(0x4a3424), 0, 1.16, -0.03, cl).scale.set(1, 0.8, 1); const arm = M(box(0.09, 0.4, 0.09), mat(0x2d6cdf), -0.2, 1.05, 0, cl); arm.rotation.z = -0.5; g.userData.arm = arm; blob(cl, 0.6, 0.6); } }
     return g;
   }
   function facadeTex() { return canvasTex('fac', 64, 64, (g) => { g.clearRect(0, 0, 64, 64); g.fillStyle = '#fff'; g.fillRect(16, 14, 32, 38); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(31, 14, 2, 38); g.fillRect(16, 32, 32, 2); }); }
@@ -133,6 +143,7 @@ GS.Delivery3D = (() => {
       g.userData.win = M(new T.PlaneGeometry(1, 1), P.win, 0, 0, 0, g); g.userData.awn = M(box(1, 1, 1), mat(0xe10600), 0, 0, 0, g); g.userData.sign = M(new T.PlaneGeometry(1, 1), glow(0xffffff), 0, 0, 0, g); g.userData.corn = M(box(1, 1, 1), mat(0xffffff), 0, 0, 0, g); }
     else if (k === 'arbol') { M(cyl(0.07, 1.5, 8), mat(0x6a5038), 0, 0.75, 0, g); const c = P.leaf; M(sph(0.5), c, 0, 1.85, 0, g); M(sph(0.36), c, -0.3, 1.62, 0.1, g); M(sph(0.37), c, 0.32, 1.64, -0.08, g); blob(g, 1.4, 1.4); }
     else if (k === 'farol') { M(cyl(0.03, 2.5, 8), mat(0x2a2a30), 0, 1.25, 0, g); const arm = M(box(0.5, 0.05, 0.05), mat(0x2a2a30), 0, 2.5, 0, g); g.userData.arm = arm; g.userData.bulb = M(sph(0.08), glow(0xfff0c0), 0, 2.44, 0, g); g.userData.halo = M(plane(1.6, 1.6), P.halo, 0, 2.44, 0, g); }
+    else if (k === 'gente' && person(0, 0)) { const pg = person(o.ci + (o.ph * 10 | 0), o.ci); pg.scale.set(0.92, 0.92, 0.92); g.add(pg); g.userData = pg.userData; blob(g, 0.42, 0.42); }
     else if (k === 'gente') { g.userData.legs = [-0.07, 0.07].map(x => M(box(0.1, 0.42, 0.12), mat(o.ci % 2 ? 0x2f3d5c : 0x3a3a42), x, 0.21, 0, g)); M(box(0.3, 0.42, 0.18), mat(SHIRT[o.ci]), 0, 0.63, 0, g); g.userData.arms = [-0.19, 0.19].map(x => M(box(0.08, 0.38, 0.1), mat(SHIRT[o.ci]), x, 0.63, 0, g)); M(sph(0.13), mat(SKINC[o.ci % 3]), 0, 0.98, 0, g); M(sph(0.136), mat(HAIR[o.ci % 4]), 0, 1.03, 0.025, g).scale.set(1, 0.78, 1); blob(g, 0.42, 0.42); }
     else if (k === 'kiosco') { const cc = [0x2e90d8, 0x3bb54a, 0xf0a020, 0xe10600][o.ci]; M(box(0.62, 1.25, 1.3), mat(0xe8e2d0), 0, 0.63, 0, g); M(box(0.66, 0.2, 1.36), mat(cc), 0, 1.35, 0, g); const aw = M(box(0.5, 0.04, 1.34), glow(0xffffff, { map: stripes('k' + o.ci, '#ffffff', '#' + cc.toString(16).padStart(6, '0')) }), -o.sd * 0.42, 1.2, 0, g); aw.rotation.z = -o.sd * 0.35; M(box(0.05, 0.5, 1.1), glow(0x2a2018), -o.sd * 0.3, 0.85, 0, g); M(box(0.1, 0.06, 1.2), mat(0x8a6a48), -o.sd * 0.34, 0.58, 0, g); [-0.35, 0, 0.35].forEach((z, i) => M(box(0.08, 0.16, 0.2), mat(SHIRT[(i + o.ci) % 6]), -o.sd * 0.33, 0.7, z, g)); }
     else if (k === 'banco') { M(box(0.3, 0.06, 0.95), mat(0x8a6a48), 0, 0.3, 0, g); M(box(0.05, 0.36, 0.95), mat(0x8a6a48), o.sd * 0.15, 0.5, 0, g); [-0.38, 0.38].forEach(z => M(box(0.28, 0.3, 0.05), mat(0x2a2a30), 0, 0.15, z, g)); }
@@ -144,7 +155,7 @@ GS.Delivery3D = (() => {
     else if (k === 'boca') { M(box(1.1, 0.5, 0.9), mat(0x3a3a42), 0, 0.25, 0, g); M(box(0.9, 0.36, 0.92), glow(0x101014), 0, 0.2, 0, g); M(cyl(0.035, 1.5, 8), mat(0x44444a), 0, 1.25, 0, g); M(box(1.4, 0.46, 0.06), glow(0xffffff, { map: canvasTex('boca' + o.name, 384, 128, (c, w, h) => { c.fillStyle = '#e10600'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.beginPath(); c.arc(62, 64, 44, 0, 7); c.fill(); c.fillStyle = '#e10600'; c.font = '900 64px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('B', 62, 68); c.fillStyle = '#fff'; let fs = 40; c.font = '800 ' + fs + 'px system-ui, sans-serif'; const m = c.measureText(o.name).width; if (m > 250) c.font = '800 ' + (fs * 250 / m) + 'px system-ui, sans-serif'; c.fillText(o.name, 246, 68); }) }), 0, 2.1, 0, g); }
     return g;
   }
-  function keyOf(o, grp) { if (grp === 'obs') return o.k === 'rama' ? 'rama' + o.lane + o.sd : o.k === 'bici' || o.k === 'camionr' ? o.k + o._ci : o.k === 'bus' ? 'bus' + o.line.n : o.k === 'car' ? 'car' + (o._ci != null ? o._ci : (o._ci = Math.floor(Math.random() * CARS.length))) : o.k; if (grp === 'item') return o.k === 'part' ? 'part_' + o.part.id : o.k === 'pow' ? 'pow_' + o.pw : o.k; return o.k === 'parada' ? 'parada' + o.n : o.k === 'boca' ? 'boca' + o.name : o.k === 'gente' || o.k === 'kiosco' ? o.k + o.ci : o.k; }
+  function keyOf(o, grp) { if (grp === 'obs') return o.k === 'rama' ? 'rama' + o.lane + o.sd : o.k === 'bici' || o.k === 'camionr' ? o.k + o._ci : o.k === 'bus' ? 'bus' + o.line.n : o.k === 'car' ? 'car' + (o._ci != null ? o._ci : (o._ci = Math.floor(Math.random() * CARS.length))) : o.k; if (grp === 'item') return o.k === 'part' ? 'part_' + o.part.id : o.k === 'pow' ? 'pow_' + o.pw : o.k; return o.k === 'parada' ? 'parada' + o.n : o.k === 'boca' ? 'boca' + o.name : o.k === 'gente' ? 'gente' + o.ci + '_' + ((o.ph * 10 | 0) % 4) : o.k === 'kiosco' ? o.k + o.ci : o.k; }
   function acquire(o, grp) { const key = keyOf(o, grp); let m = pools[key] && pools[key].pop(); if (!m) { m = grp === 'obs' ? ((o.k === 'car' || o.k === 'taxi' || o.k === 'van' || o.k === 'bus' || o.k === 'tren') ? vehicle(o.k, o) : prop(o.k, o)) : grp === 'item' ? item(o.k, o) : scen(o.k, o); m.userData.key = key; scene.add(m); } m.visible = true; if (grp === 'scen' && o.k === 'b') setupBuilding(m, o); return m; }
   function setupBuilding(g, o) {
     const u = g.userData, D = 3, sd = o.sd, x = sd * (2.55 + D / 2), fx = -sd * (D / 2 + 0.012); g.position.x = x;
@@ -192,7 +203,7 @@ GS.Delivery3D = (() => {
       M(box(0.3, 0.26, 0.9), mat(0xd8d8de), 0, 0.42, 0, body); M(box(0.34, 0.1, 0.5), mat(0x23232b), 0, 0.6, 0.12, body); M(box(0.08, 0.5, 0.08), mat(0x8a8a92), 0, 0.72, -0.44, body); M(box(0.6, 0.05, 0.05), mat(0x23232b), 0, 0.98, -0.44, body); M(box(0.12, 0.06, 0.03), glow(0xff3a30), 0, 0.46, 0.46, body); }
     const rep = model('repartidor');
     if (rep) {      /* repartidor de Blender: se apoya en el asiento; "rep_arriba" gira para agacharse y el logo va sobre la placa de la mochila */
-      if (P.seat) rep.position.copy(P.seat); else rep.position.set(0, 0.62, 0.2); body.add(rep); P.rider = null; P.up = rep.userData.by.rep_arriba || null;
+      if (P.seat) rep.position.copy(P.seat); else rep.position.set(0, 0.62, 0.2); body.add(rep); P.rep = rep; P.rider = null; P.up = rep.userData.by.rep_arriba || null;
       const an = rep.userData.by.ancla_logo; if (an && GS.LOGO) { const img = new Image(), tx = new T.Texture(img); img.onload = () => { tx.needsUpdate = true; }; img.src = GS.LOGO; tx.anisotropy = 4; const lg = M(plane(0.35, 0.0875), curved(new T.MeshBasicMaterial({ map: tx, transparent: true })), 0, 0, 0.004, an); P.logo = lg; }
     } else {
     const rider = new T.Group(); rider.position.set(0, P.seat ? P.seat.y - 0.04 : 0.62, P.seat ? P.seat.z - 0.06 : 0); body.add(rider); P.rider = rider; P.riderZ = rider.position.z;
@@ -234,14 +245,14 @@ GS.Delivery3D = (() => {
       if (o.k === 'paloma') { u.wings.forEach(w => { w.rotation.z = -w.userData.sd * Math.sin(S.t * 16 + o.z + w.userData.ph) * 0.8; }); u.birds.forEach((bd, i) => { bd.position.y = bd.userData.y0 + Math.sin(S.t * 6 + o.z + i) * 0.06; }); }
       else if (o.k === 'pozo' || o.k === 'valla') u.lamp.visible = Math.floor(S.t * 4) % 2 === 0;
       else if (o.k === 'perrox') { m.rotation.y = o.dir > 0 ? -Math.PI / 2 : Math.PI / 2; m.position.y = Math.abs(Math.sin(S.t * 14)) * 0.09; }
-      else if (o.k === 'bici') u.legs.forEach((l, i) => { l.position.y = 0.64 + Math.sin(S.t * 9 + i * Math.PI) * 0.07; }); }
+      else if (o.k === 'bici') u.legs.forEach((l, i) => { l.position.y = (u.pedal ? l.userData.y0 : 0.64) + Math.sin(S.t * 9 + i * Math.PI) * (u.pedal ? 0.05 : 0.07); }); }
     else if (grp === 'item') { const u = m.userData;
       if (o.k === 'part' && u.coin) { const hop = Math.max(0, Math.sin(S.t * 3.2 - o.z * 0.55)); m.position.set(o.x, o.yh + hop * hop * 0.26, -o.z); m.rotation.y = -S.t * 1.7; }
       else if (o.k === 'part') { m.position.set(o.x, o.yh + Math.sin(S.t * 5 + o.z) * 0.06, -o.z); m.quaternion.copy(cam.quaternion); u.ring.visible = !!o.want; const s = o.want ? 1.35 : 1; m.scale.set(s, s, s); }
       else if (o.k === 'pow') { m.position.set(o.x, o.yh, -o.z); m.quaternion.copy(cam.quaternion); const s = 1 + Math.sin(S.t * 7) * 0.06; m.scale.set(s, s, s); }
       else if (o.k === 'subte') { m.position.set(o.x, o.yh, -o.z); m.rotation.y = Math.sin(S.t * 2) * 0.3; }
-      else { m.position.set(o.x, 0, -o.z); const pu = 0.5 + 0.5 * Math.sin(S.t * 6); u.pad.material.opacity = 0.25 + 0.25 * pu; u.ring.scale.set(1 + pu * 0.18, 1 + pu * 0.18, 1); u.arm.rotation.z = -0.5 + Math.sin(S.t * 9) * 0.35; u.pin.position.y = 2.75 + Math.sin(S.t * 4) * 0.15; u.pin.rotation.y = S.t * 2; } }
-    else { if (o.k === 'b') m.position.z = -(o.z + o.dep / 2 - 0.12); else if (o.k === 'cruce') m.position.set(0, 0, -o.z); else if (o.off) { m.position.set(o.sd * o.off, 0.07, -o.z); if (o.k === 'gente') { m.rotation.y = o.v > 0 ? 0 : o.v < 0 ? Math.PI : -o.sd * Math.PI / 2; const sw = o.v ? Math.sin(S.t * 9 + o.ph) : 0; m.userData.legs.forEach((l, i) => { l.position.z = (i ? -1 : 1) * sw * 0.09; }); m.userData.arms.forEach((l, i) => { l.position.z = (i ? 1 : -1) * sw * 0.07; }); } } else { m.position.set(o.sd * 1.95, 0.07, -o.z); if (o.k === 'farol') { m.userData.arm.position.x = -o.sd * 0.25; m.userData.bulb.position.x = m.userData.halo.position.x = -o.sd * 0.5; m.userData.halo.quaternion.copy(cam.quaternion); } else if (o.k === 'parada' || o.k.indexOf('boca') === 0) m.rotation.y = 0; } }
+      else { m.position.set(o.x, 0, -o.z); const pu = 0.5 + 0.5 * Math.sin(S.t * 6); u.pad.material.opacity = 0.25 + 0.25 * pu; u.ring.scale.set(1 + pu * 0.18, 1 + pu * 0.18, 1); if (u.armR) { u.arm.rotation.z = -2.6 + Math.sin(S.t * 9) * 0.3; } else u.arm.rotation.z = -0.5 + Math.sin(S.t * 9) * 0.35; u.pin.position.y = 2.75 + Math.sin(S.t * 4) * 0.15; u.pin.rotation.y = S.t * 2; } }
+    else { if (o.k === 'b') m.position.z = -(o.z + o.dep / 2 - 0.12); else if (o.k === 'cruce') m.position.set(0, 0, -o.z); else if (o.off) { m.position.set(o.sd * o.off, 0.07, -o.z); if (o.k === 'gente') { m.rotation.y = o.v > 0 ? 0 : o.v < 0 ? Math.PI : -o.sd * Math.PI / 2; const sw = o.v ? Math.sin(S.t * 9 + o.ph) : 0, u = m.userData; if (u.rot) { u.legs.forEach((l, i) => { l.rotation.x = (i ? -1 : 1) * sw * 0.6; }); u.arms.forEach((l, i) => { l.rotation.x = (i ? 1 : -1) * sw * 0.5; }); } else { u.legs.forEach((l, i) => { l.position.z = (i ? -1 : 1) * sw * 0.09; }); u.arms.forEach((l, i) => { l.position.z = (i ? 1 : -1) * sw * 0.07; }); } } } else { m.position.set(o.sd * 1.95, 0.07, -o.z); if (o.k === 'farol') { m.userData.arm.position.x = -o.sd * 0.25; m.userData.bulb.position.x = m.userData.halo.position.x = -o.sd * 0.5; m.userData.halo.quaternion.copy(cam.quaternion); } else if (o.k === 'parada' || o.k.indexOf('boca') === 0) m.rotation.y = 0; } }
   }
   function sky(p) { const k = p.sky[0] + p.sky[1]; if (k === skyKey) return; skyKey = k; const g = skyCv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, p.sky[0]); gr.addColorStop(0.5, p.sky[1]); gr.addColorStop(1, p.sky[1]); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); skyTex.needsUpdate = true; }
   const C1 = new T.Color(), C2 = new T.Color();
@@ -266,15 +277,22 @@ GS.Delivery3D = (() => {
     P.fx.forEach((f, i) => { const s = S.fx[i]; f.visible = !!s; if (s) { f.position.set(s.x, s.y, 0.5 + (0.6 - s.t) * 1.2); f.material.color.set(s.c.indexOf('rgba') === 0 ? '#ffffff' : s.c); f.material.opacity = Math.min(1, s.t * 2.5) * (s.c.indexOf('rgba') === 0 ? 0.4 : 1); const k = s.r / 4; f.scale.set(k, k, k); } });
     /* cámara baja detrás del repartidor; se abre un poco con la velocidad */
     const k = Math.min(1, Math.max(0, (S.sp - 9.5) / 12)), shx = S.shake > 0 ? (Math.random() - 0.5) * S.shake * 0.25 : 0, shy = S.shake > 0 ? (Math.random() - 0.5) * S.shake * 0.25 : 0;
+    pl.rotation.y = S.shop ? S.t * 0.9 + 2.6 : 0; if (S.shop) { cam.position.set(0, 1.25, 4.3); cam.lookAt(0, -1.05, 0); return present(); }
     P.camY = (P.camY || 0) + ((S.y > 1 ? S.y : S.y * 0.3) - (P.camY || 0)) * 0.12; cam.position.set(S.px * 0.62 + shx, 2.75 + P.camY * 0.8 + shy, 3.75 + k * 0.5); cam.lookAt(S.px * 0.45, 0.55 + P.camY * 0.75, -7);
     present();
   }
-  const SKM = {};
+  const SKM = {}, WORN = {};
+  function wear(w) {      /* cambia el casco, la parte de arriba o el pantalón por una pieza del vestuario (null = la original) */
+    if (!P.rep) return; const by = P.rep.userData.by, ORIG = { casco: ['rep_cabeza'], arriba: ['rep_torso', 'rep_brazos'], pant: ['rep_piernas'] }, ok = GS.MODELS && GS.MODELS.vestuario;
+    Object.keys(ORIG).forEach(sl => { const id = ok ? w[sl] : null; if (WORN[sl] && WORN[sl].name === id) return; if (WORN[sl]) { WORN[sl].parent.remove(WORN[sl]); WORN[sl] = null; }
+      let pc = null; if (id) { pc = model('vestuario').userData.by[id] || null; if (pc) { (sl === 'pant' ? P.rep : (by.rep_arriba || P.rep)).add(pc); WORN[sl] = pc; } }
+      ORIG[sl].forEach(n => { if (by[n]) by[n].visible = !pc; }); });
+  }
   function setSkin(list) {      /* pinta moto, casco y traje según lo elegido en el vestidor; sin nada elegido quedan los colores de Blender */
     if (!P.body) return; P.body.traverse(x => { if (!x.isMesh) return; if (!x.userData.m0) x.userData.m0 = x.material; const nm = x.userData.m0.name; let col = null;
       list.forEach(sk => { if (!sk.c[nm]) return; if (sk.scope) { let a = x, ok = false; while (a) { if (sk.scope.indexOf(a.name) >= 0) ok = true; a = a.parent; } if (!ok) return; } col = sk.c[nm]; });
       x.material = col ? (SKM[col] || (SKM[col] = mat(hexN(col)))) : x.userData.m0; });
   }
   function init(canvas) { if (!ready) build(canvas); return true; }
-  return { ok: true, init, resize, render, setSkin, setBloom: v => { useBloom = v; }, info: () => rd ? rd.info.render : null };
+  return { ok: true, init, resize, render, setSkin, wear, setBloom: v => { useBloom = v; }, info: () => rd ? rd.info.render : null };
 })();

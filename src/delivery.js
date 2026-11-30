@@ -24,12 +24,13 @@ GS.Delivery = (() => {
   const CLIENTS = TX.pedido.clientes.map(c => ({ t: c[0], s: c[1], k: c[2] })), SHOPS = TX.carteles.barrio, TEATROS = TX.carteles.corrientes;
   /* Zonas: cielo (arriba, abajo), niebla, calle, vereda, tonos de edificios y cuánto es de noche */
   /* vestidor: se compra con monedas; cambia solo los colores (el logo de la mochila no se toca) */
-  const REP = ['rep_torso', 'rep_brazos', 'rep_mochila', 'rep_piernas'];
   const SKINS = {
     moto: [{ id: 'm0', p: 0, sw: '#f1efe9', c: {} }, { id: 'm1', p: 150, sw: '#23232b', c: { moto_blanco: '#2a2a33' } }, { id: 'm2', p: 300, sw: '#6fb7ea', c: { moto_blanco: '#6fb7ea' } }, { id: 'm3', p: 300, sw: '#27a35a', c: { moto_blanco: '#27a35a' } }, { id: 'm4', p: 500, sw: '#f07020', c: { moto_blanco: '#f07020', moto_rojo: '#23232b' } }, { id: 'm5', p: 1200, sw: '#e0b030', c: { moto_blanco: '#e0b030', moto_rojo: '#141418' } }
       , { id: 'mx', p: -1, sw: '#e10600', c: { moto_blanco: '#e10600', moto_rojo: '#141418' } }],
-    casco: [{ id: 'c0', p: 0, sw: '#f4f4f2', c: {} }, { id: 'c1', p: 150, sw: '#1a1a20', c: { rep_blanco: '#1a1a20' } }, { id: 'c2', p: 250, sw: '#f5c518', c: { rep_blanco: '#f5c518', rep_rojo: '#141418' } }, { id: 'c3', p: 250, sw: '#6fb7ea', c: { rep_blanco: '#6fb7ea', rep_rojo: '#f4f4f2' } }, { id: 'c4', p: 1000, sw: '#e0b030', c: { rep_blanco: '#e0b030', rep_rojo: '#141418' } }],
-    traje: [{ id: 't0', p: 0, sw: '#e10600', c: {} }, { id: 't1', p: 200, sw: '#23232b', c: { rep_rojo: '#2a2a33', rep_rojo_osc: '#15151a' } }, { id: 't2', p: 300, sw: '#1f4fa0', c: { rep_rojo: '#1f4fa0', rep_rojo_osc: '#143672' } }, { id: 't3', p: 300, sw: '#27a35a', c: { rep_rojo: '#27a35a', rep_rojo_osc: '#1a7340' } }, { id: 't4', p: 400, sw: '#8a3fc0', c: { rep_rojo: '#8a3fc0', rep_rojo_osc: '#5e2a86' } }, { id: 't5', p: 1200, sw: '#e0b030', c: { rep_rojo: '#e0b030', rep_rojo_osc: '#a87c14' } }] };
+    casco: [{ id: 'c0', p: 0 }, { id: 'casco_retro', p: 400 }, { id: 'casco_cross', p: 500 }, { id: 'casco_integral', p: 700 }, { id: 'casco_cresta', p: 800 }, { id: 'casco_gamer', p: 1000 }, { id: 'casco_robot', p: 1400 }],
+    arriba: [{ id: 'a0', p: 0 }, { id: 'arriba_remera', p: 250 }, { id: 'arriba_hoodie', p: 400 }, { id: 'arriba_bomber', p: 500 }, { id: 'arriba_puffer', p: 600 }, { id: 'arriba_cuero', p: 800 }, { id: 'arriba_racing', p: 1000 }],
+    pant: [{ id: 'p0', p: 0 }, { id: 'pant_short', p: 200 }, { id: 'pant_jogger', p: 300 }, { id: 'pant_cargo', p: 350 }, { id: 'pant_racing', p: 600 }] };
+  const TABS = ['casco', 'arriba', 'pant', 'moto'], TAB_IC = { casco: '🪖', arriba: '🧥', pant: '👖', moto: '🛵', codigo: '🎁' }, hasModel = id => !!(GS.MODELS && GS.MODELS.vestuario) || id.length < 3;
   /* códigos que se reparten en el local: dan monedas o la moto exclusiva. Acá solo va una huella de cada uno, no el código */
   const CODES = {"8f5496ed":"a","b04c7e7a":"a","e6266992":"a","858b8475":"a","cd10996d":"a","2d9d53ca":"a","94870761":"a","c360b863":"a","101cda18":"a","9d12964a":"a","50e790df":"a","ded802db":"a","9601351d":"a","2a2999e9":"a","ad08e225":"a","bd8514f3":"a","ace971d2":"a","8958eb70":"a","6275e951":"a","f6c181":"a","4aa5c00":"a","9165210":"a","eadf15a6":"a","5593580d":"a","292b9bea":"a","fac62b3f":"a","d88bf2ef":"a","86b8f60a":"a","a77d54c1":"a","7ffae294":"a","a5c3f03b":"a","23d1e579":"a","c94a8ecc":"a","45585179":"a","2a006f51":"a","6356eae9":"a","c9acf7e2":"a","cafc8b2f":"a","3c94ba47":"a","e78fe4f6":"a","6c0bb4d8":"b","baa0e569":"b","e9f21e19":"b","a0f466b2":"b","ca6e8c8":"b","f9c8d8cd":"b","f941bd00":"b","c4e31c0d":"b","158e58ca":"b","adefeab9":"b","efbdb28":"b","d96d420a":"b","8be4a43c":"b","e119bb58":"b","d532bf12":"b","560070be":"x","dbd8e181":"x","800eb086":"x","909b4e58":"x","c53bc1a2":"x"}, CODE_PRIZE = { a: 200, b: 500 };
   const h32 = t => { let h = 0x811c9dc5; t = 'gsba|' + t; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16); };
@@ -37,13 +38,15 @@ GS.Delivery = (() => {
     if (!k || c.length !== 8) { GS.Audio.play('error'); return X.codigoMal; } if (st.codes.indexOf(h32(code)) >= 0) { GS.Audio.play('error'); return X.codigoUsado; }
     st.codes.push(h32(code)); let m; if (k === 'x') { st.own = st.own || []; if (st.own.indexOf('mx') < 0) st.own.push('mx'); st.skin = st.skin || {}; st.skin.moto = 'mx'; m = X.codigoSkin; } else { st.coins = (st.coins || 0) + CODE_PRIZE[k]; m = fill(X.codigoOk, { n: '<i class="gsc">GS</i> <b>' + CODE_PRIZE[k] + '</b>' }); }
     GS.Store.set('dlv', st); applySkin(); GS.Audio.play('fanfare'); if (GS.track) GS.track('delivery_codigo', { premio: k }); return m; }
-  const SCOPE = { moto: null, casco: ['rep_cabeza'], traje: REP };
   const MIS = { monedas: [150, 300, 600], metros: [1500, 3000, 6000], entregas: [3, 6, 10], techo: [100, 250, 500], casi: [5, 10, 20], poder: [4, 8, 12], salto: [15, 30, 60], unaMonedas: [60, 100, 150], unaMetros: [600, 1000, 1500] }, MIS_R = [40, 80, 150];
   const store = () => GS.Store.get('dlv') || {};
   function ensureMis(st) { st.mis = (st.mis || []).filter(m => !m.done && MIS[m.id]); st.misLv = st.misLv || {}; let guard = 0; while (st.mis.length < 3 && guard++ < 30) { const id = pick(Object.keys(MIS)); if (st.mis.some(m => m.id === id)) continue; const lv = st.misLv[id] || 0, l2 = Math.min(lv, 2); st.misLv[id] = lv + 1; st.mis.push({ id, g: Math.round(MIS[id][l2] * (1 + Math.max(0, lv - 2) * 0.5)), r: MIS_R[l2], p: 0 }); } return st; }
   function mis(id, n, set) { if (!S || !S.mis) return; S.mis.forEach(m => { if (m.id !== id || m.done) return; m.p = set ? Math.max(m.p, n) : m.p + n; if (m.p >= m.g) { m.p = m.g; m.done = true; S.coins += m.r; pop('⭐ ' + fill(TX.mision.hecha, { n: m.r }), 0, 2.3, '#f5c518'); GS.Audio.play('mision'); } }); }
   const misHtml = list => '<div class="dlv-mis"><em>' + TX.mision.titulo + '</em>' + list.map(m => '<div class="' + (m.done ? 'ok' : '') + '"><i style="width:' + Math.round(100 * m.p / m.g) + '%"></i><span>' + (m.done ? '✔ ' : '') + fill(TX.mision[m.id], { n: nf(m.g) }) + '</span><b>' + (m.done ? '+' + m.r : nf(Math.floor(m.p)) + '/' + nf(m.g)) + '</b></div>').join('') + '</div>';
-  function applySkin() { if (!R3 || !R3.setSkin) return; const sk = store().skin || {}; R3.setSkin(Object.keys(SKINS).map(k => ({ scope: SCOPE[k], c: (SKINS[k].find(x => x.id === sk[k]) || SKINS[k][0]).c }))); }
+  const skinOf = (k, sk) => SKINS[k].find(x => x.id === sk[k] && hasModel(x.id)) || SKINS[k][0];
+  function applySkin(over) {      /* over = lo que se está probando en el vestidor, todavía sin comprar */
+    if (!R3 || !R3.setSkin) return; const sk = Object.assign({}, store().skin || {}, over || {}); R3.setSkin([{ scope: null, c: skinOf('moto', sk).c }]);
+    if (R3.wear) R3.wear({ casco: skinOf('casco', sk).p ? skinOf('casco', sk).id : null, arriba: skinOf('arriba', sk).p ? skinOf('arriba', sk).id : null, pant: skinOf('pant', sk).p ? skinOf('pant', sk).id : null }); }
   const ZONES = [
     { id: 'barrio', name: TX.zona.barrio, sky: ['#ffb36b', '#ffe2b0'], fog: [255, 214, 170], road: [70, 70, 80], walk: [196, 182, 160], bld: [[214, 170, 130], [190, 150, 120], [226, 196, 160], [170, 140, 130]], night: 0 },
     { id: 'corrientes', name: TX.zona.corrientes, sky: ['#ff8a5c', '#ffd08a'], fog: [255, 190, 140], road: [62, 62, 74], walk: [186, 172, 152], bld: [[200, 160, 150], [176, 150, 160], [214, 186, 150], [150, 130, 140]], night: 0.15 },
@@ -150,7 +153,7 @@ GS.Delivery = (() => {
 
   /* ---------- un paso de simulación ---------- */
   function step(dt) {
-    if (S.mode !== 'run') { if (S.mode === 'crash') { S.crashT -= dt; S.shake = Math.max(0, S.shake - dt * 3); if (S.crashT <= 0 && !S.shown) { S.shown = true; showOver(); } } return; }
+    if (S.mode === 'ready') S.t += dt; if (S.mode !== 'run') { if (S.mode === 'crash') { S.crashT -= dt; S.shake = Math.max(0, S.shake - dt * 3); if (S.crashT <= 0 && !S.shown) { S.shown = true; showOver(); } } return; }
     S.t += dt; const turbo = S.pow.turbo > 0, top = 9.5 + Math.min(11.5, S.dist / 190);
     S.sp = lerp(S.sp, top + (turbo ? 7 : 0), dt * 1.4); const dz = S.sp * dt; S.dist += dz;
     if (S.auto) autopilot();
@@ -399,15 +402,27 @@ GS.Delivery = (() => {
     el('dlvStart').innerHTML = '<div class="dlv-card"><small>' + I.etiqueta + '</small><h2>' + I.titulo + '</h2><p>' + I.bajada + '</p><div class="dlv-how"><span>👈👉<b>' + I.carril + '</b></span><span>👆<b>' + I.saltar + '</b></span><span>👇<b>' + I.agacharse + '</b></span></div>' + (st.best ? '<p class="dlv-best">' + fill(I.record, { n: '<b>' + nf(st.best) + '</b>' }) + ' · <i class="gsc">GS</i> ' + nf(st.coins || 0) + '</p>' : '') + misHtml(S.mis) + '<button class="btn" id="dlvGo">' + I.boton + '</button><button class="btn ghost" id="dlvShopB">🎨 ' + TX.tienda.boton + '</button></div>';
     el('dlvGo').onclick = e => { e.stopPropagation(); act('go'); }; el('dlvShopB').onpointerdown = e => e.stopPropagation(); el('dlvShopB').onclick = e => { e.stopPropagation(); showShop(); };
   }
-  function showShop(msg) {
-    const st = store(), own = st.own || [], sk = st.skin || {}, X = TX.tienda, box = el('dlvShop'); el('dlvStart').hidden = true; box.hidden = false;
-    const sec = k => '<h3>' + X[k] + '</h3><div class="dlv-sk">' + SKINS[k].map((q, i) => { const has = q.p === 0 || own.indexOf(q.id) >= 0, on = (sk[k] || SKINS[k][0].id) === q.id; return '<button data-k="' + k + '" data-id="' + q.id + '" class="' + (on ? 'on' : has ? 'has' : '') + '"><i style="background:' + q.sw + '"></i><b>' + X.nombres[k][i] + '</b><span>' + (on ? X.puesto : has ? X.usar : q.p < 0 ? X.conCodigo : '<i class="gsc">GS</i> ' + nf(q.p)) + '</span></button>'; }).join('') + '</div>';
-    box.innerHTML = '<div class="dlv-card dlv-shop"><small>' + X.titulo + '</small><p class="dlv-best">' + (msg || fill(X.tenes, { n: '<i class="gsc">GS</i> <b>' + nf(st.coins || 0) + '</b>' })) + '</p><div class="dlv-shop-in">' + sec('moto') + sec('casco') + sec('traje') + '<h3>' + X.codigo + '</h3><div class="dlv-code"><input id="dlvCode" maxlength="14" placeholder="GS-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn ghost" id="dlvCodeB">' + X.canjear + '</button></div></div><button class="btn" id="dlvShopX">' + X.volver + '</button></div>';
-    el('dlvShopX').onclick = () => { box.hidden = true; showStart(); }; el('dlvCodeB').onclick = () => showShop(redeem(el('dlvCode').value)); el('dlvCode').onkeydown = e => { if (e.key === 'Enter') el('dlvCodeB').click(); };
-    box.querySelectorAll('.dlv-sk button').forEach(b => { b.onclick = () => { const k = b.dataset.k, q = SKINS[k].find(x => x.id === b.dataset.id), s2 = store(); s2.own = s2.own || []; s2.skin = s2.skin || {}; let m = '';
-      if (q.p < 0 && s2.own.indexOf(q.id) < 0) { GS.Audio.play('error'); return showShop(X.soloCodigo); }
-      if (q.p && s2.own.indexOf(q.id) < 0) { if ((s2.coins || 0) < q.p) { GS.Audio.play('error'); return showShop(fill(X.falta, { n: '<i class="gsc">GS</i> <b>' + nf(q.p - (s2.coins || 0)) + '</b>' })); } s2.coins -= q.p; s2.own.push(q.id); GS.Audio.play('buy'); m = X.comprado; if (GS.track) GS.track('delivery_skin', { skin: q.id }); } else GS.Audio.play('click');
-      s2.skin[k] = q.id; GS.Store.set('dlv', s2); applySkin(); showShop(m); }; });
+  let shopTab = 'casco', shopSel = {};
+  function showShop(msg) {      /* vestidor: arriba se ve al repartidor girando; abajo se elige, se prueba y recién después se compra */
+    const st = store(), own = st.own || [], sk = st.skin || {}, X = TX.tienda, box = el('dlvShop'); el('dlvStart').hidden = true; box.hidden = false; S.shop = true;
+    const cur = k => skinOf(k, sk).id, has = q => q.p === 0 || own.indexOf(q.id) >= 0, th = q => GS.THUMBS && GS.THUMBS[q.id] ? '<img src="' + GS.THUMBS[q.id] + '" alt="">' : q.sw ? '<i style="background:' + q.sw + '"></i>' : '<i class="cl">' + TAB_IC[shopTab] + '</i>';
+    let body, act = '';
+    if (shopTab === 'codigo') body = '<div class="dlv-code"><p>' + X.codigoTxt + '</p><input id="dlvCode" maxlength="14" placeholder="GS-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="dlvCodeB">' + X.canjear + '</button></div>';
+    else { const list = SKINS[shopTab].filter(q => hasModel(q.id)), selId = shopSel[shopTab] || cur(shopTab), q = list.find(x => x.id === selId) || list[0];
+      body = '<div class="dlv-sk">' + list.map(x => '<button data-id="' + x.id + '" class="' + (x.id === q.id ? 'sel ' : '') + (cur(shopTab) === x.id ? 'on' : has(x) ? 'has' : '') + '">' + th(x) + '<b>' + X.nombres[x.id] + '</b><span>' + (cur(shopTab) === x.id ? '✔ ' + X.puesto : has(x) ? X.tuyo : x.p < 0 ? '🎁 ' + X.conCodigo : '<i class="gsc">GS</i> ' + nf(x.p)) + '</span></button>').join('') + '</div>';
+      const falta = q.p - (st.coins || 0);
+      act = cur(shopTab) === q.id ? '<button class="btn ghost" disabled>✔ ' + X.puesto + '</button>' : has(q) ? '<button class="btn" id="dlvUse">' + X.usar + ' · ' + X.nombres[q.id] + '</button>' : q.p < 0 ? '<button class="btn ghost" id="dlvToCode">🎁 ' + X.soloCodigo + '</button>' : falta > 0 ? '<button class="btn ghost" disabled>' + fill(X.falta, { n: '<i class="gsc">GS</i> ' + nf(falta) }) + '</button>' : '<button class="btn buy" id="dlvBuy">' + X.comprar + ' · <i class="gsc">GS</i> ' + nf(q.p) + '</button>';
+      shopSel[shopTab] = q.id; const ov = {}; TABS.forEach(k => { if (shopSel[k]) ov[k] = shopSel[k]; }); applySkin(ov); }
+    box.innerHTML = '<div class="dlv-vest"><div class="vh"><b>' + X.titulo + '</b><span><i class="gsc">GS</i> ' + nf(st.coins || 0) + '</span><button id="dlvShopX">' + X.volver + '</button></div>' + (msg ? '<p class="vm">' + msg + '</p>' : '') +
+      '<div class="vt">' + TABS.concat(['codigo']).map(k => '<button data-t="' + k + '" class="' + (k === shopTab ? 'on' : '') + '">' + TAB_IC[k] + '<small>' + X[k] + '</small></button>').join('') + '</div><div class="vg">' + body + '</div><div class="va">' + act + '</div></div>';
+    el('dlvShopX').onclick = () => { box.hidden = true; S.shop = false; shopSel = {}; applySkin(); showStart(); };
+    box.querySelectorAll('.vt button').forEach(b => { b.onclick = () => { shopTab = b.dataset.t; GS.Audio.play('click'); showShop(); }; });
+    box.querySelectorAll('.dlv-sk button').forEach(b => { b.onclick = () => { shopSel[shopTab] = b.dataset.id; GS.Audio.play('click'); showShop(); }; });
+    const put = (id, m) => { const s2 = store(); s2.skin = s2.skin || {}; s2.skin[shopTab] = id; GS.Store.set('dlv', s2); showShop(m); };
+    if (el('dlvUse')) el('dlvUse').onclick = () => { GS.Audio.play('click'); put(shopSel[shopTab]); };
+    if (el('dlvToCode')) el('dlvToCode').onclick = () => { shopTab = 'codigo'; showShop(); };
+    if (el('dlvBuy')) el('dlvBuy').onclick = () => { const q = SKINS[shopTab].find(x => x.id === shopSel[shopTab]), s2 = store(); if (!q || (s2.coins || 0) < q.p) return; s2.coins -= q.p; s2.own = (s2.own || []).concat([q.id]); GS.Store.set('dlv', s2); GS.Audio.play('buy'); if (GS.track) GS.track('delivery_skin', { skin: q.id }); put(q.id, X.comprado); };
+    if (el('dlvCodeB')) { el('dlvCodeB').onclick = () => { const m = redeem(el('dlvCode').value); if (store().skin && store().skin.moto === 'mx') shopSel.moto = 'mx'; showShop(m); }; el('dlvCode').onkeydown = e => { if (e.key === 'Enter') el('dlvCodeB').click(); }; }
   }
   function overLine() {      /* la frase depende de contra qué chocaste */
     const d = S.dead || {}, F = TX.fin.frases, k = d.k === 'bus' ? 'bus' : d.k === 'perrox' ? 'perro' : d.k === 'car' || d.k === 'taxi' || d.k === 'van' ? 'auto' : d.k === 'cono' || d.k === 'valla' ? 'obra' : F[d.k] ? d.k : 'cualquiera';
@@ -435,7 +450,7 @@ GS.Delivery = (() => {
       document.addEventListener('keydown', e => { if (!S || root.hidden) return; if (e.target && e.target.tagName === 'INPUT') return; if (e.key === 'Escape') return close(); if (e.key === 'f' || e.key === 'F') { S.showFps = !S.showFps; return; } if (e.key === 'Enter' && S.mode === 'crash' && S.shown) return el('dlvAgain').click(); const k = MAP[e.key]; if (!k || e.repeat) return; e.preventDefault(); act(k); });
       window.addEventListener('resize', size); document.addEventListener('visibilitychange', () => { if (S) S.paused = document.hidden; if (document.hidden) GS.Audio.motor(false); }); }
   }
-  function open() { if (!root) build(); root.hidden = false; size(); newGame(); el('dlvShop').hidden = true; applySkin(); prevMood = GS.Audio.mood(); GS.Audio.setMood('reparto'); showStart(); last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); }
+  function open() { if (!root) build(); root.hidden = false; size(); newGame(); el('dlvShop').hidden = true; shopSel = {}; applySkin(); prevMood = GS.Audio.mood(); GS.Audio.setMood('reparto'); showStart(); last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); }
   function close() { cancelAnimationFrame(raf); raf = 0; S = null; GS.Audio.motor(false); if (prevMood) GS.Audio.setMood(prevMood); if (root) root.hidden = true; }
   return { open, close, isOpen: () => !!S, debug: () => S, lines: BUS_LINES, fps: () => fpsA, debugSub: () => S && enterSub() };
 })();
