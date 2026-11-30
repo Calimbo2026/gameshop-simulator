@@ -72,7 +72,8 @@ GS.Delivery3D = (() => {
     else if (k === 'valla') { M(box(0.86, 0.22, 0.05), glow(0xffffff, { map: stripes('v', '#f0f0f2', '#e10600') }), 0, 0.36, 0, g); [-0.36, 0.36].forEach(x => M(box(0.05, 0.36, 0.3), mat(0x55555c), x, 0.18, 0, g)); blob(g, 1, 0.5); }
     else if (k === 'perro') { M(box(0.2, 0.2, 0.42), mat(0x9a6e46), 0, 0.26, 0, g); M(box(0.17, 0.17, 0.17), mat(0x9a6e46), 0, 0.38, -0.26, g); [[-0.07, -0.14], [0.07, -0.14], [-0.07, 0.14], [0.07, 0.14]].forEach(q => M(box(0.05, 0.16, 0.05), mat(0x7a5636), q[0], 0.08, q[1], g)); blob(g, 0.5, 0.7); }
     else if (k === 'barrera') { [-0.44, 0.44].forEach(x => M(box(0.07, 1.5, 0.07), mat(0x55555c), x, 0.75, 0, g)); M(box(0.96, 0.56, 0.06), glow(0xffffff, { map: stripes('b', '#f5c518', '#17171c') }), 0, 1.22, 0, g); M(plane(0.8, 0.16), glow(0xffffff, { map: label('⬇ AGACHATE', null, '#fff', 256, 52), transparent: true }), 0, 0.78, 0.04, g); }
-    else if (k === 'paloma') { M(sph(0.11), mat(0x9a9aae), 0, 1.15, 0, g).scale.set(1, 0.7, 1.5); M(sph(0.06), mat(0x8a8a9e), 0, 1.22, -0.14, g); g.userData.wings = [-1, 1].map(s => { const w = new T.Group(); w.position.set(s * 0.06, 1.16, 0); M(box(0.34, 0.02, 0.16), mat(0xb0b0c2), s * 0.17, 0, 0, w); g.add(w); return w; }); blob(g, 0.5, 0.4); }
+    if (k !== 'perro') { const hi = k === 'barrera' || k === 'paloma'; g.userData.mark = M(plane(0.9, 0.34), glow(0xffffff, { map: label(hi ? '⬇ AGACHATE' : '⬆ SALTÁ', '#f5c518', '#17171c', 256, 96), depthTest: false, transparent: true }), 0, 2.55, 0, g); g.userData.mark.renderOrder = 5; g.userData.mark.visible = false; }
+    if (k === 'paloma') { M(sph(0.11), mat(0x9a9aae), 0, 1.15, 0, g).scale.set(1, 0.7, 1.5); M(sph(0.06), mat(0x8a8a9e), 0, 1.22, -0.14, g); g.userData.wings = [-1, 1].map(s => { const w = new T.Group(); w.position.set(s * 0.06, 1.16, 0); M(box(0.34, 0.02, 0.16), mat(0xb0b0c2), s * 0.17, 0, 0, w); g.add(w); return w; }); blob(g, 0.5, 0.4); }
     return g;
   }
   function item(k, it) {
@@ -171,7 +172,8 @@ GS.Delivery3D = (() => {
   function place(o, m, grp, S) {
     if (grp === 'obs') { m.position.set(o.x, 0, -o.z); const u = m.userData;
       if (o.k === 'bus') { const on = o.sw && o.sw.t < 1 && Math.floor(S.t * 7) % 2 === 0, side = o.sw ? (o.sw.to < o.lane ? -1 : 1) : 0; if (u['bl-1']) { u['bl-1'].visible = on && side < 0; u.bl1.visible = on && side > 0; } m.rotation.y = o.sw && o.sw.t < 1 ? -(o.sw.to < o.lane ? -1 : 1) * Math.sin(o.sw.t * Math.PI) * 0.12 : 0; }
-      else if (o.k === 'paloma') u.wings.forEach((w, i) => { w.rotation.z = (i ? -1 : 1) * Math.sin(S.t * 18 + o.z) * 0.7; });
+      if (u.mark) { u.mark.visible = o.z > 3 && S.obs.some(v => v !== o && (v.k === 'bus' || v.k === 'van' || v.k === 'car' || v.k === 'taxi') && Math.abs(v.x - o.x) < 0.5 && v.z < o.z && v.z > -2 && o.z - v.z < 24); if (u.mark.visible) u.mark.quaternion.copy(cam.quaternion); }
+      if (o.k === 'paloma') u.wings.forEach((w, i) => { w.rotation.z = (i ? -1 : 1) * Math.sin(S.t * 18 + o.z) * 0.7; });
       else if (o.k === 'pozo') u.lamp.visible = Math.floor(S.t * 4) % 2 === 0; }
     else if (grp === 'item') { const u = m.userData;
       if (o.k === 'part') { m.position.set(o.x, o.yh + Math.sin(S.t * 5 + o.z) * 0.06, -o.z); m.quaternion.copy(cam.quaternion); u.ring.visible = !!o.want; const s = o.want ? 1.35 : 1; m.scale.set(s, s, s); }
@@ -203,7 +205,7 @@ GS.Delivery3D = (() => {
     P.fx.forEach((f, i) => { const s = S.fx[i]; f.visible = !!s; if (s) { f.position.set(s.x, s.y, 0.5 + (0.6 - s.t) * 1.2); f.material.color.set(s.c.indexOf('rgba') === 0 ? '#ffffff' : s.c); f.material.opacity = Math.min(1, s.t * 2.5) * (s.c.indexOf('rgba') === 0 ? 0.4 : 1); const k = s.r / 4; f.scale.set(k, k, k); } });
     /* cámara baja detrás del repartidor; se abre un poco con la velocidad */
     const k = Math.min(1, Math.max(0, (S.sp - 9.5) / 12)), shx = S.shake > 0 ? (Math.random() - 0.5) * S.shake * 0.25 : 0, shy = S.shake > 0 ? (Math.random() - 0.5) * S.shake * 0.25 : 0;
-    cam.position.set(S.px * 0.55 + shx, 3.0 + S.y * 0.25 + shy, 5.9 + k * 0.6); cam.lookAt(S.px * 0.35, 1.0 + S.y * 0.2, -9);
+    cam.position.set(S.px * 0.6 + shx, 3.25 + S.y * 0.25 + shy, 4.3 + k * 0.5); cam.lookAt(S.px * 0.42, 0.75 + S.y * 0.2, -7);
     present();
   }
   function init(canvas) { if (!ready) build(canvas); return true; }

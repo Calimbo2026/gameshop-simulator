@@ -53,6 +53,22 @@ def esfera(nombre, r, pos, m, escala=(1, 1, 1), seg=14, anillos=8):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=seg, ring_count=anillos, location=pos); o = bpy.context.active_object; o.name = nombre
     o.scale = escala; bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); return _fin(o, m)
 
+def tubo(nombre, p1, p2, r, m, lados=10, r2=None):
+    """Cilindro (o cono) entre dos puntos: para brazos, piernas y caños."""
+    from mathutils import Vector
+    a, b = Vector(p1), Vector(p2); d = b - a; medio = (a + b) / 2
+    if r2 is None: bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=d.length, vertices=lados, location=medio)
+    else: bpy.ops.mesh.primitive_cone_add(radius1=r, radius2=r2, depth=d.length, vertices=lados, location=medio)
+    o = bpy.context.active_object; o.name = nombre; o.rotation_euler = d.to_track_quat("Z", "Y").to_euler(); return _fin(o, m)
+
+def toro(nombre, R, r, pos, m, rot=(0, 0, 0), seg=20, seg2=8):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=seg, minor_segments=seg2, location=pos, rotation=[math.radians(a) for a in rot]); o = bpy.context.active_object; o.name = nombre; return _fin(o, m)
+
+def emparentar(hijos, padre):
+    bpy.context.view_layer.update()
+    for h in hijos:
+        h.parent = padre; h.matrix_parent_inverse = padre.matrix_world.inverted()
+
 def ancla(nombre, pos):
     e = bpy.data.objects.new(nombre, None); e.location = pos; e.empty_display_size = 0.08; bpy.context.scene.collection.objects.link(e); return e
 

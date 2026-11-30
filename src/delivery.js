@@ -124,7 +124,7 @@ GS.Delivery = (() => {
     if ((S.comboT -= dt) <= 0) S.combo = 0; if (S.banner) { S.banner.t -= dt; if (S.banner.t <= 0) S.banner = null; }
     const zi = zoneIx(S.dist); if (zi !== S.zone) { S.zone = zi; if (!S.sub) S.banner = { t: 2.6, s: ZONES[zi].name }; }
     /* mundo */
-    if (S.sub) stepSub(dt); else { S.nextRow -= dz; if (S.nextRow <= 0) { spawnRow(FAR - 12); S.nextRow = clamp(17 - S.sp * 0.22, 11.5, 15) + rnd(0, 3); } }
+    if (S.sub) stepSub(dt); else { S.nextRow -= dz; if (S.nextRow <= 0) { spawnRow(FAR - 12); S.nextRow = clamp(17 - S.sp * 0.22, 11.5, 15) + rnd(0, 3); if (S.obs.some(o => o.z > FAR - 14 && (o.k === 'bus' || o.k === 'van'))) S.nextRow += 5; }      /* detrás de un vehículo alto, la fila siguiente viene más lejos: así se llega a ver */ }
     S.nextScen -= dz; if (S.nextScen <= 0) { addScen(FAR); S.nextScen = 5.5; }
     S.scen.forEach(o => { o.z -= dz; }); S.scen = S.scen.filter(o => o.z + (o.dep || 0) > NEAR);
     for (const o of S.obs) {
