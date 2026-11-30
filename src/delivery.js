@@ -32,7 +32,7 @@ GS.Delivery = (() => {
   const el = id => document.getElementById(id), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
   const rgb = (c, a) => 'rgb' + (a == null ? '(' : 'a(') + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + (a == null ? ')' : ',' + a + ')'), mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-  let R3 = null, fpsA = 60, root, cv, g, w = 0, h = 0, dpr = 1, cx = 0, y0 = 0, yb = 0, LW = 0, raf = 0, last = 0, S = null, IMG = {}, touch = null, bound = false;
+  let R3 = null, fpsA = 60, lowQ = 0, root, cv, g, w = 0, h = 0, dpr = 1, cx = 0, y0 = 0, yb = 0, LW = 0, raf = 0, last = 0, S = null, IMG = {}, touch = null, bound = false;
 
   /* ---------- proyección: x en carriles, altura yh y distancia z hacia adelante ---------- */
   const P = (x, yh, z) => { const s = F / (Math.max(z, NEAR) + F); return [cx + x * LW * s, y0 + (yb - y0) * s - yh * LW * s, s]; };
@@ -335,7 +335,7 @@ GS.Delivery = (() => {
     g.restore(); if (S.flash > 0) { g.fillStyle = 'rgba(255,255,255,' + S.flash + ')'; g.fillRect(0, 0, w, h); }
     if (S.mode !== 'ready') drawHud();
   }
-  function frame(t) { raf = requestAnimationFrame(frame); if (!S) return; const raw = (t - last) / 1000 || 0, dt = Math.min(0.05, raw); last = t; if (raw > 0) fpsA = fpsA * 0.95 + (1 / raw) * 0.05; if (!S.paused) for (let i = 0; i < (S.ts || 1); i++) step(dt); draw(); }
+  function frame(t) { raf = requestAnimationFrame(frame); if (!S) return; const raw = (t - last) / 1000 || 0, dt = Math.min(0.05, raw); last = t; if (raw > 0) fpsA = fpsA * 0.95 + (1 / raw) * 0.05; if (R3 && S.mode === 'run' && S.t > 4 && fpsA < 27 && !S.ts && lowQ < 2) { lowQ++; fpsA = 45; if (lowQ === 1) R3.setBloom(false); else { GS.Store.set('dlvQ', 'baja'); size(); } }      /* si el equipo no da, primero se apaga el brillo y después baja la resolución */ if (!S.paused) for (let i = 0; i < (S.ts || 1); i++) step(dt); draw(); }
 
   /* ---------- pantallas ---------- */
   function showStart() {
