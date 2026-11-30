@@ -44,13 +44,14 @@ GS.Delivery3D = (() => {
   const CARS = [0x4a78c8, 0xc84a4a, 0x8a94a2, 0xeeeeee, 0x3f9a84];
   function vehicle(k, o) {
     const g = new T.Group();
-    if (k === 'bus' && GS.MODELS && GS.MODELS['bus_' + o.line.n]) {      /* colectivo de Blender con los colores de su línea; el número lo pone el juego sobre las anclas */
-      const m = model('bus_' + o.line.n), by = m.userData.by, n = o.line.n, L = o.line; g.add(m);
+    if (k === 'bus' && GS.MODELS && (GS.MODELS.colectivo || GS.MODELS['bus_' + o.line.n])) {      /* colectivo de Blender: un solo modelo, con los colores y las franjas de cada línea; el número lo pone el juego sobre las anclas */
+      const uni = !!GS.MODELS.colectivo, m = model(uni ? 'colectivo' : 'bus_' + o.line.n), by = m.userData.by, n = o.line.n, L = o.line; g.add(m);
+      if (uni) { const C = { bus_c1: L.c1, bus_c2: L.c2, bus_c3: L.c3, bus_panel: L.rb, bus_parag: L.pb || L.c2, bus_techo: L.tc || L.c1 }; m.traverse(x => { if (x.isMesh && C[x.material.name]) x.material = mat(hexN(C[x.material.name])); if (x.name && x.name.indexOf('diag_') === 0) x.visible = x.name === 'diag_' + n; }); }
       const put = (an, w, h, tex, ry) => { if (!by[an]) return null; const pl = M(plane(w, h), glow(0xffffff, { map: tex, transparent: true }), 0, 0, 0, by[an]); if (ry) pl.rotation.y = ry; return pl; };
       put('ancla_num_tras', 0.62, 0.36, label(n, null, L.rf, 256, 150, 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif')); put('ancla_cartel_tras', 0.34, 0.15, label(n, null, '#ffb020', 256, 110));
       put('ancla_num_izq', 0.8, 0.4, label(n, null, L.sf, 256, 128, 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif'), -Math.PI / 2); put('ancla_num_der', 0.8, 0.4, label(n, null, L.sf, 256, 128, 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif'), Math.PI / 2); put('ancla_cartel', 0.5, 0.17, label(n, null, '#ffb020', 256, 90), Math.PI);
       [-1, 1].forEach(sd => { const an = by[sd < 0 ? 'ancla_giro_izq' : 'ancla_giro_der']; if (an) { const bl = M(box(0.11, 0.13, 0.04), glow(0xffd040), 0, 0, 0.01, an); bl.visible = false; g.userData['bl' + sd] = bl; } });
-      blob(g, 1.4, 6); return g;
+      m.scale.set(1.03, 1.337, 1.13); blob(g, 1.5, 6.8); return g;
     }
     if (k === 'tren' && GS.MODELS && GS.MODELS.subte) {      /* dos coches amarillos; el tren viene de frente */
       [4.0, -4.0].forEach((z, i) => { const c = model('subte'); c.rotation.y = Math.PI; c.position.z = z; g.add(c); if (!i && c.userData.by.ancla_cartel) M(plane(0.42, 0.13), glow(0xffffff, { map: label('J. M. de Rosas', null, '#222', 256, 80), transparent: true }), 0, 0, 0, c.userData.by.ancla_cartel); });
@@ -74,34 +75,45 @@ GS.Delivery3D = (() => {
       M(box(hw * 2, van ? 1.0 : 0.42, L), mat(c), 0, 0.16 + (van ? 0.5 : 0.21), 0, g);
       if (!van) { M(box(hw * 1.8, 0.34, L * 0.52), mat(taxi ? 0xf5c518 : c), 0, 0.75, -L * 0.04, g); M(box(hw * 1.82, 0.22, L * 0.5), mat(0x24324a), 0, 0.74, -L * 0.04 + 0.03, g); if (taxi) M(box(0.22, 0.1, 0.12), glow(0xf5c518), 0, 0.98, 0, g); }
       else M(plane(hw * 1.5, 0.36), glow(0x24324a), 0, 0.95, L / 2 + 0.012, g);
-      [-1, 1].forEach(s => M(box(0.13, 0.09, 0.03), glow(0xff3a30), s * (hw - 0.1), van ? 0.45 : 0.46, L / 2 + 0.012, g)); wheels(g, hw - 0.03, [-L * 0.3, L * 0.3], 0.17); blob(g, hw * 3, L * 1.2);
+      [-1, 1].forEach(s => M(box(0.13, 0.09, 0.03), glow(0xff3a30), s * (hw - 0.1), van ? 0.45 : 0.46, L / 2 + 0.012, g)); wheels(g, hw - 0.03, [-L * 0.3, L * 0.3], 0.17); blob(g, hw * 3, L * 1.2); g.scale.set(1.18, 1.25, 1.12);
     }
     return g;
   }
   function stripes(key, a, b) { return canvasTex('st' + key, 128, 32, (g) => { g.fillStyle = a; g.fillRect(0, 0, 128, 32); g.fillStyle = b; for (let i = -1; i < 6; i++) { g.beginPath(); g.moveTo(i * 28, 32); g.lineTo(i * 28 + 14, 32); g.lineTo(i * 28 + 30, 0); g.lineTo(i * 28 + 16, 0); g.fill(); } }); }
   function prop(k, o) {
     const g = new T.Group();
-    if (k === 'rampa') { const an = Math.atan2(1.72, 3.2), ln = Math.hypot(1.72, 3.2), pk = M(box(0.94, 0.07, ln), mat(0x8a8e98), 0, 0.86, 0, g); pk.rotation.x = an; [-0.47, 0.47].forEach(x => { const ed = M(box(0.06, 0.1, ln), glow(0xf5c518), x, 0.88, 0, g); ed.rotation.x = an; }); for (let i = 0; i < 4; i++) { const t = (i + 0.5) / 4, ch = M(box(0.5, 0.02, 0.12), glow(0xffffff), 0, 0.045 + (1 - t) * 1.72 * 1 + 0.0, 1.6 - t * 3.2 * 1, g); ch.position.set(0, (1 - t) * 0.0 + t * 1.72 + 0.05, 1.6 - t * 3.2); ch.rotation.x = an; } [[-1.0, 1.15], [-1.45, 1.6]].forEach(q => [-0.4, 0.4].forEach(x => M(box(0.07, q[1], 0.07), mat(0x55555c), x, q[1] / 2 - 0.04, q[0], g))); blob(g, 1.2, 3.4); return g; }
+    if (k === 'rampa') {      /* camión con rampa (modelo de Blender); si no está, una rampa simple */
+      const cm = GS.MODELS && GS.MODELS.camion ? model('camion') : null; if (cm) { g.add(cm); blob(g, 1.5, 4.6); return g; }
+      const hh = 2.3, LL = 4.2, an = Math.atan2(hh, LL), ln = Math.hypot(hh, LL), pk = M(box(0.94, 0.07, ln), mat(0x8a8e98), 0, hh / 2, 0, g); pk.rotation.x = an; [-0.47, 0.47].forEach(x => { const ed = M(box(0.06, 0.1, ln), glow(0xf5c518), x, hh / 2 + 0.02, 0, g); ed.rotation.x = an; });
+      [[-0.9, 1.5], [-1.8, 1.98]].forEach(q => [-0.4, 0.4].forEach(x => M(box(0.07, q[1], 0.07), mat(0x55555c), x, q[1] / 2 - 0.04, q[0], g))); blob(g, 1.2, 4.4); return g; }
+    if (k === 'rama') { const sd = o.sd, far = sd * (1.95 - sd * o.x), wood = mat(0x6a5038);      /* far = dónde queda el tronco respecto del carril */
+      M(cyl(0.11, 3.0, 10), wood, far, 1.5, 0, g); const dx = far, ln = Math.hypot(dx, 0.75), br = M(box(ln, 0.13, 0.13), wood, dx / 2, 2.3, 0, g); br.rotation.z = Math.atan2(0.75 * (dx > 0 ? 1 : -1), Math.abs(dx)) * (dx > 0 ? 1 : 1) * (dx > 0 ? 1 : -1) * -1 + 0; br.rotation.z = (dx > 0 ? 1 : -1) * Math.atan2(0.75, Math.abs(dx));
+      M(sph(0.62), P.leaf, far, 3.1, 0, g); M(sph(0.5), P.leaf, far * 0.55, 2.75, 0.1, g); const c = P.leaf; M(sph(0.5), c, 0, 1.62, 0, g).scale.set(1.05, 0.8, 1.2); M(sph(0.36), c, -0.3, 1.5, 0.12, g); M(sph(0.36), c, 0.3, 1.52, -0.1, g); M(sph(0.3), c, 0.05, 1.32, 0.25, g); blob(g, 1.3, 1.2); return g; }
     if (k === 'cono') { [-0.24, 0.24].forEach(x => { const c = M(new T.ConeGeometry(0.13, 0.44, 12), mat(0xf07020), x, 0.22, 0, g); M(cyl(0.1, 0.07, 12), mat(0xffffff), x, 0.22, 0, g); M(box(0.3, 0.04, 0.3), mat(0xf07020), x, 0.02, 0, g); }); blob(g, 1, 0.6); }
     else if (k === 'pozo') { const d = M(new T.CircleGeometry(0.42, 20), glow(0x0c0c10), 0, 0.025, 0, g); d.rotation.x = -Math.PI / 2; d.scale.y = 0.6; const pl = M(box(0.6, 0.04, 0.2), mat(0x9a9aa6), 0.1, 0.06, 0.05, g); pl.rotation.y = 0.3; M(cyl(0.02, 0.36, 6), mat(0x44444a), -0.38, 0.18, 0, g); g.userData.lamp = M(sph(0.06), glow(0xffb020), -0.38, 0.4, 0, g); }
     else if (k === 'valla') { M(box(0.86, 0.22, 0.05), glow(0xffffff, { map: stripes('v', '#f0f0f2', '#e10600') }), 0, 0.36, 0, g); [-0.36, 0.36].forEach(x => M(box(0.05, 0.36, 0.3), mat(0x55555c), x, 0.18, 0, g)); blob(g, 1, 0.5); }
     else if (k === 'perro') { M(box(0.2, 0.2, 0.42), mat(0x9a6e46), 0, 0.26, 0, g); M(box(0.17, 0.17, 0.17), mat(0x9a6e46), 0, 0.38, -0.26, g); [[-0.07, -0.14], [0.07, -0.14], [-0.07, 0.14], [0.07, 0.14]].forEach(q => M(box(0.05, 0.16, 0.05), mat(0x7a5636), q[0], 0.08, q[1], g)); blob(g, 0.5, 0.7); }
     else if (k === 'barrera') { [-0.44, 0.44].forEach(x => M(box(0.07, 1.5, 0.07), mat(0x55555c), x, 0.75, 0, g)); M(box(0.96, 0.56, 0.06), glow(0xffffff, { map: stripes('b', '#f5c518', '#17171c') }), 0, 1.22, 0, g); }
-    if (k === 'paloma') {      /* grande y clara para que se vea de lejos: cuerpo, cabeza, pico, cola y alas que aletean */
-      const b = new T.Group(); b.position.y = 1.2; b.scale.set(2.1, 2.1, 2.1); g.add(b); g.userData.bird = b;
-      M(sph(0.11), mat(0xe8e8f2), 0, 0, 0, b).scale.set(1, 0.75, 1.5); M(sph(0.065), mat(0xc8c8d8), 0, 0.07, 0.15, b); M(new T.ConeGeometry(0.02, 0.07, 6), mat(0xf0a020), 0, 0.06, 0.23, b).rotation.x = Math.PI / 2; M(box(0.1, 0.02, 0.14), mat(0x8a8aa0), 0, 0.0, -0.2, b);
-      g.userData.wings = [-1, 1].map(s => { const w = new T.Group(); w.position.set(s * 0.06, 0.02, 0); M(box(0.36, 0.025, 0.2), mat(0xf4f4fa), s * 0.18, 0, 0, w); M(box(0.12, 0.026, 0.2), mat(0x6a6a80), s * 0.38, 0, 0, w); b.add(w); return w; }); blob(g, 0.9, 0.7); }
+    if (k === 'paloma') {      /* bandada de tres, claras para que se vean de lejos; aletean y suben y bajan */
+      g.userData.wings = []; g.userData.birds = [[0, 1.32, 0], [-0.3, 1.5, -0.35], [0.3, 1.46, -0.3]].map((q, i) => { const b = new T.Group(); b.position.set(q[0], q[1], q[2]); const k2 = i ? 0.95 : 1.2; b.scale.set(k2, k2, k2); b.userData.y0 = q[1]; g.add(b);
+        M(sph(0.11), mat(0xe8e8f2), 0, 0, 0, b).scale.set(1, 0.75, 1.5); M(sph(0.065), mat(0xc8c8d8), 0, 0.07, 0.15, b); M(new T.ConeGeometry(0.02, 0.07, 6), mat(0xf0a020), 0, 0.06, 0.23, b).rotation.x = Math.PI / 2; M(box(0.1, 0.02, 0.14), mat(0x8a8aa0), 0, 0.0, -0.2, b);
+        [-1, 1].forEach(sd => { const w = new T.Group(); w.position.set(sd * 0.06, 0.02, 0); M(box(0.36, 0.025, 0.2), mat(0xf4f4fa), sd * 0.18, 0, 0, w); M(box(0.12, 0.026, 0.2), mat(0x6a6a80), sd * 0.38, 0, 0, w); w.userData.sd = sd; w.userData.ph = i * 1.3; b.add(w); g.userData.wings.push(w); }); return b; }); blob(g, 0.9, 0.9); }
     return g;
   }
   function item(k, it) {
     const g = new T.Group();
     if (k === 'part' && it.part.id.indexOf('coin') === 0) { const big = it.part.id === 'coin10', r = big ? 0.36 : 0.25, c = M(cyl(r, 0.07, 26), mat(0xe0a000), 0, 0, 0, g); c.rotation.x = Math.PI / 2; [1, -1].forEach(sd => { const f = M(new T.CircleGeometry(r * 0.93, 26), P.coinFace, 0, 0, sd * 0.037, g); if (sd < 0) f.rotation.y = Math.PI; }); g.userData.coin = true; return g; }
+    const icoMat = (id) => { const ky = 'ico' + id; if (MAT[ky]) return MAT[ky]; const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 128; const img = new Image(), tx = new T.CanvasTexture(cv2); img.onload = () => { cv2.getContext('2d').drawImage(img, 0, 0, 128, 128); tx.needsUpdate = true; }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(GS.ICONS[id] || ''); return (MAT[ky] = curved(new T.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: 0.08 }))); };
     if (k === 'part') { const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 128; const img = new Image(), tx = new T.CanvasTexture(cv2); img.onload = () => { cv2.getContext('2d').drawImage(img, 0, 0, 128, 128); tx.needsUpdate = true; }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(GS.ICONS[it.part.ic || it.part.id] || ''); const ky = 'part' + it.part.id; g.userData.face = M(plane(0.62, 0.62), MAT[ky] || (MAT[ky] = curved(new T.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: 0.08 }))), 0, 0, 0, g); g.userData.ring = M(new T.RingGeometry(0.42, 0.49, 28), glow(0x5dff9b, { transparent: true, opacity: 0.95 }), 0, 0, -0.01, g); }
-    else if (k === 'pow') { M(sph(0.3), glow(0x12301e), 0, 0, 0, g); M(new T.TorusGeometry(0.33, 0.035, 8, 28), glow(0x5dff9b), 0, 0, 0, g); g.userData.face = M(plane(0.42, 0.42), glow(0xffffff, { map: label(it.ic || '?', null, '#fff', 128, 128), transparent: true }), 0, 0, 0.31, g); }
+    else if (k === 'pow') { M(sph(0.3), glow(0x12301e), 0, 0, 0, g); M(new T.TorusGeometry(0.33, 0.035, 8, 28), glow(0x5dff9b), 0, 0, 0, g); g.userData.face = M(plane(0.46, 0.46), it.prod ? icoMat(it.prod) : glow(0xffffff, { map: label(it.ic || '?', null, '#fff', 128, 128), transparent: true }), 0, 0, 0.31, g); }
     else if (k === 'subte') { const d = M(cyl(0.34, 0.08, 24), glow(0xe10600), 0, 0.5, 0, g); d.rotation.x = Math.PI / 2; M(plane(0.5, 0.5), glow(0xffffff, { map: label('B', null, '#fff', 128, 128), transparent: true }), 0, 0.5, 0.05, g); M(plane(0.7, 0.2), glow(0xffffff, { map: label('BONUS', null, '#fff', 256, 64), transparent: true }), 0, 1.05, 0, g); blob(g, 0.9, 0.5); }
-    else if (k === 'entrega') { [-0.46, 0.46].forEach(x => M(box(0.07, 1.7, 0.07), mat(0x12301e), x, 0.85, 0, g)); M(box(1.02, 0.4, 0.08), glow(0xffffff, { map: label('ENTREGA', '#3bb54a', '#fff', 256, 96) }), 0, 1.8, 0, g); const p = M(plane(0.92, 1.8), glow(0x5dff9b, { transparent: true, opacity: 0.35, depthWrite: false }), 0, 0.03, 0, g); p.rotation.x = -Math.PI / 2; g.userData.pad = p;
-      /* el cliente esperando al costado: formas simples por ahora */
-      M(box(0.26, 0.5, 0.2), mat(0x2d6cdf), 0.72, 0.62, 0, g); M(sph(0.15), mat(0xe0ac7e), 0.72, 1.02, 0, g); M(box(0.24, 0.36, 0.18), mat(0x23232b), 0.72, 0.18, 0, g); const arm = M(box(0.08, 0.34, 0.08), mat(0x2d6cdf), 0.56, 1.0, 0, g); arm.rotation.z = -0.5; g.userData.arm = arm; }
+    else if (k === 'entrega') {
+      const p = M(new T.CircleGeometry(0.5, 28), glow(0x5dff9b, { transparent: true, opacity: 0.4, depthWrite: false }), 0, 0.035, 0, g); p.rotation.x = -Math.PI / 2; g.userData.pad = p;
+      const rg = M(new T.RingGeometry(0.5, 0.6, 32), glow(0xffffff, { transparent: true, opacity: 0.9, depthWrite: false }), 0, 0.04, 0, g); rg.rotation.x = -Math.PI / 2; g.userData.ring = rg;
+      g.userData.beam = M(new T.CylinderGeometry(0.5, 0.5, 3.4, 24, 1, true), curved(new T.MeshBasicMaterial({ color: 0x5dff9b, transparent: true, opacity: 0.16, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending })), 0, 1.7, 0, g);
+      const pin = new T.Group(); pin.position.y = 2.75; g.add(pin); g.userData.pin = pin; M(sph(0.34), glow(0x3bb54a), 0, 0.3, 0, pin); const tip = M(new T.ConeGeometry(0.25, 0.5, 16), glow(0x3bb54a), 0, -0.14, 0, pin); tip.rotation.x = Math.PI; M(plane(0.4, 0.4), glow(0xffffff, { map: label('📦', null, '#fff', 128, 128), transparent: true }), 0, 0.3, 0.345, pin);
+      /* el cliente esperando en la vereda de ese lado, saludando */
+      const cl = new T.Group(); cl.position.set(0.78, 0, 0); g.add(cl); M(box(0.3, 0.42, 0.2), mat(0x23232b), 0, 0.21, 0, cl); M(box(0.34, 0.5, 0.24), mat(0x2d6cdf), 0, 0.67, 0, cl); M(sph(0.2), mat(0xe0ac7e), 0, 1.1, 0, cl); M(sph(0.21), mat(0x4a3424), 0, 1.16, -0.03, cl).scale.set(1, 0.8, 1); const arm = M(box(0.09, 0.4, 0.09), mat(0x2d6cdf), -0.2, 1.05, 0, cl); arm.rotation.z = -0.5; g.userData.arm = arm; blob(cl, 0.6, 0.6); }
     return g;
   }
   function facadeTex() { return canvasTex('fac', 64, 64, (g) => { g.clearRect(0, 0, 64, 64); g.fillStyle = '#fff'; g.fillRect(16, 14, 32, 38); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(31, 14, 2, 38); g.fillRect(16, 32, 32, 2); }); }
@@ -115,7 +127,7 @@ GS.Delivery3D = (() => {
     else if (k === 'boca') { M(box(1.1, 0.5, 0.9), mat(0x3a3a42), 0, 0.25, 0, g); M(box(0.9, 0.36, 0.92), glow(0x101014), 0, 0.2, 0, g); M(cyl(0.035, 1.5, 8), mat(0x44444a), 0, 1.25, 0, g); M(box(1.4, 0.46, 0.06), glow(0xffffff, { map: canvasTex('boca' + o.name, 384, 128, (c, w, h) => { c.fillStyle = '#e10600'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.beginPath(); c.arc(62, 64, 44, 0, 7); c.fill(); c.fillStyle = '#e10600'; c.font = '900 64px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('B', 62, 68); c.fillStyle = '#fff'; let fs = 40; c.font = '800 ' + fs + 'px system-ui, sans-serif'; const m = c.measureText(o.name).width; if (m > 250) c.font = '800 ' + (fs * 250 / m) + 'px system-ui, sans-serif'; c.fillText(o.name, 246, 68); }) }), 0, 2.1, 0, g); }
     return g;
   }
-  function keyOf(o, grp) { if (grp === 'obs') return o.k === 'bus' ? 'bus' + o.line.n : o.k === 'car' ? 'car' + (o._ci != null ? o._ci : (o._ci = Math.floor(Math.random() * CARS.length))) : o.k; if (grp === 'item') return o.k === 'part' ? 'part_' + o.part.id : o.k === 'pow' ? 'pow_' + o.pw : o.k; return o.k === 'parada' ? 'parada' + o.n : o.k === 'boca' ? 'boca' + o.name : o.k; }
+  function keyOf(o, grp) { if (grp === 'obs') return o.k === 'rama' ? 'rama' + o.lane + o.sd : o.k === 'bus' ? 'bus' + o.line.n : o.k === 'car' ? 'car' + (o._ci != null ? o._ci : (o._ci = Math.floor(Math.random() * CARS.length))) : o.k; if (grp === 'item') return o.k === 'part' ? 'part_' + o.part.id : o.k === 'pow' ? 'pow_' + o.pw : o.k; return o.k === 'parada' ? 'parada' + o.n : o.k === 'boca' ? 'boca' + o.name : o.k; }
   function acquire(o, grp) { const key = keyOf(o, grp); let m = pools[key] && pools[key].pop(); if (!m) { m = grp === 'obs' ? ((o.k === 'car' || o.k === 'taxi' || o.k === 'van' || o.k === 'bus' || o.k === 'tren') ? vehicle(o.k, o) : prop(o.k, o)) : grp === 'item' ? item(o.k, o) : scen(o.k, o); m.userData.key = key; scene.add(m); } m.visible = true; if (grp === 'scen' && o.k === 'b') setupBuilding(m, o); return m; }
   function setupBuilding(g, o) {
     const u = g.userData, D = 3, sd = o.sd, x = sd * (2.55 + D / 2), fx = -sd * (D / 2 + 0.012); g.position.x = x;
@@ -156,7 +168,7 @@ GS.Delivery3D = (() => {
     P.tun = new T.Group(); [-1, 1].forEach(s => { M(box(0.4, 4, L), mat(0x8a8494), s * 2.2, 2, -L / 2 + 12, P.tun); M(box(0.42, 0.26, L), glow(0xe10600), s * 2.19, 1.6, -L / 2 + 12, P.tun); M(box(0.5, 0.2, L), mat(0x8a8a92), s * 1.75, 0.1, -L / 2 + 12, P.tun); M(box(0.08, 0.02, L), glow(0xf5c518), s * 1.56, 0.03, -L / 2 + 12, P.tun); });
     M(box(5, 0.3, L), mat(0x6a6474), 0, 4, -L / 2 + 12, P.tun); P.tunL = []; for (let i = 0; i < 14; i++) P.tunL.push(M(box(0.22, 0.05, 2.4), glow(0xfff2c8), 0, 3.82, 0, P.tun)); P.tunS = []; for (let i = 0; i < 6; i++) { const sg = M(new T.PlaneGeometry(2.6, 0.7), glow(0xffffff), 0, 2.5, 0, P.tun); P.tunS.push(sg); } P.tun.visible = false; scene.add(P.tun);
     /* repartidor y moto, con formas simples (se reemplazan por los modelos de Blender en las fases 2 y 4) */
-    const pl = new T.Group(), body = new T.Group(); pl.add(body); P.pl = pl; P.body = body; scene.add(pl);
+    const pl = new T.Group(), body = new T.Group(); pl.add(body); body.scale.set(0.72, 0.72, 0.72); P.pl = pl; P.body = body; scene.add(pl);
     const moto = model('moto');
     if (moto) { body.add(moto); const by = moto.userData.by; P.wh = [by.rueda_del, by.rueda_tra].filter(Boolean); P.bar = by.moto_manubrio || null; P.seat = by.ancla_asiento ? by.ancla_asiento.position.clone() : null; }
     else { const w1 = M(cyl(0.2, 0.13, 16), mat(0x141418), 0, 0.2, 0.42, body); w1.rotation.z = Math.PI / 2; const w2 = M(cyl(0.2, 0.13, 16), mat(0x141418), 0, 0.2, -0.5, body); w2.rotation.z = Math.PI / 2; P.wh = [w1, w2]; P.whZ = true;
@@ -171,7 +183,7 @@ GS.Delivery3D = (() => {
       M(box(0.46, 0.46, 0.3), mat(0xe10600), 0, 0.42, 0.3, rider); M(box(0.47, 0.08, 0.31), mat(0xb00500), 0, 0.63, 0.3, rider); M(plane(0.26, 0.2), glow(0xffffff), 0, 0.42, 0.455, rider); M(plane(0.18, 0.12), glow(0x0a0a0a), 0, 0.42, 0.458, rider);
       M(sph(0.17), mat(0xf2f2f4), 0, 0.82, 0, rider); M(box(0.345, 0.06, 0.345), mat(0xe10600), 0, 0.84, 0, rider); M(box(0.26, 0.08, 0.06), mat(0x23232b), 0, 0.8, -0.15, rider);
     }
-    P.shadow = blob(scene, 0.8, 1.3); P.aura = M(sph(0.75), glow(0x5dff9b, { transparent: true, opacity: 0.22, depthWrite: false }), 0, 0.8, 0, pl); P.turbo = M(sph(0.8), glow(0xf5c518, { transparent: true, opacity: 0.25, depthWrite: false }), 0, 0.8, 0, pl);
+    P.shadow = blob(scene, 0.6, 1.0); P.aura = M(sph(0.75), glow(0x5dff9b, { transparent: true, opacity: 0.22, depthWrite: false }), 0, 0.62, 0, pl); P.aura.scale.set(0.8, 0.8, 0.8); P.turbo = M(sph(0.8), glow(0xf5c518, { transparent: true, opacity: 0.25, depthWrite: false }), 0, 0.62, 0, pl); P.turbo.scale.set(0.8, 0.8, 0.8);
     P.beam = M(plane(1.5, 7), curved(new T.MeshBasicMaterial({ map: canvasTex('beam', 32, 128, g => { const r = g.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, 'rgba(255,240,190,0)'); r.addColorStop(1, 'rgba(255,240,190,.7)'); g.fillStyle = r; g.fillRect(0, 0, 32, 128); }), transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 })), 0, 0.04, -4.2, scene); P.beam.rotation.x = -Math.PI / 2;
     P.fx = []; for (let i = 0; i < 40; i++) { const f = M(sph(0.05), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true }), 0, -5, 0, scene); f.visible = false; P.fx.push(f); }
     try { initBloom(); } catch (e) { useBloom = false; }
@@ -202,14 +214,14 @@ GS.Delivery3D = (() => {
   function place(o, m, grp, S) {
     if (grp === 'obs') { m.position.set(o.x, 0, -o.z); const u = m.userData;
       if (o.k === 'bus') { const on = o.sw && o.sw.t < 1 && Math.floor(S.t * 7) % 2 === 0, side = o.sw ? (o.sw.to < o.lane ? -1 : 1) : 0; if (u['bl-1']) { u['bl-1'].visible = on && side < 0; u.bl1.visible = on && side > 0; } m.rotation.y = o.sw && o.sw.t < 1 ? -(o.sw.to < o.lane ? -1 : 1) * Math.sin(o.sw.t * Math.PI) * 0.12 : 0; }
-      if (o.k === 'paloma') { u.wings.forEach((w, i) => { w.rotation.z = (i ? -1 : 1) * Math.sin(S.t * 16 + o.z) * 0.8; }); u.bird.position.y = 1.2 + Math.sin(S.t * 6 + o.z) * 0.06; }
+      if (o.k === 'paloma') { u.wings.forEach(w => { w.rotation.z = -w.userData.sd * Math.sin(S.t * 16 + o.z + w.userData.ph) * 0.8; }); u.birds.forEach((bd, i) => { bd.position.y = bd.userData.y0 + Math.sin(S.t * 6 + o.z + i) * 0.06; }); }
       else if (o.k === 'pozo') u.lamp.visible = Math.floor(S.t * 4) % 2 === 0; }
     else if (grp === 'item') { const u = m.userData;
       if (o.k === 'part' && u.coin) { const hop = Math.max(0, Math.sin(S.t * 3.2 - o.z * 0.55)); m.position.set(o.x, o.yh + hop * hop * 0.26, -o.z); m.rotation.y = -S.t * 1.7; }
       else if (o.k === 'part') { m.position.set(o.x, o.yh + Math.sin(S.t * 5 + o.z) * 0.06, -o.z); m.quaternion.copy(cam.quaternion); u.ring.visible = !!o.want; const s = o.want ? 1.35 : 1; m.scale.set(s, s, s); }
       else if (o.k === 'pow') { m.position.set(o.x, o.yh, -o.z); m.quaternion.copy(cam.quaternion); const s = 1 + Math.sin(S.t * 7) * 0.06; m.scale.set(s, s, s); }
       else if (o.k === 'subte') { m.position.set(o.x, o.yh, -o.z); m.rotation.y = Math.sin(S.t * 2) * 0.3; }
-      else { m.position.set(o.x, 0, -o.z); u.pad.material.opacity = 0.3 + 0.2 * Math.sin(S.t * 8); u.arm.rotation.z = -0.5 + Math.sin(S.t * 9) * 0.35; } }
+      else { m.position.set(o.x, 0, -o.z); const pu = 0.5 + 0.5 * Math.sin(S.t * 6); u.pad.material.opacity = 0.25 + 0.25 * pu; u.ring.scale.set(1 + pu * 0.18, 1 + pu * 0.18, 1); u.arm.rotation.z = -0.5 + Math.sin(S.t * 9) * 0.35; u.pin.position.y = 2.75 + Math.sin(S.t * 4) * 0.15; u.pin.rotation.y = S.t * 2; } }
     else { if (o.k === 'b') m.position.z = -(o.z + o.dep / 2 - 0.12); else { m.position.set(o.sd * 1.95, 0.07, -o.z); if (o.k === 'farol') { m.userData.arm.position.x = -o.sd * 0.25; m.userData.bulb.position.x = m.userData.halo.position.x = -o.sd * 0.5; m.userData.halo.quaternion.copy(cam.quaternion); } else if (o.k === 'parada' || o.k.indexOf('boca') === 0) m.rotation.y = 0; } }
   }
   function sky(p) { const k = p.sky[0] + p.sky[1]; if (k === skyKey) return; skyKey = k; const g = skyCv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, p.sky[0]); gr.addColorStop(0.5, p.sky[1]); gr.addColorStop(1, p.sky[1]); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); skyTex.needsUpdate = true; }
@@ -230,12 +242,12 @@ GS.Delivery3D = (() => {
     /* repartidor */
     const pl = P.pl, crash = S.mode === 'crash' ? 1 - Math.max(0, S.crashT) / 0.75 : 0; pl.position.set(S.px, S.y, 0); P.body.rotation.z = -S.lean * 0.34 - crash * 1.3; P.body.rotation.y = -S.lean * 0.18; P.body.rotation.x = S.onG ? (S.gnd > 0.05 && S.gnd < 1.7 ? 0.5 : 0) : -Math.max(-0.25, Math.min(0.25, S.vy * 0.03));
     if (P.rider) { P.rider.scale.y = S.slide > 0 ? 0.55 : 1; P.rider.position.z = P.riderZ + (S.slide > 0 ? -0.12 : 0); } if (P.up) P.up.rotation.x += ((S.slide > 0 ? -0.95 : S.y > 0 ? 0.12 : 0) - P.up.rotation.x) * 0.3; P.wh.forEach(w => { w.rotation.x -= S.sp * 0.08; }); if (P.bar) P.bar.rotation.y = -S.lean * 0.35;
-    pl.visible = !(S.inv > 0 && Math.floor(S.t * 14) % 2); P.shadow.position.set(S.px, (S.gnd || 0) + 0.03, 0); const sh = 1 - Math.min(0.6, (S.y - (S.gnd || 0)) * 0.5); P.shadow.scale.set(0.8 * sh, 1.3 * sh, 1);
+    pl.visible = !(S.inv > 0 && Math.floor(S.t * 14) % 2); P.shadow.position.set(S.px, (S.gnd || 0) + 0.03, 0); const sh = 1 - Math.min(0.6, (S.y - (S.gnd || 0)) * 0.5); P.shadow.scale.set(0.6 * sh, 1.0 * sh, 1);
     P.aura.visible = !!S.pow.escudo; P.turbo.visible = S.pow.turbo > 0; P.beam.position.x = S.px; P.beam.material.opacity = sub ? 0.5 : Math.max(0, n - 0.3) * 0.8;
     P.fx.forEach((f, i) => { const s = S.fx[i]; f.visible = !!s; if (s) { f.position.set(s.x, s.y, 0.5 + (0.6 - s.t) * 1.2); f.material.color.set(s.c.indexOf('rgba') === 0 ? '#ffffff' : s.c); f.material.opacity = Math.min(1, s.t * 2.5) * (s.c.indexOf('rgba') === 0 ? 0.4 : 1); const k = s.r / 4; f.scale.set(k, k, k); } });
     /* cámara baja detrás del repartidor; se abre un poco con la velocidad */
     const k = Math.min(1, Math.max(0, (S.sp - 9.5) / 12)), shx = S.shake > 0 ? (Math.random() - 0.5) * S.shake * 0.25 : 0, shy = S.shake > 0 ? (Math.random() - 0.5) * S.shake * 0.25 : 0;
-    P.camY = (P.camY || 0) + ((S.y > 1 ? S.y : S.y * 0.3) - (P.camY || 0)) * 0.12; cam.position.set(S.px * 0.6 + shx, 3.25 + P.camY * 0.75 + shy, 4.3 + k * 0.5); cam.lookAt(S.px * 0.42, 0.75 + P.camY * 0.7, -7);
+    P.camY = (P.camY || 0) + ((S.y > 1 ? S.y : S.y * 0.3) - (P.camY || 0)) * 0.12; cam.position.set(S.px * 0.62 + shx, 2.75 + P.camY * 0.8 + shy, 3.75 + k * 0.5); cam.lookAt(S.px * 0.45, 0.55 + P.camY * 0.75, -7);
     present();
   }
   function init(canvas) { if (!ready) build(canvas); return true; }

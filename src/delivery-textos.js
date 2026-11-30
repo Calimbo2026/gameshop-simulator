@@ -4,7 +4,7 @@ GS.DELIVERY_TXT = {
   inicio: { etiqueta: 'ARCADE', titulo: 'Delivery Gamer BA', bajada: 'Salí a repartir por Buenos Aires. Esquivá el tránsito, juntá monedas y entregá a tiempo.', carril: 'Carril', saltar: 'Saltar', agacharse: 'Agacharse', record: 'Tu récord: {n}', boton: 'Tocá para arrancar' },
   hud: { record: 'récord {n}', combo: 'x{n} seguidos', escudo: 'casco extra', subte: 'Línea B · {n} s' },
   zona: { barrio: 'Por el barrio', corrientes: 'Av. Corrientes', subte: 'Sobre la Línea B', noche: 'Buenos Aires de noche', bonusEntra: '¡Bajaste al subte!', bonusSale: 'De vuelta a la calle' },
-  poder: { iman: ['Imán', '¡Imán!'], turbo: ['Turbo', '¡A fondo!'], x2: ['Puntos dobles', '¡Todo vale doble!'], escudo: ['Casco extra', 'Casco extra puesto'], escudoUsado: 'Uf, te salvó el casco', turboPaso: '¡Permiso!' },
+  poder: { iman: ['Parlante: imán', '🔊 ¡Parlante! Atrae las monedas'], turbo: ['Placa de video: turbo', '⚡ ¡Placa de video! A fondo'], x2: ['Joystick: puntos dobles', '🎮 ¡Joystick! Todo vale doble'], escudo: ['Casco extra', '⛑️ Casco extra puesto'], escudoUsado: 'Uf, te salvó el casco', turboPaso: '¡Permiso!' },
   pedido: {
     formas: ['Llevale {repuesto} a {barrio}.', '{Repuesto} para {barrio}.', 'Esperan {repuesto} en {barrio}.', 'Sale {repuesto} para {barrio}.', '{Repuesto} para {barrio}, antes de las 8.', 'En {barrio} piden {repuesto}.'],
     clientes: [['Sin apuro', 50, 1], ['Una abuela que juega', 46, 1.2], ['Está mirando el reloj', 38, 1.5], ['Es regalo de cumpleaños', 34, 1.8], ['Está transmitiendo en vivo', 30, 2], ['Lo quiere ya', 26, 2.4]],
@@ -20,6 +20,7 @@ GS.DELIVERY_TXT = {
       auto: ['El taxi frenó a levantar un pasajero.', 'Ese auto estaba en doble fila.', 'La camioneta estaba descargando.', 'Había más tránsito del que parecía.', 'Se armó un embotellamiento.', 'Ese semáforo estaba en rojo hace rato.'],
       pozo: ['Había un bache y no era chico.', 'Ese pozo no estaba ayer.', 'La calle tenía una sorpresa.'],
       obra: ['Estaban arreglando la calle.', 'Calle cortada por obras.', 'Esa valla estaba bien puesta.', 'Los conos también cuentan.'],
+      rama: ['Esa rama estaba más baja de lo que parecía.', 'El árbol no se corrió.', 'Había que agacharse un poquito más.', 'Las ramas del plátano no perdonan.'],
       barrera: ['La barrera bajó antes.', 'Había que agacharse un poquito más.', 'Pasaba justo, pero no tan justo.'],
       paloma: ['Se te cruzó una paloma con apuro.', 'La paloma tenía prioridad.', 'Esa paloma volaba bajito.'],
       perro: ['Un perro salió a saludarte.', 'El perro quería jugar.'],

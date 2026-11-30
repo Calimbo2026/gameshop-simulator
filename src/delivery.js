@@ -5,11 +5,11 @@
 GS.Delivery = (() => {
   /* Colectivos: datos por línea. Los colores y carteles son PROVISORIOS, para reemplazar con fotos de referencia de cada línea. */
   const BUS_LINES = [      /* c1 carrocería, c2 zócalo, c3 filete, rb/rf panel trasero y su número, sf número del costado. Tomados de las fotos de referencia. */
-    { n: '80', c1: '#f2f2f2', c2: '#d4222a', c3: '#f2c230', rb: '#17171c', rf: '#ffffff', sf: '#d4222a', dest: '' },
-    { n: '87', c1: '#e4dca0', c2: '#1e5a33', c3: '#d8402a', rb: '#e4dca0', rf: '#1e5a33', sf: '#1e5a33', dest: '' },
-    { n: '108', c1: '#f4f4f4', c2: '#2e90d8', c3: '#d0202a', rb: '#f4f4f4', rf: '#17171c', sf: '#d0202a', dest: '' },
-    { n: '71', c1: '#f4f4f4', c2: '#1f4fa0', c3: '#d8262c', rb: '#2a6cc0', rf: '#ffffff', sf: '#1f4fa0', dest: '' },
-    { n: '113', c1: '#2a55c8', c2: '#1c3a94', c3: '#d8b060', rb: '#2a55c8', rf: '#e6c880', sf: '#e6c880', dest: '' }
+    { n: '80', pb: '#d4222a', c1: '#f2f2f2', c2: '#d4222a', c3: '#f2c230', rb: '#17171c', rf: '#ffffff', sf: '#d4222a', dest: '' },
+    { n: '87', pb: '#1e5a33', tc: '#e9e2b4', c1: '#e4dca0', c2: '#1e5a33', c3: '#d8402a', rb: '#e4dca0', rf: '#1e5a33', sf: '#1e5a33', dest: '' },
+    { n: '108', pb: '#2e90d8', c1: '#f4f4f4', c2: '#2e90d8', c3: '#d0202a', rb: '#f4f4f4', rf: '#17171c', sf: '#d0202a', dest: '' },
+    { n: '71', pb: '#f4f4f4', c1: '#f4f4f4', c2: '#f4f4f4', c3: '#1f4fa0', rb: '#2a6cc0', rf: '#ffffff', sf: '#1f4fa0', dest: '' },
+    { n: '113', pb: '#c8ccd4', c1: '#2a55c8', c2: '#1c3a94', c3: '#d8b060', rb: '#2a55c8', rf: '#e6c880', sf: '#e6c880', dest: '' }
   ];
   const TX = GS.DELIVERY_TXT, fill = (t, o) => t.replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m)), nf = n => Math.floor(n).toLocaleString('es-AR');
   const STATIONS = TX.estaciones;
@@ -18,7 +18,8 @@ GS.Delivery = (() => {
     { id: 'teclado', v: 6, w: 6 }, { id: 'auris', v: 6, w: 5 }, { id: 'ram', v: 8, w: 5 }, { id: 'gpu', v: 20, w: 3 }
   ];
   PARTS.forEach(p => { p.name = TX.repuestos[p.id]; });
-  const POWERS = { iman: { ic: '🧲', t: 8 }, turbo: { ic: '⚡', t: 4 }, x2: { ic: '✖️2', t: 10 }, escudo: { ic: '⛑️', t: 0 } };
+  /* los potenciadores son productos: la placa de video acelera, el joystick duplica los puntos, el parlante atrae las monedas (tiene imán) y el casco salva de un choque */
+  const POWERS = { iman: { ic: '🧲', prod: 'parlante', t: 8 }, turbo: { ic: '⚡', prod: 'gpu', t: 4 }, x2: { ic: '✖️2', prod: 'joyxbox', t: 10 }, escudo: { ic: '⛑️', t: 0 } };
   Object.keys(POWERS).forEach(k => { POWERS[k].name = TX.poder[k][0]; POWERS[k].msg = TX.poder[k][1]; });
   const CLIENTS = TX.pedido.clientes.map(c => ({ t: c[0], s: c[1], k: c[2] })), SHOPS = TX.carteles.barrio, TEATROS = TX.carteles.corrientes;
   /* Zonas: cielo (arriba, abajo), niebla, calle, vereda, tonos de edificios y cuánto es de noche */
@@ -28,7 +29,7 @@ GS.Delivery = (() => {
     { id: 'subte', name: TX.zona.subte, sky: ['#c86a8a', '#ffb48a'], fog: [240, 170, 150], road: [58, 58, 70], walk: [176, 166, 156], bld: [[180, 150, 150], [160, 140, 160], [196, 170, 150], [140, 124, 140]], night: 0.35 },
     { id: 'noche', name: TX.zona.noche, sky: ['#141a3a', '#3a2a5a'], fog: [40, 34, 80], road: [34, 34, 48], walk: [80, 76, 96], bld: [[60, 56, 90], [50, 50, 80], [72, 60, 96], [44, 42, 70]], night: 1 }
   ];
-  const ZLEN = 420, F = 7, FAR = 95, NEAR = -2.6, BUS_TOP = 1.72, LANES = [-1, 0, 1];
+  const ZLEN = 420, F = 7, FAR = 95, NEAR = -2.6, BUS_TOP = 2.3, BUS_LEN = 5.9, RAMP_LEN = 4.2, LANES = [-1, 0, 1];
   const el = id => document.getElementById(id), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
   const rgb = (c, a) => 'rgb' + (a == null ? '(' : 'a(') + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + (a == null ? ')' : ',' + a + ')'), mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -50,10 +51,11 @@ GS.Delivery = (() => {
   /* ---------- partida ---------- */
   function newGame() {
     const st = GS.Store.get('dlv') || {};
-    S = { mode: 'ready', t: 0, dist: 0, sp: 9.5, lane: 1, px: 0, y: 0, vy: 0, slide: 0, lean: 0, obs: [], items: [], scen: [], fx: [], pops: [], nextRow: 34, nextScen: 0, nextPow: rnd(14, 20), rowN: 0,
+    S = { mode: 'ready', t: 0, dist: 0, sp: 9.5, lane: 1, px: 0, y: 0, vy: 0, slide: 0, lean: 0, obs: [], items: [], scen: [], fx: [], pops: [], nextRow: 6, nextScen: 0, nextPow: rnd(14, 20), rowN: 0,
       gnd: 0, onG: true, score: 0, coins: 0, combo: 0, comboT: 0, dodged: 0, buses: 0, deliveries: 0, pow: { iman: 0, turbo: 0, x2: 0, escudo: 0 }, inv: 0, shake: 0, zone: 0, zoneT: 0, banner: { t: 2.6, s: ZONES[0].name },
       order: null, orderWait: 2.5, gate: 0, sub: null, subDone: -1, best: st.best || 0, auto: false, crashT: 0, flash: 0 };
     for (let z = 4; z < FAR; z += 5.5) addScen(z);
+    for (let z = 30; z < FAR - 12; z += 15) spawnRow(z);      /* la calle ya arranca con tránsito: el primer obstáculo llega a los pocos segundos */
   }
   const zoneAt = d => ZONES[Math.floor(d / ZLEN) % ZONES.length], zoneIx = d => Math.floor(d / ZLEN) % ZONES.length;
   function pal() {      /* paleta actual, con transición suave entre zonas */
@@ -79,17 +81,17 @@ GS.Delivery = (() => {
 
   /* ---------- obstáculos y coleccionables ---------- */
   const FULL = { car: 1, taxi: 1, bus: 1, van: 1, tren: 1 };
-  function mk(k, lane, z, o) { const b = { k, lane, x: LANES[lane], z, len: 2.3, v: 0, hit: false, passed: false }; if (k === 'bus') { b.len = 5.4; b.line = pick(BUS_LINES); } if (k === 'van') b.len = 3; if (k === 'rampa') b.len = 3.2; if (k === 'cono' || k === 'pozo' || k === 'valla' || k === 'barrera' || k === 'paloma' || k === 'perro') { b.len = 0.7; b.v = 0; } if (k === 'paloma') b.v = -2; return Object.assign(b, o || {}); }
+  function mk(k, lane, z, o) { const b = { k, lane, x: LANES[lane], z, len: 2.3, v: 0, hit: false, passed: false }; if (k === 'bus') { b.len = BUS_LEN; b.line = pick(BUS_LINES); } if (k === 'van') b.len = 3; if (k === 'rampa') b.len = RAMP_LEN; if (k === 'rama') { b.len = 0.9; b.sd = lane === 0 ? -1 : lane === 2 ? 1 : (Math.random() < 0.5 ? -1 : 1); } if (k === 'cono' || k === 'pozo' || k === 'valla' || k === 'barrera' || k === 'paloma' || k === 'perro') { b.len = 0.7; b.v = 0; } if (k === 'paloma') b.v = -2; return Object.assign(b, o || {}); }
   function spawnRow(z) {
     S.rowN++; const hard = clamp((S.sp - 9.5) / 11, 0, 1), free = Math.floor(Math.random() * 3), r = Math.random(), lanes = [0, 1, 2];
-    const veh = () => { const q = Math.random(); return q < 0.28 ? 'bus' : q < 0.5 ? 'taxi' : q < 0.62 ? 'van' : 'car'; }, low = () => pick(['cono', 'pozo', 'valla', 'perro']), high = () => pick(['barrera', 'paloma']);
+    const veh = () => { const q = Math.random(); return q < 0.28 ? 'bus' : q < 0.5 ? 'taxi' : q < 0.62 ? 'van' : 'car'; }, low = () => pick(['cono', 'pozo', 'valla', 'perro']), high = () => pick(['rama', 'paloma']);
     if (r < 0.2 + hard * 0.1) {            /* fila de obra: saltar o agacharse, un carril libre */
       const k = Math.random() < 0.55 ? low() : high(); lanes.forEach(l => { if (l !== free) S.obs.push(mk(k === 'perro' ? 'cono' : k, l, z)); });
     } else if (r < 0.52) {                 /* un solo vehículo; el colectivo a veces se cruza */
       const l = Math.floor(Math.random() * 3), k = veh(); S.obs.push(mk(k, l, z, k === 'bus' && Math.random() < 0.35 + hard * 0.25 ? { swerve: l === 0 ? 1 : l === 2 ? 1 : pick([0, 2]) } : null));
       if (k === 'bus' && S.obs[S.obs.length - 1].swerve == null && Math.random() < 0.6) {      /* a este colectivo se sube: rampa atrás, monedas en el techo y a veces otro colectivo pegado para seguir de largo */
-        S.obs.push(mk('rampa', l, z - 2.7 - 1.6)); const two = Math.random() < 0.5; if (two) S.obs.push(mk('bus', l, z + 5.7));
-        for (let c = 0; c < (two ? 9 : 5); c++) S.items.push({ k: 'part', part: c === (two ? 8 : 4) ? COIN10 : COIN, lane: l, x: LANES[l], z: z - 2 + c * 1.15, yh: BUS_TOP + 0.55 }); }
+        S.obs.push(mk('rampa', l, z - BUS_LEN / 2 - RAMP_LEN / 2)); const two = Math.random() < 0.5; if (two) S.obs.push(mk('bus', l, z + BUS_LEN + 0.3));
+        for (let c = 0; c < (two ? 9 : 5); c++) S.items.push({ k: 'part', part: c === (two ? 8 : 4) ? COIN10 : COIN, lane: l, x: LANES[l], z: z - 2.2 + c * 1.2, yh: BUS_TOP + 0.5 }); }
     } else if (r < 0.82) {                 /* dos carriles tapados */
       lanes.forEach(l => { if (l !== free) S.obs.push(mk(Math.random() < 0.3 ? low() : veh(), l, z + rnd(0, 0.6))); });
     } else {                               /* los tres: uno se pasa saltando o agachado */
@@ -99,7 +101,7 @@ GS.Delivery = (() => {
     if (Math.random() < 0.8) { const row = S.obs.filter(o => Math.abs(o.z - z) < 1 && FULL[o.k]).map(o => o.lane), ok = lanes.filter(l => row.indexOf(l) < 0), l = ok.length ? pick(ok) : free, n = 3 + Math.floor(Math.random() * 4), want = S.order && !S.order.got && S.rowN % 2 === 0;
       for (let i = 0; i < n; i++) { const part = want && i === n - 1 ? PARTS.find(p => p.id === S.order.part.id) : rollPart(); S.items.push({ k: 'part', part, lane: l, x: LANES[l], z: z - 3.2 - i * 1.5, yh: 0.55, want: want && i === n - 1 }); } }
     if (S.order && S.order.got && --S.gate <= 0) { S.gate = 3; const row = S.obs.filter(o => Math.abs(o.z - z) < 1.2).map(o => o.lane), ok = lanes.filter(l => row.indexOf(l) < 0), l = ok.length ? pick(ok) : free; S.items.push({ k: 'entrega', lane: l, x: LANES[l], z: z + 5, yh: 0 }); }
-    if ((S.nextPow -= 1) <= 0) { S.nextPow = rnd(7, 11); const l = Math.floor(Math.random() * 3); const pw = pick(['iman', 'turbo', 'x2', 'escudo']); S.items.push({ k: 'pow', pw, ic: POWERS[pw].ic, lane: l, x: LANES[l], z: z + 6.5, yh: 0.7 }); }
+    if ((S.nextPow -= 1) <= 0) { S.nextPow = rnd(7, 11); const l = Math.floor(Math.random() * 3); const pw = pick(['iman', 'turbo', 'x2', 'escudo']); S.items.push({ k: 'pow', pw, ic: POWERS[pw].ic, prod: POWERS[pw].prod, lane: l, x: LANES[l], z: z + 6.5, yh: 0.7 }); }
     if (zoneAt(S.dist + z).id === 'subte' && S.subDone !== Math.floor((S.dist + z) / ZLEN) && (S.dist + z) % ZLEN > 110 && Math.random() < 0.3) { S.subDone = Math.floor((S.dist + z) / ZLEN); const l = Math.floor(Math.random() * 3); S.items.push({ k: 'subte', lane: l, x: LANES[l], z: z + 7.5, yh: 0.2 }); }
   }
   /* lo que se junta por la calle son monedas doradas con las letras GS; los repuestos aparecen solo como el producto del pedido */
@@ -141,8 +143,8 @@ GS.Delivery = (() => {
       if (o.k === 'rampa') continue;
       if (!o.passed && o.z + o.len / 2 < -0.6) { o.passed = true; if (!o.hit) { S.dodged++; if (o.k === 'bus') S.buses++; } }
       if (o.hit || o.z - o.len / 2 > 0.45 || o.z + o.len / 2 < -0.15 || Math.abs(o.x - S.px) > 0.56) continue;
-      const lowK = o.k === 'cono' || o.k === 'pozo' || o.k === 'valla' || o.k === 'perro', highK = o.k === 'barrera' || o.k === 'paloma';
-      if ((lowK && S.y > 0.5) || (highK && (S.slide > 0 || S.y > 1.5)) || (o.k === 'bus' && S.y >= BUS_TOP - 0.5)) continue;
+      const lowK = o.k === 'cono' || o.k === 'pozo' || o.k === 'valla' || o.k === 'perro', highK = o.k === 'barrera' || o.k === 'paloma' || o.k === 'rama';
+      if ((lowK && S.y > 0.5) || (highK && (S.slide > 0 || S.y > 1.9)) || (o.k === 'bus' && S.y >= BUS_TOP - 0.5)) continue;
       o.hit = true; if (turbo || S.inv > 0) { if (turbo) pop(TX.poder.turboPaso, o.x, 1.2, '#f5c518'); continue; }
       if (S.pow.escudo) { S.pow.escudo = 0; S.inv = 1.4; S.shake = 0.5; pop('⛑️ ' + TX.poder.escudoUsado, 0, 1.8, '#5dff9b'); GS.Audio.play('power'); continue; }
       S.dead = { k: o.k, line: o.line && o.line.n, z: +o.z.toFixed(1), x: +o.x.toFixed(2), px: +S.px.toFixed(2), y: +S.y.toFixed(2), slide: +S.slide.toFixed(2), sw: !!o.sw }; return crash();
@@ -168,7 +170,7 @@ GS.Delivery = (() => {
     if (it.k === 'part') { S.combo = Math.min(30, S.combo + 1); S.comboT = 1.6; const pts = it.part.v * 10 * k2 * (1 + Math.floor(S.combo / 6) * 0.5); S.coins += it.part.v; S.score += pts; GS.Audio.play(it.part.v >= 8 ? 'cash' : 'pick'); if (it.part.v >= 5) pop('+' + Math.round(pts), it.x, 1.3, '#f5c518');
       for (let i = 0; i < 5; i++) S.fx.push({ x: it.x, y: 0.6 + S.y, vx: rnd(-1.2, 1.2), vy: rnd(0.4, 2), t: 0.4, c: '#f5c518', r: 3 });
       if (S.order && !S.order.got && it.part.id === S.order.part.id) { S.order.got = true; S.gate = 1; pop('✔ ' + TX.pedido.loTenes, 0, 1.9, '#5dff9b'); GS.Audio.play('ok'); } }
-    else if (it.k === 'pow') { const p = POWERS[it.pw]; if (it.pw === 'escudo') S.pow.escudo = 1; else S.pow[it.pw] = p.t; pop(p.ic + ' ' + p.msg, 0, 1.8, '#5dff9b'); GS.Audio.play('power'); }
+    else if (it.k === 'pow') { const p = POWERS[it.pw]; if (it.pw === 'escudo') S.pow.escudo = 1; else S.pow[it.pw] = p.t; pop(p.msg, 0, 1.8, '#5dff9b'); GS.Audio.play('power'); }
     else if (it.k === 'subte') enterSub();
     else if (it.k === 'entrega' && S.order && S.order.got) { const o = S.order, bonus = Math.round((250 + o.t * 8) * o.c.k) * k2; S.score += bonus; S.coins += Math.round(15 * o.c.k); S.deliveries++; pop('📦 ' + pick(TX.pedido.entregaOk) + ' +' + bonus, 0, 1.9, '#5dff9b'); S.flash = 0.25; S.order = null; S.orderWait = 2.5; GS.Audio.play('fanfare'); for (let i = 0; i < 16; i++) S.fx.push({ x: it.x + rnd(-0.4, 0.4), y: 1, vx: rnd(-2, 2), vy: rnd(1, 3.5), t: 0.8, c: pick(['#e10600', '#f5c518', '#5dff9b', '#fff']), r: 4 }); }
   }
@@ -184,7 +186,7 @@ GS.Delivery = (() => {
     const cost = l => { const o = near(l); if (!o) return 0; if (FULL[o.k] || o.sw || o.k === 'rampa') return 100 - o.z; return 8; };
     const cs = [0, 1, 2].map(cost); let bestL = S.lane; [0, 1, 2].forEach(l => { if (cs[l] < cs[bestL] - 1) bestL = l; });
     if (bestL !== S.lane) S.lane += bestL > S.lane ? 1 : -1;
-    const o = near(S.lane); if (o && !FULL[o.k] && o.z < 2.2 + S.sp * 0.16) { if (o.k === 'barrera' || o.k === 'paloma') { if (S.slide <= 0.25) act('d'); } else if (S.onG) act('u'); }
+    const o = near(S.lane); if (o && !FULL[o.k] && o.z < 2.2 + S.sp * 0.16) { if (o.k === 'barrera' || o.k === 'paloma' || o.k === 'rama') { if (S.slide <= 0.25) act('d'); } else if (S.onG) act('u'); }
     const want = S.items.filter(i => i.k === 'entrega' || i.want || i.k === 'pow' || i.k === 'subte').sort((a, b) => a.z - b.z)[0]; if (want && want.z < 16 && want.z > 1 && cs[want.lane] < 8 && Math.abs(want.lane - S.lane) === 1 && cs[S.lane] < 8) S.lane = want.lane;
   }
   function act(k) {
@@ -318,7 +320,7 @@ GS.Delivery = (() => {
       const im = IMG[o.part.id]; if (im && im.complete && im.naturalWidth) g.drawImage(im, pad + 8, oy + 7, 36, 36); { const lbl = o.got ? '✔ ' + fill(TX.pedido.entregalo, o) : o.txt, room = w - pad * 2 - 52 - 96; let fs = Math.min(15, w * 0.037); g.font = '800 ' + fs + 'px system-ui, sans-serif'; const mw = g.measureText(lbl).width; if (mw > room) fs = Math.max(10, fs * room / mw); txt(lbl, pad + 52, oy + 17, fs, '#fff', 'left', 800); } txt(o.c.t, pad + 52, oy + 35, 11.5, '#c9c9d2', 'left', 700);
       rr(w - pad - 84, oy + 28, 74, 8, 'rgba(255,255,255,.18)', 4); rr(w - pad - 84, oy + 28, 74 * k, 8, col, 4); txt(Math.ceil(o.t) + ' s', w - pad - 47, oy + 15, 13, col, 'center', 900); }
     /* potenciadores activos */
-    let px = pad; const py = oy + 58; ['iman', 'turbo', 'x2'].forEach(k => { if (S.pow[k] <= 0) return; rr(px, py, 64, 26, 'rgba(10,10,14,.72)', 10); txt(POWERS[k].ic, px + 15, py + 14, 14); rr(px + 28, py + 10, 30, 6, 'rgba(255,255,255,.2)', 3); rr(px + 28, py + 10, 30 * S.pow[k] / POWERS[k].t, 6, '#5dff9b', 3); px += 70; }); if (S.pow.escudo) { rr(px, py, 92, 26, 'rgba(10,10,14,.72)', 10); txt('⛑️ ' + TX.hud.escudo, px + 46, py + 14, 12, '#5dff9b'); }
+    let px = pad; const py = oy + 58; ['iman', 'turbo', 'x2'].forEach(k => { if (S.pow[k] <= 0) return; rr(px, py, 64, 26, 'rgba(10,10,14,.72)', 10); { const im = IMG[POWERS[k].prod]; if (im && im.complete && im.naturalWidth) g.drawImage(im, px + 4, py + 2, 22, 22); else txt(POWERS[k].ic, px + 15, py + 14, 14); } rr(px + 28, py + 10, 30, 6, 'rgba(255,255,255,.2)', 3); rr(px + 28, py + 10, 30 * S.pow[k] / POWERS[k].t, 6, '#5dff9b', 3); px += 70; }); if (S.pow.escudo) { rr(px, py, 92, 26, 'rgba(10,10,14,.72)', 10); txt('⛑️ ' + TX.hud.escudo, px + 46, py + 14, 12, '#5dff9b'); }
     if (S.sub) { rr(w / 2 - 70, py + 34, 140, 26, '#e10600', 13); txt('🚇 ' + fill(TX.hud.subte, { n: Math.ceil(S.sub.t) }), w / 2, py + 48, 13, '#fff', 'center', 900); }
     if (S.banner) { const a = clamp(S.banner.t, 0, 1) * clamp((3 - S.banner.t) * 3, 0, 1); g.globalAlpha = clamp(a * 1.4, 0, 1); g.font = '900 ' + Math.min(26, w * 0.062) + 'px system-ui, sans-serif'; const tw = g.measureText(S.banner.s).width + 36; rr(w / 2 - tw / 2, y0 - 6, tw, 44, 'rgba(10,10,14,.82)', 14); txt(S.banner.s, w / 2, y0 + 17, Math.min(26, w * 0.062), '#fff', 'center', 900); g.globalAlpha = 1; }
   }
@@ -369,7 +371,7 @@ GS.Delivery = (() => {
     root = document.createElement('div'); root.id = 'dlv'; root.innerHTML = '<canvas id="dlvGl"></canvas><canvas id="dlvCv"></canvas><button class="chip" id="dlvX">✕</button><div id="dlvStart" class="dlv-ov"></div><div id="dlvOver" class="dlv-ov" hidden></div>'; document.body.appendChild(root);
     cv = el('dlvCv'); g = cv.getContext('2d'); el('dlvX').onclick = close;
     R3 = null; if (GS.Delivery3D && GS.Delivery3D.ok && !GS.Store.get('dlv2d')) { try { GS.Delivery3D.init(el('dlvGl')); R3 = GS.Delivery3D; } catch (e) { R3 = null; if (window.console) console.warn('Delivery 3D no disponible, sigo en 2D', e); } } el('dlvGl').hidden = !R3;
-    PARTS.forEach(p => { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(GS.ICONS[p.ic || p.id] || ''); IMG[p.id] = im; });
+    [{ id: 'parlante' }, { id: 'gpu' }, { id: 'joyxbox' }].concat(PARTS).forEach(p => { if (IMG[p.id]) return; const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(GS.ICONS[p.ic || p.id] || ''); IMG[p.id] = im; });
     cv.addEventListener('pointerdown', e => { touch = { x: e.clientX, y: e.clientY, done: false }; if (S && S.mode === 'ready') act('go'); });
     cv.addEventListener('pointermove', e => { if (!touch || touch.done) return; const dx = e.clientX - touch.x, dy = e.clientY - touch.y; if (Math.abs(dx) < 22 && Math.abs(dy) < 22) return; touch.done = true; act(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : (dy < 0 ? 'u' : 'd')); });
     ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => { touch = null; }));
