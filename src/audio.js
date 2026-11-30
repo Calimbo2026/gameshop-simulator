@@ -55,6 +55,7 @@ GS.Audio = (function () {
     rain:  { bpm: 62, prog: [[45, 64, 67, 72], [41, 64, 69, 72], [48, 64, 67, 71], [43, 62, 67, 71]], mel: [4, null, null, null, 3, null, 2, null, null, null, 0, null, null, null, null, null], melB: [2, null, null, null, 4, null, null, 3, null, null, null, null, 1, null, null, null], kick: 0, hat: 0 },
     party: { bpm: 92, prog: [[48, 64, 67, 72], [43, 62, 67, 71], [45, 64, 69, 72], [41, 65, 69, 72]], mel: [0, null, 2, 3, null, 4, null, 3, 2, null, 3, null, 5, null, 4, null], melB: [4, null, 5, null, 4, 3, null, 2, 3, null, 2, null, 0, null, null, null], kick: 0.13, hat: 0.02 },
     train: { bpm: 126, prog: [[45, 60, 64, 69], [41, 60, 65, 69], [48, 60, 64, 67], [43, 62, 67, 71]], mel: [0, null, 2, 4, null, 4, 5, null, 4, null, 2, 4, 7, null, null, null], melB: [7, null, 5, 4, null, 5, 7, null, 6, null, 7, 5, 7, null, null, null], kick: 0.16, hat: 0.03 },
+    reparto: { bpm: 132, prog: [[45, 60, 64, 69], [48, 60, 64, 67], [41, 60, 65, 69], [43, 62, 67, 71]], mel: [4, null, 4, 5, null, 4, 2, null, 3, null, 2, 0, null, 2, 3, null], melB: [7, null, 5, null, 4, 5, null, 4, 2, null, 4, null, 5, 7, null, null], kick: 0.17, hat: 0.035 },
     final: { bpm: 96, prog: [[48, 64, 67, 72], [41, 65, 69, 72], [43, 62, 67, 71], [48, 64, 67, 76]], mel: [2, 3, 4, null, 5, null, 4, 3, 4, null, 5, 6, 7, null, null, null], melB: [7, null, 6, 5, null, 4, 5, null, 6, null, 4, null, 5, null, null, null], kick: 0.13, hat: 0.022 }
   };
   let mood = 'menu', mStep = 0, mNext = 0, mTimer = null, mLp = null, hatBuf = null;
@@ -114,8 +115,24 @@ GS.Audio = (function () {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.12); g.gain.setValueAtTime(vol, t + dur * 0.3); g.gain.linearRampToValueAtTime(vol * 0.35, t + dur * 0.75); g.gain.linearRampToValueAtTime(0.0001, t + dur);
     o.connect(am); o2.connect(am); am.connect(f); f.connect(g); g.connect(master); [o, o2, lfo].forEach(x => { x.start(t); x.stop(t + dur + 0.05); });
   }
+  /* motor de la moto del Delivery: un zumbido continuo y bajito que sube con la velocidad */
+  let eng = null;
+  function motor(on, k) {
+    if (!ctx || !on || muted) { if (eng) { const e = eng; eng = null; try { e.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08); setTimeout(() => { [e.o, e.o2, e.l].forEach(x => { try { x.stop(); } catch (er) {} }); }, 500); } catch (er) {} } return; }
+    if (!eng) { const o = ctx.createOscillator(), o2 = ctx.createOscillator(), l = ctx.createOscillator(), lg = ctx.createGain(), am = ctx.createGain(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o2.type = 'square'; l.type = 'square'; f.type = 'lowpass'; f.Q.value = 1; lg.gain.value = 0.3; am.gain.value = 0.7; g.gain.value = 0.0001; l.connect(lg); lg.connect(am.gain); o.connect(am); o2.connect(am); am.connect(f); f.connect(g); g.connect(master); [o, o2, l].forEach(x => x.start()); eng = { o, o2, l, f, g }; }
+    const t = ctx.currentTime, b = 78 + (k || 0) * 62; eng.o.frequency.setTargetAtTime(b, t, 0.12); eng.o2.frequency.setTargetAtTime(b * 0.502, t, 0.12); eng.l.frequency.setTargetAtTime(20 + (k || 0) * 24, t, 0.12); eng.f.frequency.setTargetAtTime(700 + (k || 0) * 900, t, 0.12); eng.g.gain.setTargetAtTime(0.035 + (k || 0) * 0.02, t, 0.2);
+  }
   let cN = 0, cT = 0;                 // billetes contados seguidos: cada uno suena un poquito más agudo
   const sfx = {
+    coin(n) { const k = Math.min(n || 0, 12); tone(N(84 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28][k] * 0.5), 0.07, 'square', 0.05); tone(N(91 + k), 0.16, 'sine', 0.12, 0.05); },          // moneda: cada una seguida suena más aguda
+    jump() { tone(300, 0.16, 'sine', 0.14, 0, 620); noise(0.08, 0.05, 0, 1200); },
+    slide() { noise(0.22, 0.12, 0, 500); tone(240, 0.16, 'sine', 0.08, 0, 130); },
+    whoosh() { noise(0.2, 0.14, 0, 2200); tone(900, 0.16, 'sine', 0.07, 0, 1500); },
+    bump() { tone(130, 0.14, 'triangle', 0.3, 0, 70); noise(0.09, 0.2, 0, 500); },
+    crash() { noise(0.45, 0.34, 0, 300); tone(110, 0.35, 'sawtooth', 0.2, 0, 40); tone(70, 0.5, 'sine', 0.3, 0.02, 35); noise(0.3, 0.12, 0.12, 3500); tone(196, 0.3, 'triangle', 0.16, 0.5, 131); },
+    revive() { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.14, 'triangle', 0.16, i * 0.07)); },
+    mision() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i === 3 ? 0.4 : 0.1, 'triangle', 0.16, i * 0.08)); },
+    buy() { noise(0.05, 0.2, 0, 3000); [659, 880, 1319].forEach((f, i) => tone(f, 0.16, 'triangle', 0.16, 0.05 + i * 0.09)); },
     click() { tone(620, 0.045, 'sine', 0.11, 0, 430); },
     pick()  { tone(400, 0.07, 'sine', 0.15, 0, 660); },                                         // levantar algo con el dedo
     drop()  { tone(280, 0.09, 'sine', 0.22, 0, 140); noise(0.035, 0.07, 0, 1800); },           // apoyarlo
@@ -147,7 +164,7 @@ GS.Audio = (function () {
     play(name, arg) { if (sfx[name]) sfx[name](arg); },
     babble,
     setMood(m) { if (MOODS[m] && m !== mood) { mood = m; mStep = 0; } },
-    musicLevel: () => mLevel,
+    musicLevel: () => mLevel, motor, mood: () => mood,
     setMusic(v) { mLevel = v; musicOn = v > 0; GS.Store.set('music', v); if (mGain) mGain.gain.value = MVOL[v]; },
     isMuted: () => muted,
     peek: () => ({ ctx, master, moods: Object.keys(MOODS), sfx: Object.keys(sfx) }),

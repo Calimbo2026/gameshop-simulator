@@ -12,18 +12,25 @@ GS.DELIVERY_TXT = {
     loTenes: '¡Lo tenés! Ahora entregalo', entregalo: 'Entregalo en {barrio}', vencido: 'Se pasó la hora',
     entregaOk: ['¡Entregado!', 'Llegó justo', 'Cliente feliz', '¡Qué rapidez!', 'Entrega perfecta', '¡Gracias, genio!', 'A tiempo', '¡Uno más!']
   },
+  casi: { poco: '¡Por poco!', justo: ['¡Finito!', '¡Justo a tiempo!', '¡Qué reflejos!', '¡Pasaste raspando!'], golpe: '¡Uy! La próxima no zafás' },
+  revivir: { boton: 'Seguir andando · {n}', ok: '¡Seguimos!' },
+  tienda: { boton: 'Vestidor', titulo: 'VESTIDOR', tenes: 'Tenés {n} para gastar', moto: 'Moto', casco: 'Casco', traje: 'Traje y mochila', usar: 'Usar', puesto: 'En uso', falta: 'Te faltan {n}', comprado: '¡Te queda pintado!', volver: 'Listo',
+    nombres: { moto: ['Blanca', 'Negra', 'Celeste', 'Verde', 'Naranja', 'Dorada'], casco: ['Blanco', 'Negro', 'Amarillo', 'Celeste', 'Dorado'], traje: ['Rojo', 'Negro', 'Azul', 'Verde', 'Violeta', 'Dorado'] } },
+  mision: { titulo: 'MISIONES', hecha: '¡Misión cumplida! +{n}', monedas: 'Juntá {n} monedas', metros: 'Recorré {n} metros', entregas: 'Hacé {n} entregas', techo: 'Andá {n} m arriba de colectivos', casi: 'Zafá por poco {n} veces', poder: 'Agarrá {n} productos especiales', salto: 'Saltá {n} obstáculos', unaMonedas: 'Juntá {n} monedas en un solo reparto', unaMetros: 'Llegá a {n} m en un solo reparto' },
   repuestos: { cable: 'un cable', pendrive: 'un pendrive', disco: 'un disco', ram: 'una memoria', gpu: 'una placa de video', teclado: 'un teclado', mouse: 'un mouse', auris: 'unos auriculares', joystick: 'un joystick' },
   fin: {
     etiqueta: 'FIN DEL REPARTO', etiquetaRecord: '🏆 ¡RÉCORD NUEVO!', record: 'Récord: {n}', acumulado: 'Monedas juntadas en total: {n}', reintentar: 'Otra vuelta', compartir: 'Compartir', salir: 'Salir', compartirTexto: 'Hice {n} puntos repartiendo en Delivery Gamer BA. ¿Me pasás?', copiado: '¡Copiado!',
     frases: {
       bus: ['Justo salía el {linea}.', 'El {linea} venía con todo.', 'El {linea} no esperaba a nadie.', 'Te ganó de mano el {linea}.', 'Ese {linea} dobló sin avisar.', 'Había un {linea} donde querías pasar.'],
       auto: ['El taxi frenó a levantar un pasajero.', 'Ese auto estaba en doble fila.', 'La camioneta estaba descargando.', 'Había más tránsito del que parecía.', 'Se armó un embotellamiento.', 'Ese semáforo estaba en rojo hace rato.'],
+      bici: ['El ciclista iba tranquilo por su carril.', 'Esa bici no tenía apuro.', 'La bicisenda quedaba para el otro lado.'],
+      camionr: ['El camión estaba descargando.', 'Ese camión de reparto no se movía más.', 'Te ganó el camión del mayorista.'],
       pozo: ['Había un bache y no era chico.', 'Ese pozo no estaba ayer.', 'La calle tenía una sorpresa.'],
       obra: ['Estaban arreglando la calle.', 'Calle cortada por obras.', 'Esa valla estaba bien puesta.', 'Los conos también cuentan.'],
       rama: ['Esa rama estaba más baja de lo que parecía.', 'El árbol no se corrió.', 'Había que agacharse un poquito más.', 'Las ramas del plátano no perdonan.'],
       barrera: ['La barrera bajó antes.', 'Había que agacharse un poquito más.', 'Pasaba justo, pero no tan justo.'],
       paloma: ['Se te cruzó una paloma con apuro.', 'La paloma tenía prioridad.', 'Esa paloma volaba bajito.'],
-      perro: ['Un perro salió a saludarte.', 'El perro quería jugar.'],
+      perro: ['Un perro salió a saludarte.', 'El perro quería jugar.', 'El perro cruzó sin mirar.'],
       tren: ['Venía el tren.', 'El subte llegó puntual.', 'Ese andén estaba ocupado.'],
       cualquiera: ['Casi llegás. La próxima sale.', 'Buen intento. ¿Otra vuelta?', 'Por poquito.', 'Venías muy bien.', 'Hasta acá llegó el reparto.', 'La próxima doblás antes.']
     }
