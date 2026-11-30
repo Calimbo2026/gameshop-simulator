@@ -68,7 +68,10 @@ GS.Minigames = (function () {
   }
 
   /* ---------------- 2. CAJA: tres variantes ---------------- */
+  /* El vuelto con billetes es solo para ventas chicas: hasta $100.000 y con no más de 5 billetes del cliente, todos a la vista en el mostrador */
+  const cashT = cust => Math.floor(cust.product.price * 0.9 / 1000) * 1000, vueltoOk = cust => cashT(cust) >= 1000 && cashT(cust) <= 99000;
   function caja(cust, variant) {
+    if (variant === 'vuelto' && !vueltoOk(cust)) variant = 'cobro';
     if (variant === 'vuelto') return cajaVuelto(cust);
     if (variant === 'comprobante') return cajaComprobante(cust);
     return cajaCobro(cust);
@@ -109,15 +112,14 @@ GS.Minigames = (function () {
 
   // (b) Dar el vuelto sumando billetes
   function cajaVuelto(cust) {
-    const T = Math.floor(cust.product.price * 0.9 / 1000) * 1000;      // en efectivo se redondea a favor del cliente: siempre se puede armar con los billetes
-    const cands = [Math.ceil((T + 1) / 10000) * 10000, Math.ceil((T + 1) / 20000) * 20000 + 20000, Math.ceil((T + 1) / 50000) * 50000]
-      .filter(g => g - T >= 1000 && g - T <= 45000);
-    const G = cands.length ? U.pick(cands) : T + 5000, change = G - T;
+    const T = cashT(cust);      // en efectivo se redondea a favor del cliente: siempre se puede armar con los billetes
+    const cands = [Math.ceil((T + 1000) / 10000) * 10000, Math.ceil((T + 1000) / 20000) * 20000].filter((g, i, a) => g <= 100000 && a.indexOf(g) === i);
+    const G = U.pick(cands), change = G - T;
     const bills = [20000, 10000, 2000, 1000], V = GS.Vueltos.billSvg, give = [], me = cur;
-    const paid = []; { let g = G; [20000, 10000].forEach(d => { const n = Math.floor(g / d); if (n) { paid.push([d, n]); g -= n * d; } }); }      /* lo que apoya el cliente: pilas de 20.000 y de 10.000 */
+    const paid = []; { let g = G; [20000, 10000].forEach(d => { while (g >= d) { paid.push(d); g -= d; } }); }      /* lo que apoya el cliente: de 1 a 5 billetes, uno por uno */
     root().innerHTML = head(cust, 'Caja · Vuelto') +
       '<div class="vt-reg"><i></i><div><small>TOTAL A COBRAR · con 10% OFF</small><output>' + U.money(T) + '</output></div></div>' +
-      '<div class="vt-counter" id="mgVt" data-t="' + T + '" data-g="' + G + '"><small>EL CLIENTE TE DA · ' + U.money(G) + '</small><div class="vt-paid">' + paid.map((q, i) => '<span class="vb paid" style="--r:' + (i ? 4 : -4) + 'deg">' + V(q[0]) + (q[1] > 1 ? '<em>×' + q[1] + '</em>' : '') + '</span>').join('') + '</div>' +
+      '<div class="vt-counter" id="mgVt" data-t="' + T + '" data-g="' + G + '"><small>EL CLIENTE TE DA · ' + U.money(G) + '</small><div class="vt-paid">' + paid.map((d, i) => '<span class="vb paid" style="--r:' + [-5, 4, -2, 6, -4][i] + 'deg">' + V(d) + '</span>').join('') + '</div>' +
         '<div class="vt-hand"><small>TU VUELTO</small><output id="mgGiven">$0</output><div class="vt-give" id="mgPile"><em>Sacá los billetes del cajón</em></div></div></div>' +
       '<div class="vt-tray"><small>CAJÓN DE LA CAJA</small><div>' + bills.map(b => '<button class="bill vb tray" data-b="' + b + '" aria-label="Billete de ' + U.money(b) + '">' + V(b) + '</button>').join('') + '</div></div>' +
       '<div class="row"><button class="btn ghost" id="mgClear">Borrar</button><button class="btn" id="mgGive" style="flex:2;font-size:19px;padding:12px">Dar el vuelto</button></div>';
@@ -631,6 +633,7 @@ GS.Minigames = (function () {
   }
   const GAMES = { mostrador, caja, pc, service, ml, whatsapp, repo, stock, proveedor, devol, cierre, vidriera, adornos };
   return {
+    vueltoOk: cust => !!(cust && cust.product) && vueltoOk(cust),
     // type: 'mostrador' | 'caja'; opts.variant para caja: 'cobro' | 'vuelto' | 'comprobante'
     open(type, cust, cb, opts) {
       close(); cur = { type, cust, cb, keys: null, done: false, timer: null };
