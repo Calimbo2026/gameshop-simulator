@@ -38,7 +38,7 @@ GS.Delivery = (() => {
     st.codes.push(h32(code)); let m; if (k === 'x') { st.own = st.own || []; if (st.own.indexOf('mx') < 0) st.own.push('mx'); st.skin = st.skin || {}; st.skin.moto = 'mx'; m = X.codigoSkin; } else { st.coins = (st.coins || 0) + CODE_PRIZE[k]; m = fill(X.codigoOk, { n: '<i class="gsc">GS</i> <b>' + CODE_PRIZE[k] + '</b>' }); }
     GS.Store.set('dlv', st); applySkin(); GS.Audio.play('fanfare'); if (GS.track) GS.track('delivery_codigo', { premio: k }); return m; }
   const SCOPE = { moto: null, casco: ['rep_cabeza'], traje: REP };
-  const MIS = { monedas: [150, 300, 600], metros: [1500, 3000, 6000], entregas: [3, 6, 10], techo: [100, 250, 500], casi: [5, 10, 20], poder: [4, 8, 12], salto: [15, 30, 60], unaMonedas: [60, 100, 150], unaMetros: [600, 1000, 1500] }, MIS_R = [40, 80, 150], REVIVE = 60;
+  const MIS = { monedas: [150, 300, 600], metros: [1500, 3000, 6000], entregas: [3, 6, 10], techo: [100, 250, 500], casi: [5, 10, 20], poder: [4, 8, 12], salto: [15, 30, 60], unaMonedas: [60, 100, 150], unaMetros: [600, 1000, 1500] }, MIS_R = [40, 80, 150];
   const store = () => GS.Store.get('dlv') || {};
   function ensureMis(st) { st.mis = (st.mis || []).filter(m => !m.done && MIS[m.id]); st.misLv = st.misLv || {}; let guard = 0; while (st.mis.length < 3 && guard++ < 30) { const id = pick(Object.keys(MIS)); if (st.mis.some(m => m.id === id)) continue; const lv = st.misLv[id] || 0, l2 = Math.min(lv, 2); st.misLv[id] = lv + 1; st.mis.push({ id, g: Math.round(MIS[id][l2] * (1 + Math.max(0, lv - 2) * 0.5)), r: MIS_R[l2], p: 0 }); } return st; }
   function mis(id, n, set) { if (!S || !S.mis) return; S.mis.forEach(m => { if (m.id !== id || m.done) return; m.p = set ? Math.max(m.p, n) : m.p + n; if (m.p >= m.g) { m.p = m.g; m.done = true; S.coins += m.r; pop('⭐ ' + fill(TX.mision.hecha, { n: m.r }), 0, 2.3, '#f5c518'); GS.Audio.play('mision'); } }); }
@@ -221,10 +221,6 @@ GS.Delivery = (() => {
     S.mode = 'crash'; S.crashT = 0.9; S.shake = 1.3; S.flash = 0.3; S.shown = false; GS.Audio.motor(false); GS.Audio.play('crash'); if (navigator.vibrate) { try { navigator.vibrate([90, 40, 140]); } catch (e) {} }
     for (let i = 0; i < 14; i++) S.fx.push({ x: S.px + rnd(-0.3, 0.3), y: 0.5 + S.y, vx: rnd(-2.5, 2.5), vy: rnd(0.5, 3.5), t: 0.7, c: pick(['#f5c518', '#ffffff', '#ff6b5e']), r: 4 });
     bank(); if (GS.track) GS.track('delivery_fin', { metros: Math.round(S.dist), puntos: Math.floor(S.score), entregas: S.deliveries });
-  }
-  function revive() {      /* una vez por reparto: se paga con monedas y se sigue desde donde chocaste, con la calle despejada */
-    const st = store(); if (S.revived || (st.coins || 0) < REVIVE) return; st.coins -= REVIVE; GS.Store.set('dlv', st); S.revived = true; S.dead = null;
-    S.obs = S.obs.filter(o => o.z > 24); S.y = 0; S.vy = 0; S.slide = 0; S.stumble = 0; S.inv = 2.5; S.sp = Math.max(9.5, S.sp * 0.7); S.mode = 'run'; S.shown = false; S.nextRow = Math.max(S.nextRow, 4); el('dlvOver').hidden = true; pop(TX.revivir.ok, 0, 1.8, '#5dff9b'); GS.Audio.play('revive'); if (GS.track) GS.track('delivery_revivir', {});
   }
   /* piloto automático: solo para pruebas (GS.Delivery.debug().auto = true) */
   function autopilot() {
@@ -421,8 +417,8 @@ GS.Delivery = (() => {
     const sc = Math.floor(S.score), X = TX.fin; el('dlvOver').hidden = false;
     el('dlvOver').innerHTML = '<div class="dlv-card"><small>' + (S.isRec ? X.etiquetaRecord : X.etiqueta) + '</small><h2>' + overLine() + '</h2><div class="dlv-score">' + nf(sc) + '</div><p class="dlv-best">' + fill(X.record, { n: '<b>' + nf(Math.max(S.best, sc)) + '</b>' }) + '</p>' +
       '<div class="dlv-stats"><span>📏<b>' + Math.round(S.dist) + ' m</b></span><span><i class="gsc">GS</i><b>' + S.coins + '</b></span><span>📦<b>' + S.deliveries + '</b></span><span>🚌<b>' + S.buses + '</b></span></div><p class="dlv-tot">' + fill(X.acumulado, { n: '<i class="gsc">GS</i> ' + (S.totalCoins || 0) }) + '</p>' +
-      misHtml(S.mis) + (!S.revived && (S.totalCoins || 0) >= REVIVE ? '<button class="btn rev" id="dlvRev">' + fill(TX.revivir.boton, { n: '<i class="gsc">GS</i> ' + REVIVE }) + '</button>' : '') + '<button class="btn' + (!S.revived && (S.totalCoins || 0) >= REVIVE ? ' ghost' : '') + '" id="dlvAgain">' + X.reintentar + '</button><div class="row"><button class="btn ghost" id="dlvShare">' + X.compartir + '</button><button class="btn ghost" id="dlvOut">' + X.salir + '</button></div></div>';
-    el('dlvAgain').onclick = () => { newGame(); el('dlvOver').hidden = true; S.mode = 'run'; }; el('dlvOut').onclick = close; if (el('dlvRev')) el('dlvRev').onclick = revive;
+      misHtml(S.mis) + '<button class="btn" id="dlvAgain">' + X.reintentar + '</button><div class="row"><button class="btn ghost" id="dlvShare">' + X.compartir + '</button><button class="btn ghost" id="dlvOut">' + X.salir + '</button></div></div>';
+    el('dlvAgain').onclick = () => { newGame(); el('dlvOver').hidden = true; S.mode = 'run'; }; el('dlvOut').onclick = close;
     el('dlvShare').onclick = () => { const t = fill(X.compartirTexto, { n: nf(sc) }) + ' ' + location.origin + location.pathname; if (navigator.share) navigator.share({ text: t }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { el('dlvShare').textContent = X.copiado; }); };
   }
   function size() { if (!cv) return; const r = root.getBoundingClientRect(); w = Math.min(r.width, 560); h = r.height; dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'; cx = w / 2; y0 = h * 0.36; yb = h * 0.8; LW = Math.min(w * 0.29, h * 0.2); if (R3) { el('dlvGl').style.width = w + 'px'; el('dlvGl').style.height = h + 'px'; R3.resize(w, h, Math.min(dpr, GS.Store.get('dlvQ') === 'baja' ? 1 : 1.75)); } }
