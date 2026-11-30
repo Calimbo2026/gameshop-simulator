@@ -1,0 +1,36 @@
+/* Delivery Gamer BA: todos los textos del juego en un solo lugar, ordenados por pantalla.
+   Para cambiar una frase alcanza con editarla acá. Lo que está entre llaves se reemplaza solo: {n}, {repuesto}, {barrio}, {linea}. */
+GS.DELIVERY_TXT = {
+  inicio: { etiqueta: 'ARCADE', titulo: 'Delivery Gamer BA', bajada: 'Salí a repartir por Buenos Aires. Esquivá el tránsito, juntá repuestos y entregá a tiempo.', carril: 'Carril', saltar: 'Saltar', agacharse: 'Agacharse', record: 'Tu récord: {n}', boton: 'Tocá para arrancar' },
+  hud: { record: 'récord {n}', combo: 'x{n} seguidos', escudo: 'casco extra', subte: 'Línea B · {n} s' },
+  zona: { barrio: 'Por el barrio', corrientes: 'Av. Corrientes', subte: 'Sobre la Línea B', noche: 'Buenos Aires de noche', bonusEntra: '¡Bajaste al subte!', bonusSale: 'De vuelta a la calle' },
+  poder: { iman: ['Imán', '¡Imán!'], turbo: ['Turbo', '¡A fondo!'], x2: ['Puntos dobles', '¡Todo vale doble!'], escudo: ['Casco extra', 'Casco extra puesto'], escudoUsado: 'Uf, te salvó el casco', turboPaso: '¡Permiso!' },
+  pedido: {
+    formas: ['Llevale {repuesto} a {barrio}.', '{Repuesto} para {barrio}.', 'Esperan {repuesto} en {barrio}.', 'Sale {repuesto} para {barrio}.', '{Repuesto} para {barrio}, antes de las 8.', 'En {barrio} piden {repuesto}.'],
+    clientes: [['Sin apuro', 50, 1], ['Una abuela que juega', 46, 1.2], ['Está mirando el reloj', 38, 1.5], ['Es regalo de cumpleaños', 34, 1.8], ['Está transmitiendo en vivo', 30, 2], ['Lo quiere ya', 26, 2.4]],
+    barrios: { barrio: ['Parque Chas', 'Villa Ortúzar', 'Villa Urquiza', 'Colegiales', 'Belgrano'], corrientes: ['Almagro', 'Once', 'Abasto', 'Balvanera', 'el Centro'], subte: ['Chacarita', 'Villa Crespo', 'Almagro', 'Villa Ortúzar'], noche: ['Palermo', 'Colegiales', 'Belgrano', 'Núñez', 'Caballito'] },
+    loTenes: '¡Lo tenés! Ahora entregalo', entregalo: 'Entregalo en {barrio}', vencido: 'Se pasó la hora',
+    entregaOk: ['¡Entregado!', 'Llegó justo', 'Cliente feliz', '¡Qué rapidez!', 'Entrega perfecta', '¡Gracias, genio!', 'A tiempo', '¡Uno más!']
+  },
+  repuestos: { cable: 'un cable', pendrive: 'un pendrive', disco: 'un disco', ram: 'una memoria', gpu: 'una placa de video', teclado: 'un teclado', mouse: 'un mouse', auris: 'unos auriculares', joystick: 'un joystick' },
+  fin: {
+    etiqueta: 'FIN DEL REPARTO', etiquetaRecord: '🏆 ¡RÉCORD NUEVO!', record: 'Récord: {n}', acumulado: 'Repuestos juntados en total: {n}', reintentar: 'Otra vuelta', compartir: 'Compartir', salir: 'Salir', compartirTexto: 'Hice {n} puntos repartiendo en Delivery Gamer BA. ¿Me pasás?', copiado: '¡Copiado!',
+    frases: {
+      bus: ['Justo salía el {linea}.', 'El {linea} venía con todo.', 'El {linea} no esperaba a nadie.', 'Te ganó de mano el {linea}.', 'Ese {linea} dobló sin avisar.', 'Había un {linea} donde querías pasar.'],
+      auto: ['El taxi frenó a levantar un pasajero.', 'Ese auto estaba en doble fila.', 'La camioneta estaba descargando.', 'Había más tránsito del que parecía.', 'Se armó un embotellamiento.', 'Ese semáforo estaba en rojo hace rato.'],
+      pozo: ['Había un bache y no era chico.', 'Ese pozo no estaba ayer.', 'La calle tenía una sorpresa.'],
+      obra: ['Estaban arreglando la calle.', 'Calle cortada por obras.', 'Esa valla estaba bien puesta.', 'Los conos también cuentan.'],
+      barrera: ['La barrera bajó antes.', 'Había que agacharse un poquito más.', 'Pasaba justo, pero no tan justo.'],
+      paloma: ['Se te cruzó una paloma con apuro.', 'La paloma tenía prioridad.', 'Esa paloma volaba bajito.'],
+      perro: ['Un perro salió a saludarte.', 'El perro quería jugar.'],
+      tren: ['Venía el tren.', 'El subte llegó puntual.', 'Ese andén estaba ocupado.'],
+      cualquiera: ['Casi llegás. La próxima sale.', 'Buen intento. ¿Otra vuelta?', 'Por poquito.', 'Venías muy bien.', 'Hasta acá llegó el reparto.', 'La próxima doblás antes.']
+    }
+  },
+  carteles: {
+    barrio: ['KIOSCO', 'PIZZERÍA', 'BAR', 'FERRETERÍA', 'PANADERÍA', 'VERDULERÍA', 'HELADERÍA', 'FARMACIA', 'CAFÉ', 'LIBRERÍA', 'EMPANADAS', 'FLORERÍA', 'CERRAJERÍA'],
+    corrientes: ['TEATRO', 'PIZZA AL MOLDE', 'GRAN FUNCIÓN', 'LIBROS USADOS', 'CINE', 'FUGAZZETA', 'HOY ESTRENO', 'DISCOS']
+  },
+  estaciones: ['Leandro N. Alem', 'Florida', 'Carlos Pellegrini', 'Uruguay', 'Callao', 'Pasteur-AMIA', 'Pueyrredón', 'Carlos Gardel', 'Medrano', 'Ángel Gallardo', 'Malabia-Osvaldo Pugliese', 'Dorrego', 'Federico Lacroze', 'Tronador-Villa Ortúzar', 'De los Incas-Parque Chas', 'Echeverría', 'Juan Manuel de Rosas'],
+  arcade: { titulo: 'Delivery Gamer BA', bajada: 'Repartí por Buenos Aires: esquivá colectivos, juntá repuestos y entregá a tiempo.', record: 'Tu récord: {n}.' }
+};

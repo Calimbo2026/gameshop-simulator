@@ -1239,7 +1239,7 @@ GS.Game = (function () {
   const HATN = { casco: 'Casco', corona: 'Corona', vincha: 'Vincha' };
   function showArcade() {
     const days = GS.Store.get('days') || 0, cos = GS.Store.get('cos') || {}, best = GS.Store.get('arcBest') || {}, av = GS.Store.get('avatar') || {}, own = GS.ARCADE.filter(a => cos[a.prize]);
-    modal('<h2>🕹️ Arcade</h2><p>Juegos cortos que se ganan avanzando en el modo carrera. Si llegás a la meta, te llevás un premio para tu personaje.</p><div class="arc2"><button id="arcDlv" class="won"><i>🛵</i><b>Delivery Gamer BA</b><small>Repartí repuestos por Buenos Aires: esquivá colectivos, juntá piezas y entregá a tiempo.' + ((GS.Store.get('dlv') || {}).best ? ' Tu récord: ' + (GS.Store.get('dlv').best).toLocaleString('es-AR') + '.' : '') + '</small></button><button id="arcVt" class="won"><i>💵</i><b>Aprendé a dar vueltos</b><small>Práctica sin reloj: la caja dice cuánto cobrar, el cliente paga y vos armás el vuelto. Cliente tras cliente, hasta que quieras.</small></button>' +
+    modal('<h2>🕹️ Arcade</h2><p>Juegos cortos que se ganan avanzando en el modo carrera. Si llegás a la meta, te llevás un premio para tu personaje.</p><div class="arc2"><button id="arcDlv" class="won"><i>🛵</i><b>' + GS.DELIVERY_TXT.arcade.titulo + '</b><small>' + GS.DELIVERY_TXT.arcade.bajada + ((GS.Store.get('dlv') || {}).best ? ' ' + GS.DELIVERY_TXT.arcade.record.replace('{n}', (GS.Store.get('dlv').best).toLocaleString('es-AR')) : '') + '</small></button><button id="arcVt" class="won"><i>💵</i><b>Aprendé a dar vueltos</b><small>Práctica sin reloj: la caja dice cuánto cobrar, el cliente paga y vos armás el vuelto. Cliente tras cliente, hasta que quieras.</small></button>' +
       GS.ARCADE.map(a => { const open = days >= a.from; return '<button data-arc="' + a.id + '"' + (open ? '' : ' disabled') + ' class="' + (cos[a.prize] ? 'won' : '') + '"><i>' + (open ? a.ic : '🔒') + '</i><b>' + a.name + '</b><small>' + (open ? a.d + ' Meta: ' + a.goal + (best[a.id] ? ' · tu mejor: ' + best[a.id] : '') + (cos[a.prize] ? ' · 🎁 ' + a.prizeName : '') : 'Se gana al terminar la jornada ' + a.from + '.') + '</small></button>'; }).join('') + '</div>' +
       (own.length ? '<p style="margin:0 0 6px"><b>Tus premios</b></p><div class="hats"><button class="btn ghost" data-hat="">Sin nada</button>' + own.map(a => '<button class="btn ' + (av.hat === a.prize ? '' : 'ghost') + '" data-hat="' + a.prize + '">' + HATN[a.prize] + '</button>').join('') + '</div>' : '') +
       '<div class="row"><button class="btn ghost" id="arcPrac">Practicar estaciones</button><button class="btn" data-close>Volver</button></div>');
@@ -1801,6 +1801,7 @@ GS.Game = (function () {
   }
   function frame(t) {
     requestAnimationFrame(frame);
+    if (GS.Delivery && GS.Delivery.isOpen()) { lastT = t; return; }      // mientras se juega al Delivery, el local no se dibuja: un solo 3D a la vez
     if (document.hidden) { lastT = t; return; }             // pestaña oculta: no se dibuja ni corre el reloj
     const dt = Math.min(0.05, (t - lastT) / 1000 || 0) * (GS.DEBUG_SPEED || 1); lastT = t;
     if (state === 'day' && day && !paused) { day.tt = (day.tt || 0) + dt; if (MG.isOpen()) day.tj = (day.tj || 0) + dt; }      // medición: segundos de jornada y segundos dentro de minijuegos

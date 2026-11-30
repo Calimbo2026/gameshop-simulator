@@ -4,36 +4,35 @@
    GS.Delivery.open() · close() · debug() ============ */
 GS.Delivery = (() => {
   /* Colectivos: datos por línea. Los colores y carteles son PROVISORIOS, para reemplazar con fotos de referencia de cada línea. */
-  const BUS_LINES = [
-    { n: '80', c1: '#d9d9de', c2: '#3a6fd0', dest: '' },
-    { n: '87', c1: '#d9d9de', c2: '#d04a3a', dest: '' },
-    { n: '108', c1: '#d9d9de', c2: '#3aa860', dest: '' },
-    { n: '71', c1: '#d9d9de', c2: '#e0a020', dest: '' },
-    { n: '113', c1: '#d9d9de', c2: '#8a55c8', dest: '' }
+  const BUS_LINES = [      /* c1 carrocería, c2 zócalo, c3 filete, rb/rf panel trasero y su número, sf número del costado. Tomados de las fotos de referencia. */
+    { n: '80', c1: '#f2f2f2', c2: '#d4222a', c3: '#f2c230', rb: '#17171c', rf: '#ffffff', sf: '#d4222a', dest: '' },
+    { n: '87', c1: '#e4dca0', c2: '#1e5a33', c3: '#d8402a', rb: '#e4dca0', rf: '#1e5a33', sf: '#1e5a33', dest: '' },
+    { n: '108', c1: '#f4f4f4', c2: '#2e90d8', c3: '#d0202a', rb: '#f4f4f4', rf: '#17171c', sf: '#d0202a', dest: '' },
+    { n: '71', c1: '#f4f4f4', c2: '#1f4fa0', c3: '#d8262c', rb: '#2a6cc0', rf: '#ffffff', sf: '#1f4fa0', dest: '' },
+    { n: '113', c1: '#2a55c8', c2: '#1c3a94', c3: '#d8b060', rb: '#2a55c8', rf: '#e6c880', sf: '#e6c880', dest: '' }
   ];
-  const STATIONS = ['Leandro N. Alem', 'Florida', 'Carlos Pellegrini', 'Uruguay', 'Callao', 'Pasteur-AMIA', 'Pueyrredón', 'Carlos Gardel', 'Medrano', 'Ángel Gallardo', 'Malabia-Osvaldo Pugliese', 'Dorrego', 'Federico Lacroze', 'Tronador-Villa Ortúzar', 'De los Incas-Parque Chas', 'Echeverría', 'Juan Manuel de Rosas'];
+  const TX = GS.DELIVERY_TXT, fill = (t, o) => t.replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m)), nf = n => Math.floor(n).toLocaleString('es-AR');
+  const STATIONS = TX.estaciones;
   const PARTS = [
-    { id: 'cable', name: 'Cable', v: 1, w: 34 }, { id: 'pendrive', name: 'Pendrive', v: 2, w: 28 }, { id: 'disco', name: 'Disco SSD', v: 5, w: 18 },
-    { id: 'ram', name: 'Memoria RAM', v: 8, w: 13 }, { id: 'gpu', name: 'Placa de video', v: 20, w: 7 }
+    { id: 'cable', v: 1, w: 30 }, { id: 'pendrive', v: 2, w: 24 }, { id: 'mouse', v: 4, w: 9 }, { id: 'disco', v: 5, w: 12 }, { id: 'joystick', ic: 'joyxbox', v: 5, w: 6 },
+    { id: 'teclado', v: 6, w: 6 }, { id: 'auris', v: 6, w: 5 }, { id: 'ram', v: 8, w: 5 }, { id: 'gpu', v: 20, w: 3 }
   ];
-  const POWERS = { iman: { ic: '🧲', name: 'Imán', t: 8 }, turbo: { ic: '⚡', name: 'Turbo', t: 4 }, x2: { ic: '✖️2', name: 'Doble puntaje', t: 10 }, escudo: { ic: '🛡️', name: 'Garantía', t: 0 } };
-  const BARRIOS = ['Palermo', 'Villa Urquiza', 'Chacarita', 'Almagro', 'Caballito', 'Villa Crespo', 'Parque Chas', 'Belgrano', 'Colegiales', 'Once', 'Boedo', 'Villa Ortúzar'];
-  const CLIENTS = [{ t: 'Un cliente tranqui', k: 1, s: 50 }, { t: 'Un cliente apurado', k: 1.5, s: 38 }, { t: 'Un streamer en vivo', k: 2, s: 30 }, { t: 'Una abuela gamer', k: 1.2, s: 46 }, { t: 'Uno que "lo necesita para ayer"', k: 2.4, s: 26 }];
-  const OVER = ['¿Probó apagar y prender?', 'Se rompió el rodado, no la garantía.', 'Pasá por el local y te lo arreglamos.', 'Error de capa 8: el problema estaba entre el manubrio y el asiento.', 'El pedido llegó. En partes.', 'Eso no lo cubre ni la garantía extendida.', 'Reiniciando repartidor…', 'Te faltó actualizar los frenos.', 'Pantallazo azul en plena avenida.', 'El colectivo tenía prioridad. Siempre la tiene.'];
-  const SHOPS = ['KIOSCO 24 HS', 'PIZZERÍA LA MUZZA', 'BAR EL NOTABLE', 'FERRETERÍA', 'PANADERÍA', 'VERDULERÍA', 'HELADOS', 'FARMACIA', 'CAFÉ', 'LIBRERÍA', 'EMPANADAS'];
-  const TEATROS = ['TEATRO GRAN TELÓN', 'PIZZA AL MOLDE', 'TEATRO EL APLAUSO', 'LIBROS USADOS', 'CINE CENTRAL', 'FUGAZZETA YA'];
+  PARTS.forEach(p => { p.name = TX.repuestos[p.id]; });
+  const POWERS = { iman: { ic: '🧲', t: 8 }, turbo: { ic: '⚡', t: 4 }, x2: { ic: '✖️2', t: 10 }, escudo: { ic: '⛑️', t: 0 } };
+  Object.keys(POWERS).forEach(k => { POWERS[k].name = TX.poder[k][0]; POWERS[k].msg = TX.poder[k][1]; });
+  const CLIENTS = TX.pedido.clientes.map(c => ({ t: c[0], s: c[1], k: c[2] })), SHOPS = TX.carteles.barrio, TEATROS = TX.carteles.corrientes;
   /* Zonas: cielo (arriba, abajo), niebla, calle, vereda, tonos de edificios y cuánto es de noche */
   const ZONES = [
-    { id: 'barrio', name: 'Barrio', sky: ['#ffb36b', '#ffe2b0'], fog: [255, 214, 170], road: [70, 70, 80], walk: [196, 182, 160], bld: [[214, 170, 130], [190, 150, 120], [226, 196, 160], [170, 140, 130]], night: 0 },
-    { id: 'corrientes', name: 'Av. Corrientes', sky: ['#ff8a5c', '#ffd08a'], fog: [255, 190, 140], road: [62, 62, 74], walk: [186, 172, 152], bld: [[200, 160, 150], [176, 150, 160], [214, 186, 150], [150, 130, 140]], night: 0.15 },
-    { id: 'subte', name: 'Línea B', sky: ['#c86a8a', '#ffb48a'], fog: [240, 170, 150], road: [58, 58, 70], walk: [176, 166, 156], bld: [[180, 150, 150], [160, 140, 160], [196, 170, 150], [140, 124, 140]], night: 0.35 },
-    { id: 'noche', name: 'Noche porteña', sky: ['#141a3a', '#3a2a5a'], fog: [40, 34, 80], road: [34, 34, 48], walk: [80, 76, 96], bld: [[60, 56, 90], [50, 50, 80], [72, 60, 96], [44, 42, 70]], night: 1 }
+    { id: 'barrio', name: TX.zona.barrio, sky: ['#ffb36b', '#ffe2b0'], fog: [255, 214, 170], road: [70, 70, 80], walk: [196, 182, 160], bld: [[214, 170, 130], [190, 150, 120], [226, 196, 160], [170, 140, 130]], night: 0 },
+    { id: 'corrientes', name: TX.zona.corrientes, sky: ['#ff8a5c', '#ffd08a'], fog: [255, 190, 140], road: [62, 62, 74], walk: [186, 172, 152], bld: [[200, 160, 150], [176, 150, 160], [214, 186, 150], [150, 130, 140]], night: 0.15 },
+    { id: 'subte', name: TX.zona.subte, sky: ['#c86a8a', '#ffb48a'], fog: [240, 170, 150], road: [58, 58, 70], walk: [176, 166, 156], bld: [[180, 150, 150], [160, 140, 160], [196, 170, 150], [140, 124, 140]], night: 0.35 },
+    { id: 'noche', name: TX.zona.noche, sky: ['#141a3a', '#3a2a5a'], fog: [40, 34, 80], road: [34, 34, 48], walk: [80, 76, 96], bld: [[60, 56, 90], [50, 50, 80], [72, 60, 96], [44, 42, 70]], night: 1 }
   ];
   const ZLEN = 420, F = 7, FAR = 95, NEAR = -2.6, LANES = [-1, 0, 1];
   const el = id => document.getElementById(id), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
   const rgb = (c, a) => 'rgb' + (a == null ? '(' : 'a(') + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + (a == null ? ')' : ',' + a + ')'), mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-  let root, cv, g, w = 0, h = 0, dpr = 1, cx = 0, y0 = 0, yb = 0, LW = 0, raf = 0, last = 0, S = null, IMG = {}, touch = null, bound = false;
+  let R3 = null, fpsA = 60, root, cv, g, w = 0, h = 0, dpr = 1, cx = 0, y0 = 0, yb = 0, LW = 0, raf = 0, last = 0, S = null, IMG = {}, touch = null, bound = false;
 
   /* ---------- proyección: x en carriles, altura yh y distancia z hacia adelante ---------- */
   const P = (x, yh, z) => { const s = F / (Math.max(z, NEAR) + F); return [cx + x * LW * s, y0 + (yb - y0) * s - yh * LW * s, s]; };
@@ -59,7 +58,7 @@ GS.Delivery = (() => {
   const zoneAt = d => ZONES[Math.floor(d / ZLEN) % ZONES.length], zoneIx = d => Math.floor(d / ZLEN) % ZONES.length;
   function pal() {      /* paleta actual, con transición suave entre zonas */
     const d = S.dist, i = Math.floor(d / ZLEN), a = ZONES[i % ZONES.length], b = ZONES[(i + 1) % ZONES.length], t = clamp((d % ZLEN - (ZLEN - 60)) / 60, 0, 1);
-    if (S.sub) return { sky: ['#0b0b12', '#1a1016'], fog: [16, 12, 20], road: [40, 38, 46], walk: [70, 66, 76], night: 1 };
+    if (S.sub) return { sky: ['#0b0b12', '#1a1016'], fog: [30, 24, 36], road: [56, 54, 62], walk: [70, 66, 76], night: 1 };
     return { sky: t ? [rgb(mix(hex(a.sky[0]), hex(b.sky[0]), t)), rgb(mix(hex(a.sky[1]), hex(b.sky[1]), t))] : a.sky, fog: mix(a.fog, b.fog, t), road: mix(a.road, b.road, t), walk: mix(a.walk, b.walk, t), night: lerp(a.night, b.night, t) };
   }
 
@@ -97,18 +96,18 @@ GS.Delivery = (() => {
     if (Math.random() < 0.8) { const row = S.obs.filter(o => Math.abs(o.z - z) < 1 && FULL[o.k]).map(o => o.lane), ok = lanes.filter(l => row.indexOf(l) < 0), l = ok.length ? pick(ok) : free, n = 3 + Math.floor(Math.random() * 4), want = S.order && !S.order.got && S.rowN % 2 === 0;
       for (let i = 0; i < n; i++) { const part = want && i === n - 1 ? PARTS.find(p => p.id === S.order.part.id) : rollPart(); S.items.push({ k: 'part', part, lane: l, x: LANES[l], z: z - 3.2 - i * 1.5, yh: 0.55, want: want && i === n - 1 }); } }
     if (S.order && S.order.got && --S.gate <= 0) { S.gate = 3; const row = S.obs.filter(o => Math.abs(o.z - z) < 1.2).map(o => o.lane), ok = lanes.filter(l => row.indexOf(l) < 0), l = ok.length ? pick(ok) : free; S.items.push({ k: 'entrega', lane: l, x: LANES[l], z: z + 5, yh: 0 }); }
-    if ((S.nextPow -= 1) <= 0) { S.nextPow = rnd(7, 11); const l = Math.floor(Math.random() * 3); S.items.push({ k: 'pow', pw: pick(['iman', 'turbo', 'x2', 'escudo']), lane: l, x: LANES[l], z: z + 6.5, yh: 0.7 }); }
+    if ((S.nextPow -= 1) <= 0) { S.nextPow = rnd(7, 11); const l = Math.floor(Math.random() * 3); const pw = pick(['iman', 'turbo', 'x2', 'escudo']); S.items.push({ k: 'pow', pw, ic: POWERS[pw].ic, lane: l, x: LANES[l], z: z + 6.5, yh: 0.7 }); }
     if (zoneAt(S.dist + z).id === 'subte' && S.subDone !== Math.floor((S.dist + z) / ZLEN) && (S.dist + z) % ZLEN > 110 && Math.random() < 0.3) { S.subDone = Math.floor((S.dist + z) / ZLEN); const l = Math.floor(Math.random() * 3); S.items.push({ k: 'subte', lane: l, x: LANES[l], z: z + 7.5, yh: 0.2 }); }
   }
   function rollPart() { let r = Math.random() * 100; for (const p of PARTS) { if ((r -= p.w) <= 0) return p; } return PARTS[0]; }
-  function newOrder() { const c = pick(CLIENTS), part = pick(PARTS.slice(1)); S.order = { part, barrio: pick(BARRIOS), c, t: c.s, max: c.s, got: false }; S.gate = 1; S.banner = { t: 2.8, s: '📦 ' + part.name + ' para ' + S.order.barrio }; }
+  function newOrder() { const c = pick(CLIENTS), part = pick(PARTS.slice(1)), barrio = pick(TX.pedido.barrios[zoneAt(S.dist).id]), txt = fill(pick(TX.pedido.formas), { repuesto: part.name, Repuesto: part.name.charAt(0).toUpperCase() + part.name.slice(1), barrio }); S.order = { part, barrio, c, t: c.s, max: c.s, got: false, txt }; S.gate = 1; S.banner = { t: 3, s: '📦 ' + txt }; }
 
   /* ---------- bonus de subte: túnel de la Línea B, mucho repuesto y un tren rojo para esquivar ---------- */
-  function enterSub() { S.sub = { t: 15, next: 1.2, st: Math.floor(Math.random() * STATIONS.length), sign: 6 }; S.obs = []; S.items = S.items.filter(i => i.z < 2); S.inv = 1.2; S.banner = { t: 2.4, s: '🚇 ¡Bonus Línea B!' }; S.flash = 0.5; GS.Audio.play('fanfare'); }
+  function enterSub() { S.sub = { t: 15, next: 1.2, st: Math.floor(Math.random() * STATIONS.length), sign: 6 }; S.obs = []; S.items = S.items.filter(i => i.z < 2); S.inv = 1.2; S.banner = { t: 2.4, s: '🚇 ' + TX.zona.bonusEntra }; S.flash = 0.5; GS.Audio.play('fanfare'); }
   function stepSub(dt) {
     const b = S.sub; b.t -= dt; b.next -= dt;
     if (b.next <= 0 && b.t > 2.5) { b.next = rnd(1.5, 2.2); const l = Math.floor(Math.random() * 3); S.obs.push(mk('tren', l, 80, { len: 16, v: -16, warn: 1 })); const free = [0, 1, 2].filter(x => x !== l), fl = pick(free); for (let i = 0; i < 9; i++) S.items.push({ k: 'part', part: i % 4 === 3 ? PARTS[3] : rollPart(), lane: fl, x: LANES[fl], z: 22 + i * 1.6, yh: 0.55 }); }
-    if (b.t <= 0) { S.sub = null; S.obs = []; S.items = []; S.nextRow = 30; S.inv = 1.6; S.flash = 0.5; S.banner = { t: 2.2, s: 'De vuelta a la calle' }; }
+    if (b.t <= 0) { S.sub = null; S.obs = []; S.items = []; S.nextRow = 30; S.inv = 1.6; S.flash = 0.5; S.banner = { t: 2.2, s: TX.zona.bonusSale }; }
   }
 
   /* ---------- un paso de simulación ---------- */
@@ -136,9 +135,9 @@ GS.Delivery = (() => {
       if (o.hit || o.z - o.len / 2 > 0.45 || o.z + o.len / 2 < -0.15 || Math.abs(o.x - S.px) > 0.56) continue;
       const lowK = o.k === 'cono' || o.k === 'pozo' || o.k === 'valla' || o.k === 'perro', highK = o.k === 'barrera' || o.k === 'paloma';
       if ((lowK && S.y > 0.5) || (highK && S.slide > 0)) continue;
-      o.hit = true; if (turbo || S.inv > 0) { if (turbo) pop('¡Paso!', o.x, 1.2, '#f5c518'); continue; }
-      if (S.pow.escudo) { S.pow.escudo = 0; S.inv = 1.4; S.shake = 0.5; pop('🛡️ ¡Te salvó la garantía!', 0, 1.8, '#5dff9b'); GS.Audio.play('power'); continue; }
-      S.dead = { k: o.k, z: +o.z.toFixed(1), x: +o.x.toFixed(2), px: +S.px.toFixed(2), y: +S.y.toFixed(2), slide: +S.slide.toFixed(2), sw: !!o.sw }; return crash();
+      o.hit = true; if (turbo || S.inv > 0) { if (turbo) pop(TX.poder.turboPaso, o.x, 1.2, '#f5c518'); continue; }
+      if (S.pow.escudo) { S.pow.escudo = 0; S.inv = 1.4; S.shake = 0.5; pop('⛑️ ' + TX.poder.escudoUsado, 0, 1.8, '#5dff9b'); GS.Audio.play('power'); continue; }
+      S.dead = { k: o.k, line: o.line && o.line.n, z: +o.z.toFixed(1), x: +o.x.toFixed(2), px: +S.px.toFixed(2), y: +S.y.toFixed(2), slide: +S.slide.toFixed(2), sw: !!o.sw }; return crash();
     }
     S.obs = S.obs.filter(o => o.z + o.len / 2 > NEAR && o.z < FAR + 30);
     for (const it of S.items) {
@@ -150,7 +149,7 @@ GS.Delivery = (() => {
     S.items = S.items.filter(it => !it.got && it.z > NEAR);
     /* pedido */
     if (!S.order) { if (!S.sub && (S.orderWait -= dt) <= 0) newOrder(); }
-    else if (!S.sub) { S.order.t -= dt; if (S.order.t <= 0) { pop('⌛ Pedido cancelado', 0, 1.6, '#ff6b5e'); S.order = null; S.orderWait = 3; S.combo = 0; GS.Audio.play('lost'); } }
+    else if (!S.sub) { S.order.t -= dt; if (S.order.t <= 0) { pop('⌛ ' + TX.pedido.vencido, 0, 1.6, '#ff6b5e'); S.order = null; S.orderWait = 3; S.combo = 0; GS.Audio.play('lost'); } }
     S.score += dz * (S.pow.x2 > 0 ? 2 : 1);
     S.fx.forEach(f => { f.t -= dt; f.x += f.vx * dt; f.y += f.vy * dt; }); S.fx = S.fx.filter(f => f.t > 0); S.pops.forEach(p => { p.t -= dt; }); S.pops = S.pops.filter(p => p.t > 0);
     if (Math.random() < dt * 22) S.fx.push({ x: S.px + rnd(-0.08, 0.08), y: 0.12 + S.y, vx: rnd(-0.2, 0.2), vy: rnd(0.2, 0.6), t: 0.45, c: turbo ? '#f5c518' : 'rgba(255,255,255,.5)', r: turbo ? 5 : 3 });
@@ -160,10 +159,10 @@ GS.Delivery = (() => {
     it.got = true; const k2 = S.pow.x2 > 0 ? 2 : 1;
     if (it.k === 'part') { S.combo = Math.min(30, S.combo + 1); S.comboT = 1.6; const pts = it.part.v * 10 * k2 * (1 + Math.floor(S.combo / 6) * 0.5); S.coins += it.part.v; S.score += pts; GS.Audio.play(it.part.v >= 8 ? 'cash' : 'pick'); if (it.part.v >= 5) pop('+' + Math.round(pts), it.x, 1.3, '#f5c518');
       for (let i = 0; i < 5; i++) S.fx.push({ x: it.x, y: 0.6 + S.y, vx: rnd(-1.2, 1.2), vy: rnd(0.4, 2), t: 0.4, c: '#f5c518', r: 3 });
-      if (S.order && !S.order.got && it.part.id === S.order.part.id) { S.order.got = true; S.gate = 1; pop('✔ ¡Lo tenés! Ahora entregalo', 0, 1.9, '#5dff9b'); GS.Audio.play('ok'); } }
-    else if (it.k === 'pow') { const p = POWERS[it.pw]; if (it.pw === 'escudo') S.pow.escudo = 1; else S.pow[it.pw] = p.t; pop(p.ic + ' ' + p.name, 0, 1.8, '#5dff9b'); GS.Audio.play('power'); }
+      if (S.order && !S.order.got && it.part.id === S.order.part.id) { S.order.got = true; S.gate = 1; pop('✔ ' + TX.pedido.loTenes, 0, 1.9, '#5dff9b'); GS.Audio.play('ok'); } }
+    else if (it.k === 'pow') { const p = POWERS[it.pw]; if (it.pw === 'escudo') S.pow.escudo = 1; else S.pow[it.pw] = p.t; pop(p.ic + ' ' + p.msg, 0, 1.8, '#5dff9b'); GS.Audio.play('power'); }
     else if (it.k === 'subte') enterSub();
-    else if (it.k === 'entrega' && S.order && S.order.got) { const o = S.order, bonus = Math.round((250 + o.t * 8) * o.c.k) * k2; S.score += bonus; S.coins += Math.round(15 * o.c.k); S.deliveries++; pop('📦 ¡Entregado! +' + bonus, 0, 1.9, '#5dff9b'); S.flash = 0.25; S.order = null; S.orderWait = 2.5; GS.Audio.play('fanfare'); for (let i = 0; i < 16; i++) S.fx.push({ x: it.x + rnd(-0.4, 0.4), y: 1, vx: rnd(-2, 2), vy: rnd(1, 3.5), t: 0.8, c: pick(['#e10600', '#f5c518', '#5dff9b', '#fff']), r: 4 }); }
+    else if (it.k === 'entrega' && S.order && S.order.got) { const o = S.order, bonus = Math.round((250 + o.t * 8) * o.c.k) * k2; S.score += bonus; S.coins += Math.round(15 * o.c.k); S.deliveries++; pop('📦 ' + pick(TX.pedido.entregaOk) + ' +' + bonus, 0, 1.9, '#5dff9b'); S.flash = 0.25; S.order = null; S.orderWait = 2.5; GS.Audio.play('fanfare'); for (let i = 0; i < 16; i++) S.fx.push({ x: it.x + rnd(-0.4, 0.4), y: 1, vx: rnd(-2, 2), vy: rnd(1, 3.5), t: 0.8, c: pick(['#e10600', '#f5c518', '#5dff9b', '#fff']), r: 4 }); }
   }
   function crash() {
     S.mode = 'crash'; S.crashT = 0.75; S.shake = 1; S.shown = false; GS.Audio.play('error'); if (navigator.vibrate) { try { navigator.vibrate(120); } catch (e) {} }
@@ -302,19 +301,27 @@ GS.Delivery = (() => {
   }
   function drawHud() {
     const pad = 12, top = 10 + (S.safeT || 0);
-    rr(pad, top, w * 0.4, 46, 'rgba(10,10,14,.72)', 12); txt(Math.floor(S.score).toLocaleString('es-AR'), pad + 12, top + 18, 22, '#fff', 'left', 900); txt('récord ' + Math.max(S.best, Math.floor(S.score)).toLocaleString('es-AR'), pad + 12, top + 36, 11, '#c9c9d2', 'left', 700);
+    rr(pad, top, w * 0.4, 46, 'rgba(10,10,14,.72)', 12); txt(Math.floor(S.score).toLocaleString('es-AR'), pad + 12, top + 18, 22, '#fff', 'left', 900); txt(fill(TX.hud.record, { n: nf(Math.max(S.best, S.score)) }), pad + 12, top + 36, 11, '#c9c9d2', 'left', 700);
     rr(w - pad - 92 - 46, top, 92, 34, 'rgba(10,10,14,.72)', 12); txt('🔩 ' + S.coins, w - pad - 46 - 46, top + 18, 16, '#f5c518', 'center', 900);
-    if (S.combo >= 6) txt('x' + (1 + Math.floor(S.combo / 6) * 0.5).toLocaleString('es-AR') + ' combo', w - pad - 92, top + 50, 13, '#f5c518', 'center', 900);
+    if (S.combo >= 6) txt(fill(TX.hud.combo, { n: (1 + Math.floor(S.combo / 6) * 0.5).toLocaleString('es-AR') }), w - pad - 92, top + 50, 13, '#f5c518', 'center', 900);
     /* pedido */
     const oy = top + 54; if (S.order) { const o = S.order, k = clamp(o.t / o.max, 0, 1), col = o.got ? '#3bb54a' : k < 0.3 ? '#e10600' : '#f5c518'; rr(pad, oy, w - pad * 2, 50, 'rgba(10,10,14,.78)', 12); g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.roundRect(pad, oy, w - pad * 2, 50, 12); g.stroke();
-      const im = IMG[o.part.id]; if (im && im.complete && im.naturalWidth) g.drawImage(im, pad + 8, oy + 7, 36, 36); txt(o.got ? '✔ Entregalo en ' + o.barrio : o.part.name + ' para ' + o.barrio, pad + 52, oy + 17, Math.min(15, w * 0.037), '#fff', 'left', 800); txt(o.c.t, pad + 52, oy + 35, 11.5, '#c9c9d2', 'left', 700);
+      const im = IMG[o.part.id]; if (im && im.complete && im.naturalWidth) g.drawImage(im, pad + 8, oy + 7, 36, 36); { const lbl = o.got ? '✔ ' + fill(TX.pedido.entregalo, o) : o.txt, room = w - pad * 2 - 52 - 96; let fs = Math.min(15, w * 0.037); g.font = '800 ' + fs + 'px system-ui, sans-serif'; const mw = g.measureText(lbl).width; if (mw > room) fs = Math.max(10, fs * room / mw); txt(lbl, pad + 52, oy + 17, fs, '#fff', 'left', 800); } txt(o.c.t, pad + 52, oy + 35, 11.5, '#c9c9d2', 'left', 700);
       rr(w - pad - 84, oy + 28, 74, 8, 'rgba(255,255,255,.18)', 4); rr(w - pad - 84, oy + 28, 74 * k, 8, col, 4); txt(Math.ceil(o.t) + ' s', w - pad - 47, oy + 15, 13, col, 'center', 900); }
     /* potenciadores activos */
-    let px = pad; const py = oy + 58; ['iman', 'turbo', 'x2'].forEach(k => { if (S.pow[k] <= 0) return; rr(px, py, 64, 26, 'rgba(10,10,14,.72)', 10); txt(POWERS[k].ic, px + 15, py + 14, 14); rr(px + 28, py + 10, 30, 6, 'rgba(255,255,255,.2)', 3); rr(px + 28, py + 10, 30 * S.pow[k] / POWERS[k].t, 6, '#5dff9b', 3); px += 70; }); if (S.pow.escudo) { rr(px, py, 92, 26, 'rgba(10,10,14,.72)', 10); txt('🛡️ garantía', px + 46, py + 14, 12, '#5dff9b'); }
-    if (S.sub) { rr(w / 2 - 70, py + 34, 140, 26, '#e10600', 13); txt('🚇 Línea B · ' + Math.ceil(S.sub.t) + ' s', w / 2, py + 48, 13, '#fff', 'center', 900); }
+    let px = pad; const py = oy + 58; ['iman', 'turbo', 'x2'].forEach(k => { if (S.pow[k] <= 0) return; rr(px, py, 64, 26, 'rgba(10,10,14,.72)', 10); txt(POWERS[k].ic, px + 15, py + 14, 14); rr(px + 28, py + 10, 30, 6, 'rgba(255,255,255,.2)', 3); rr(px + 28, py + 10, 30 * S.pow[k] / POWERS[k].t, 6, '#5dff9b', 3); px += 70; }); if (S.pow.escudo) { rr(px, py, 92, 26, 'rgba(10,10,14,.72)', 10); txt('⛑️ ' + TX.hud.escudo, px + 46, py + 14, 12, '#5dff9b'); }
+    if (S.sub) { rr(w / 2 - 70, py + 34, 140, 26, '#e10600', 13); txt('🚇 ' + fill(TX.hud.subte, { n: Math.ceil(S.sub.t) }), w / 2, py + 48, 13, '#fff', 'center', 900); }
     if (S.banner) { const a = clamp(S.banner.t, 0, 1) * clamp((3 - S.banner.t) * 3, 0, 1); g.globalAlpha = clamp(a * 1.4, 0, 1); g.font = '900 ' + Math.min(26, w * 0.062) + 'px system-ui, sans-serif'; const tw = g.measureText(S.banner.s).width + 36; rr(w / 2 - tw / 2, y0 - 6, tw, 44, 'rgba(10,10,14,.82)', 14); txt(S.banner.s, w / 2, y0 + 17, Math.min(26, w * 0.062), '#fff', 'center', 900); g.globalAlpha = 1; }
   }
+  function draw3d() {      /* la escena la dibuja Three.js; acá encima van los carteles flotantes y el marcador */
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); const p = pal(); R3.render(S, p, zoneAt(S.dist).id, STATIONS);
+    if (p.night > 0.5 && !S.sub && zoneAt(S.dist).id === 'noche') { g.strokeStyle = 'rgba(190,210,255,.28)'; g.lineWidth = 1; for (let i = 0; i < 46; i++) { const rx = (i * 61.7 + S.t * 240) % w, ry = (i * 113.3 + S.t * 900) % h; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx - 3, ry + 13); g.stroke(); } }
+    S.pops.forEach(o => { g.globalAlpha = clamp(o.t * 2, 0, 1); g.font = '900 ' + Math.min(22, w * 0.054) + 'px system-ui, sans-serif'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.7)'; g.textAlign = 'center'; g.textBaseline = 'middle'; const X = clamp(w / 2 + o.x * w * 0.2, 100, w - 100), Y = h * (0.62 - o.yh * 0.1) - (1.1 - o.t) * 40; g.strokeText(o.s, X, Y); g.fillStyle = o.c; g.fillText(o.s, X, Y); }); g.globalAlpha = 1;
+    if (S.flash > 0) { g.fillStyle = 'rgba(255,255,255,' + S.flash + ')'; g.fillRect(0, 0, w, h); }
+    if (S.mode !== 'ready') drawHud(); if (S.showFps) txt(Math.round(fpsA) + ' fps', 10, h - 14, 11, 'rgba(255,255,255,.7)', 'left', 700);
+  }
   function draw() {
+    if (R3) return draw3d();
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.save(); if (S.shake > 0) g.translate(rnd(-1, 1) * S.shake * 7, rnd(-1, 1) * S.shake * 7);
     const p = drawWorld(), list = [];
     S.scen.forEach(o => list.push([o.z + (o.dep || 0) * 0.5, 0, o])); S.obs.forEach(o => list.push([o.z, 1, o])); S.items.forEach(o => { if (!o.got) list.push([o.z + 0.01, 2, o]); });
@@ -328,36 +335,41 @@ GS.Delivery = (() => {
     g.restore(); if (S.flash > 0) { g.fillStyle = 'rgba(255,255,255,' + S.flash + ')'; g.fillRect(0, 0, w, h); }
     if (S.mode !== 'ready') drawHud();
   }
-  function frame(t) { raf = requestAnimationFrame(frame); if (!S) return; const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; if (!S.paused) for (let i = 0; i < (S.ts || 1); i++) step(dt); draw(); }
+  function frame(t) { raf = requestAnimationFrame(frame); if (!S) return; const raw = (t - last) / 1000 || 0, dt = Math.min(0.05, raw); last = t; if (raw > 0) fpsA = fpsA * 0.95 + (1 / raw) * 0.05; if (!S.paused) for (let i = 0; i < (S.ts || 1); i++) step(dt); draw(); }
 
   /* ---------- pantallas ---------- */
   function showStart() {
-    const st = GS.Store.get('dlv') || {}; el('dlvOver').hidden = true; el('dlvStart').hidden = false;
-    el('dlvStart').innerHTML = '<div class="dlv-card"><small>ARCADE</small><h2>Delivery Gamer BA</h2><p>Salís del local con un pedido. Esquivá el tránsito, juntá repuestos y entregá a tiempo.</p><div class="dlv-how"><span>👈👉<b>Carril</b></span><span>👆<b>Saltar</b></span><span>👇<b>Agacharse</b></span></div>' + (st.best ? '<p class="dlv-best">Tu récord: <b>' + st.best.toLocaleString('es-AR') + '</b> · 🔩 ' + (st.coins || 0) + '</p>' : '') + '<button class="btn" id="dlvGo">Tocá para arrancar</button></div>';
+    const st = GS.Store.get('dlv') || {}, I = TX.inicio; el('dlvOver').hidden = true; el('dlvStart').hidden = false;
+    el('dlvStart').innerHTML = '<div class="dlv-card"><small>' + I.etiqueta + '</small><h2>' + I.titulo + '</h2><p>' + I.bajada + '</p><div class="dlv-how"><span>👈👉<b>' + I.carril + '</b></span><span>👆<b>' + I.saltar + '</b></span><span>👇<b>' + I.agacharse + '</b></span></div>' + (st.best ? '<p class="dlv-best">' + fill(I.record, { n: '<b>' + nf(st.best) + '</b>' }) + ' · 🔩 ' + (st.coins || 0) + '</p>' : '') + '<button class="btn" id="dlvGo">' + I.boton + '</button></div>';
     el('dlvGo').onclick = e => { e.stopPropagation(); act('go'); };
   }
-  function showOver() {
-    const sc = Math.floor(S.score); el('dlvOver').hidden = false;
-    el('dlvOver').innerHTML = '<div class="dlv-card"><small>' + (S.isRec ? '🏆 ¡RÉCORD NUEVO!' : 'FIN DEL REPARTO') + '</small><h2>' + pick(OVER) + '</h2><div class="dlv-score">' + sc.toLocaleString('es-AR') + '</div><p class="dlv-best">Récord: <b>' + Math.max(S.best, sc).toLocaleString('es-AR') + '</b></p>' +
-      '<div class="dlv-stats"><span>📏<b>' + Math.round(S.dist) + ' m</b></span><span>🔩<b>' + S.coins + '</b></span><span>📦<b>' + S.deliveries + '</b></span><span>🚌<b>' + S.buses + '</b></span></div><p class="dlv-tot">Repuestos acumulados: 🔩 ' + (S.totalCoins || 0) + '</p>' +
-      '<button class="btn" id="dlvAgain">Reintentar</button><div class="row"><button class="btn ghost" id="dlvShare">Compartir</button><button class="btn ghost" id="dlvOut">Salir</button></div></div>';
-    el('dlvAgain').onclick = () => { newGame(); el('dlvOver').hidden = true; S.mode = 'run'; }; el('dlvOut').onclick = close;
-    el('dlvShare').onclick = () => { const t = 'Hice ' + sc.toLocaleString('es-AR') + ' puntos repartiendo en Delivery Gamer BA. ¿Me superás? ' + location.origin + location.pathname; if (navigator.share) navigator.share({ text: t }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { el('dlvShare').textContent = '¡Copiado!'; }); };
+  function overLine() {      /* la frase depende de contra qué chocaste */
+    const d = S.dead || {}, F = TX.fin.frases, k = d.k === 'bus' ? 'bus' : d.k === 'car' || d.k === 'taxi' || d.k === 'van' ? 'auto' : d.k === 'cono' || d.k === 'valla' ? 'obra' : F[d.k] ? d.k : 'cualquiera';
+    return fill(pick(Math.random() < 0.25 ? F.cualquiera : F[k]), { linea: d.line || '' });
   }
-  function size() { if (!cv) return; const r = root.getBoundingClientRect(); w = Math.min(r.width, 560); h = r.height; dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'; cx = w / 2; y0 = h * 0.36; yb = h * 0.8; LW = Math.min(w * 0.29, h * 0.2); }
+  function showOver() {
+    const sc = Math.floor(S.score), X = TX.fin; el('dlvOver').hidden = false;
+    el('dlvOver').innerHTML = '<div class="dlv-card"><small>' + (S.isRec ? X.etiquetaRecord : X.etiqueta) + '</small><h2>' + overLine() + '</h2><div class="dlv-score">' + nf(sc) + '</div><p class="dlv-best">' + fill(X.record, { n: '<b>' + nf(Math.max(S.best, sc)) + '</b>' }) + '</p>' +
+      '<div class="dlv-stats"><span>📏<b>' + Math.round(S.dist) + ' m</b></span><span>🔩<b>' + S.coins + '</b></span><span>📦<b>' + S.deliveries + '</b></span><span>🚌<b>' + S.buses + '</b></span></div><p class="dlv-tot">' + fill(X.acumulado, { n: '🔩 ' + (S.totalCoins || 0) }) + '</p>' +
+      '<button class="btn" id="dlvAgain">' + X.reintentar + '</button><div class="row"><button class="btn ghost" id="dlvShare">' + X.compartir + '</button><button class="btn ghost" id="dlvOut">' + X.salir + '</button></div></div>';
+    el('dlvAgain').onclick = () => { newGame(); el('dlvOver').hidden = true; S.mode = 'run'; }; el('dlvOut').onclick = close;
+    el('dlvShare').onclick = () => { const t = fill(X.compartirTexto, { n: nf(sc) }) + ' ' + location.origin + location.pathname; if (navigator.share) navigator.share({ text: t }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { el('dlvShare').textContent = X.copiado; }); };
+  }
+  function size() { if (!cv) return; const r = root.getBoundingClientRect(); w = Math.min(r.width, 560); h = r.height; dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'; cx = w / 2; y0 = h * 0.36; yb = h * 0.8; LW = Math.min(w * 0.29, h * 0.2); if (R3) { el('dlvGl').style.width = w + 'px'; el('dlvGl').style.height = h + 'px'; R3.resize(w, h, Math.min(dpr, GS.Store.get('dlvQ') === 'baja' ? 1 : 1.75)); } }
   function build() {
-    root = document.createElement('div'); root.id = 'dlv'; root.innerHTML = '<canvas id="dlvCv"></canvas><button class="chip" id="dlvX">✕</button><div id="dlvStart" class="dlv-ov"></div><div id="dlvOver" class="dlv-ov" hidden></div>'; document.body.appendChild(root);
+    root = document.createElement('div'); root.id = 'dlv'; root.innerHTML = '<canvas id="dlvGl"></canvas><canvas id="dlvCv"></canvas><button class="chip" id="dlvX">✕</button><div id="dlvStart" class="dlv-ov"></div><div id="dlvOver" class="dlv-ov" hidden></div>'; document.body.appendChild(root);
     cv = el('dlvCv'); g = cv.getContext('2d'); el('dlvX').onclick = close;
-    PARTS.forEach(p => { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(GS.ICONS[p.id] || ''); IMG[p.id] = im; });
+    R3 = null; if (GS.Delivery3D && GS.Delivery3D.ok && !GS.Store.get('dlv2d')) { try { GS.Delivery3D.init(el('dlvGl')); R3 = GS.Delivery3D; } catch (e) { R3 = null; if (window.console) console.warn('Delivery 3D no disponible, sigo en 2D', e); } } el('dlvGl').hidden = !R3;
+    PARTS.forEach(p => { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(GS.ICONS[p.ic || p.id] || ''); IMG[p.id] = im; });
     cv.addEventListener('pointerdown', e => { touch = { x: e.clientX, y: e.clientY, done: false }; if (S && S.mode === 'ready') act('go'); });
     cv.addEventListener('pointermove', e => { if (!touch || touch.done) return; const dx = e.clientX - touch.x, dy = e.clientY - touch.y; if (Math.abs(dx) < 22 && Math.abs(dy) < 22) return; touch.done = true; act(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : (dy < 0 ? 'u' : 'd')); });
     ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => { touch = null; }));
     el('dlvStart').addEventListener('pointerdown', () => { if (S && S.mode === 'ready') act('go'); });
     if (!bound) { bound = true; const MAP = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ' ': 'u', ArrowDown: 'd', s: 'd', S: 'd' };
-      document.addEventListener('keydown', e => { if (!S || root.hidden) return; if (e.key === 'Escape') return close(); if (e.key === 'Enter' && S.mode === 'crash' && S.shown) return el('dlvAgain').click(); const k = MAP[e.key]; if (!k || e.repeat) return; e.preventDefault(); act(k); });
+      document.addEventListener('keydown', e => { if (!S || root.hidden) return; if (e.key === 'Escape') return close(); if (e.key === 'f' || e.key === 'F') { S.showFps = !S.showFps; return; } if (e.key === 'Enter' && S.mode === 'crash' && S.shown) return el('dlvAgain').click(); const k = MAP[e.key]; if (!k || e.repeat) return; e.preventDefault(); act(k); });
       window.addEventListener('resize', size); document.addEventListener('visibilitychange', () => { if (S) S.paused = document.hidden; }); }
   }
   function open() { if (!root) build(); root.hidden = false; size(); newGame(); showStart(); last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); }
   function close() { cancelAnimationFrame(raf); raf = 0; S = null; if (root) root.hidden = true; }
-  return { open, close, isOpen: () => !!S, debug: () => S, lines: BUS_LINES, debugSub: () => S && enterSub() };
+  return { open, close, isOpen: () => !!S, debug: () => S, lines: BUS_LINES, fps: () => fpsA, debugSub: () => S && enterSub() };
 })();
