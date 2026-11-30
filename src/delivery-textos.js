@@ -1,7 +1,7 @@
 /* Delivery Gamer BA: todos los textos del juego en un solo lugar, ordenados por pantalla.
    Para cambiar una frase alcanza con editarla acá. Lo que está entre llaves se reemplaza solo: {n}, {repuesto}, {barrio}, {linea}. */
 GS.DELIVERY_TXT = {
-  inicio: { etiqueta: 'ARCADE', titulo: 'Delivery Gamer BA', bajada: 'Salí a repartir por Buenos Aires. Esquivá el tránsito, juntá repuestos y entregá a tiempo.', carril: 'Carril', saltar: 'Saltar', agacharse: 'Agacharse', record: 'Tu récord: {n}', boton: 'Tocá para arrancar' },
+  inicio: { etiqueta: 'ARCADE', titulo: 'Delivery Gamer BA', bajada: 'Salí a repartir por Buenos Aires. Esquivá el tránsito, juntá monedas y entregá a tiempo.', carril: 'Carril', saltar: 'Saltar', agacharse: 'Agacharse', record: 'Tu récord: {n}', boton: 'Tocá para arrancar' },
   hud: { record: 'récord {n}', combo: 'x{n} seguidos', escudo: 'casco extra', subte: 'Línea B · {n} s' },
   zona: { barrio: 'Por el barrio', corrientes: 'Av. Corrientes', subte: 'Sobre la Línea B', noche: 'Buenos Aires de noche', bonusEntra: '¡Bajaste al subte!', bonusSale: 'De vuelta a la calle' },
   poder: { iman: ['Imán', '¡Imán!'], turbo: ['Turbo', '¡A fondo!'], x2: ['Puntos dobles', '¡Todo vale doble!'], escudo: ['Casco extra', 'Casco extra puesto'], escudoUsado: 'Uf, te salvó el casco', turboPaso: '¡Permiso!' },
@@ -14,7 +14,7 @@ GS.DELIVERY_TXT = {
   },
   repuestos: { cable: 'un cable', pendrive: 'un pendrive', disco: 'un disco', ram: 'una memoria', gpu: 'una placa de video', teclado: 'un teclado', mouse: 'un mouse', auris: 'unos auriculares', joystick: 'un joystick' },
   fin: {
-    etiqueta: 'FIN DEL REPARTO', etiquetaRecord: '🏆 ¡RÉCORD NUEVO!', record: 'Récord: {n}', acumulado: 'Repuestos juntados en total: {n}', reintentar: 'Otra vuelta', compartir: 'Compartir', salir: 'Salir', compartirTexto: 'Hice {n} puntos repartiendo en Delivery Gamer BA. ¿Me pasás?', copiado: '¡Copiado!',
+    etiqueta: 'FIN DEL REPARTO', etiquetaRecord: '🏆 ¡RÉCORD NUEVO!', record: 'Récord: {n}', acumulado: 'Monedas juntadas en total: {n}', reintentar: 'Otra vuelta', compartir: 'Compartir', salir: 'Salir', compartirTexto: 'Hice {n} puntos repartiendo en Delivery Gamer BA. ¿Me pasás?', copiado: '¡Copiado!',
     frases: {
       bus: ['Justo salía el {linea}.', 'El {linea} venía con todo.', 'El {linea} no esperaba a nadie.', 'Te ganó de mano el {linea}.', 'Ese {linea} dobló sin avisar.', 'Había un {linea} donde querías pasar.'],
       auto: ['El taxi frenó a levantar un pasajero.', 'Ese auto estaba en doble fila.', 'La camioneta estaba descargando.', 'Había más tránsito del que parecía.', 'Se armó un embotellamiento.', 'Ese semáforo estaba en rojo hace rato.'],
@@ -32,5 +32,5 @@ GS.DELIVERY_TXT = {
     corrientes: ['TEATRO', 'PIZZA AL MOLDE', 'GRAN FUNCIÓN', 'LIBROS USADOS', 'CINE', 'FUGAZZETA', 'HOY ESTRENO', 'DISCOS']
   },
   estaciones: ['Leandro N. Alem', 'Florida', 'Carlos Pellegrini', 'Uruguay', 'Callao', 'Pasteur-AMIA', 'Pueyrredón', 'Carlos Gardel', 'Medrano', 'Ángel Gallardo', 'Malabia-Osvaldo Pugliese', 'Dorrego', 'Federico Lacroze', 'Tronador-Villa Ortúzar', 'De los Incas-Parque Chas', 'Echeverría', 'Juan Manuel de Rosas'],
-  arcade: { titulo: 'Delivery Gamer BA', bajada: 'Repartí por Buenos Aires: esquivá colectivos, juntá repuestos y entregá a tiempo.', record: 'Tu récord: {n}.' }
+  arcade: { titulo: 'Delivery Gamer BA', bajada: 'Repartí por Buenos Aires: esquivá colectivos, juntá monedas y entregá a tiempo.', record: 'Tu récord: {n}.' }
 };

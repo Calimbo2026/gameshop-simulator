@@ -10,7 +10,7 @@ def log(*a):
     print("[DGBA]", *a); sys.stdout.flush()
 
 def limpiar():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True); _MATS.clear()
 
 def hexrgb(h):
     h = h.lstrip("#"); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -61,8 +61,18 @@ def tubo(nombre, p1, p2, r, m, lados=10, r2=None):
     else: bpy.ops.mesh.primitive_cone_add(radius1=r, radius2=r2, depth=d.length, vertices=lados, location=medio)
     o = bpy.context.active_object; o.name = nombre; o.rotation_euler = d.to_track_quat("Z", "Y").to_euler(); return _fin(o, m)
 
-def toro(nombre, R, r, pos, m, rot=(0, 0, 0), seg=20, seg2=8):
-    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=seg, minor_segments=seg2, location=pos, rotation=[math.radians(a) for a in rot]); o = bpy.context.active_object; o.name = nombre; return _fin(o, m)
+def toro(nombre, R, r, pos, m, rot=(0, 0, 0), seg=20, seg2=8, escala=None):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=seg, minor_segments=seg2, location=pos, rotation=[math.radians(a) for a in rot]); o = bpy.context.active_object; o.name = nombre
+    if escala: o.scale = escala
+    return _fin(o, m)
+
+def cortar(o, punto, normal):
+    """Borra la parte de la malla que queda del lado hacia donde apunta la normal (en coordenadas del mundo)."""
+    import bmesh
+    from mathutils import Vector
+    bpy.context.view_layer.update(); inv = o.matrix_world.inverted(); co = inv @ Vector(punto); no = (o.matrix_world.to_3x3().transposed() @ Vector(normal)).normalized()
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co, plane_no=no, clear_outer=True, clear_inner=False)
+    bm.to_mesh(o.data); bm.free(); o.data.update(); return o
 
 def emparentar(hijos, padre):
     bpy.context.view_layer.update()
@@ -100,7 +110,7 @@ def exportar(nombre):
     bpy.ops.export_scene.gltf(filepath=ruta, export_format="GLB", use_selection=True, export_apply=True, export_yup=True)
     log("glb:", nombre, os.path.getsize(ruta), "bytes |", triangulos(), "triangulos |", len([o for o in bpy.data.objects if o.type == "MESH"]), "mallas"); return ruta
 
-def renders(nombre, centro=(0, 0, 0.5), dist=3.2, alto=0.9, res=(720, 540)):
+def renders(nombre, centro=(0, 0, 0.5), dist=3.2, alto=0.9, res=(720, 540), solo=None):
     """Cuatro vistas de control con luz cálida de atardecer, parecida a la del juego."""
     sc = bpy.context.scene
     bpy.ops.mesh.primitive_plane_add(size=60); piso = bpy.context.active_object; piso.name = "_piso"; piso.data.materials.append(mat("_piso", "#b9ad9c", 0.95))
@@ -118,5 +128,6 @@ def renders(nombre, centro=(0, 0, 0.5), dist=3.2, alto=0.9, res=(720, 540)):
     from mathutils import Vector
     d = dist; vistas = {"frente": (0, d, alto), "tres_cuartos": (d * 0.68, d * 0.72, alto + d * 0.22), "atras": (0, -d, alto), "lateral": (d, 0, alto), "juego": (0, -d * 1.15, alto + d * 0.55)}
     for v, pos in vistas.items():
+        if solo and v not in solo: continue
         cam.location = (centro[0] + pos[0], centro[1] + pos[1], pos[2]); cam.rotation_euler = (Vector(centro) - Vector(cam.location)).to_track_quat("-Z", "Y").to_euler(); bpy.context.view_layer.update(); sc.render.filepath = os.path.join(REN, nombre + "_" + v + ".png")
         bpy.ops.render.render(write_still=True); log("render ok:", nombre, v)

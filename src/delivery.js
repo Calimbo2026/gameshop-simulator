@@ -99,14 +99,16 @@ GS.Delivery = (() => {
     if ((S.nextPow -= 1) <= 0) { S.nextPow = rnd(7, 11); const l = Math.floor(Math.random() * 3); const pw = pick(['iman', 'turbo', 'x2', 'escudo']); S.items.push({ k: 'pow', pw, ic: POWERS[pw].ic, lane: l, x: LANES[l], z: z + 6.5, yh: 0.7 }); }
     if (zoneAt(S.dist + z).id === 'subte' && S.subDone !== Math.floor((S.dist + z) / ZLEN) && (S.dist + z) % ZLEN > 110 && Math.random() < 0.3) { S.subDone = Math.floor((S.dist + z) / ZLEN); const l = Math.floor(Math.random() * 3); S.items.push({ k: 'subte', lane: l, x: LANES[l], z: z + 7.5, yh: 0.2 }); }
   }
-  function rollPart() { let r = Math.random() * 100; for (const p of PARTS) { if ((r -= p.w) <= 0) return p; } return PARTS[0]; }
+  /* lo que se junta por la calle son monedas doradas con las letras GS; los repuestos aparecen solo como el producto del pedido */
+  const COIN = { id: 'coin', v: 1 }, COIN10 = { id: 'coin10', v: 10 };
+  function rollPart() { return Math.random() < 0.05 ? COIN10 : COIN; }
   function newOrder() { const c = pick(CLIENTS), part = pick(PARTS.slice(1)), barrio = pick(TX.pedido.barrios[zoneAt(S.dist).id]), txt = fill(pick(TX.pedido.formas), { repuesto: part.name, Repuesto: part.name.charAt(0).toUpperCase() + part.name.slice(1), barrio }); S.order = { part, barrio, c, t: c.s, max: c.s, got: false, txt }; S.gate = 1; S.banner = { t: 3, s: '📦 ' + txt }; }
 
   /* ---------- bonus de subte: túnel de la Línea B, mucho repuesto y un tren rojo para esquivar ---------- */
   function enterSub() { S.sub = { t: 15, next: 1.2, st: Math.floor(Math.random() * STATIONS.length), sign: 6 }; S.obs = []; S.items = S.items.filter(i => i.z < 2); S.inv = 1.2; S.banner = { t: 2.4, s: '🚇 ' + TX.zona.bonusEntra }; S.flash = 0.5; GS.Audio.play('fanfare'); }
   function stepSub(dt) {
     const b = S.sub; b.t -= dt; b.next -= dt;
-    if (b.next <= 0 && b.t > 2.5) { b.next = rnd(1.5, 2.2); const l = Math.floor(Math.random() * 3); S.obs.push(mk('tren', l, 80, { len: 16, v: -16, warn: 1 })); const free = [0, 1, 2].filter(x => x !== l), fl = pick(free); for (let i = 0; i < 9; i++) S.items.push({ k: 'part', part: i % 4 === 3 ? PARTS[3] : rollPart(), lane: fl, x: LANES[fl], z: 22 + i * 1.6, yh: 0.55 }); }
+    if (b.next <= 0 && b.t > 2.5) { b.next = rnd(1.5, 2.2); const l = Math.floor(Math.random() * 3); S.obs.push(mk('tren', l, 80, { len: 16, v: -16, warn: 1 })); const free = [0, 1, 2].filter(x => x !== l), fl = pick(free); for (let i = 0; i < 9; i++) S.items.push({ k: 'part', part: i === 8 ? COIN10 : COIN, lane: fl, x: LANES[fl], z: 22 + i * 1.6, yh: 0.55 }); }
     if (b.t <= 0) { S.sub = null; S.obs = []; S.items = []; S.nextRow = 30; S.inv = 1.6; S.flash = 0.5; S.banner = { t: 2.2, s: TX.zona.bonusSale }; }
   }
 
@@ -274,7 +276,7 @@ GS.Delivery = (() => {
   }
   function drawItem(it, p) {
     if (it.z < NEAR) return; const b = P(it.x, it.yh + (it.k === 'part' ? Math.sin(S.t * 5 + it.z) * 0.06 : 0), it.z), s = b[2], u = LW * s, X = b[0], Y = b[1], al = clamp(s * 5, 0, 1); g.globalAlpha = al;
-    if (it.k === 'part') { const sz = u * (it.want ? 0.62 : 0.44), im = IMG[it.part.id]; if (it.want) { g.strokeStyle = '#5dff9b'; g.lineWidth = Math.max(1.5, u * 0.05); g.beginPath(); g.arc(X, Y, sz * 0.72 + Math.sin(S.t * 8) * u * 0.03, 0, 7); g.stroke(); g.fillStyle = 'rgba(93,255,155,.22)'; g.fill(); } else if (it.part.v >= 8) { g.fillStyle = 'rgba(245,197,24,.28)'; g.beginPath(); g.arc(X, Y, sz * 0.66, 0, 7); g.fill(); } if (im && im.complete && im.naturalWidth) g.drawImage(im, X - sz / 2, Y - sz / 2, sz, sz); else { g.fillStyle = '#f5c518'; g.beginPath(); g.arc(X, Y, sz * 0.3, 0, 7); g.fill(); } }
+    if (it.k === 'part') { const sz = u * (it.want ? 0.62 : 0.44), im = IMG[it.part.id]; if (it.want) { g.strokeStyle = '#5dff9b'; g.lineWidth = Math.max(1.5, u * 0.05); g.beginPath(); g.arc(X, Y, sz * 0.72 + Math.sin(S.t * 8) * u * 0.03, 0, 7); g.stroke(); g.fillStyle = 'rgba(93,255,155,.22)'; g.fill(); } else if (it.part.v >= 8) { g.fillStyle = 'rgba(245,197,24,.28)'; g.beginPath(); g.arc(X, Y, sz * 0.66, 0, 7); g.fill(); } if (im && im.complete && im.naturalWidth) g.drawImage(im, X - sz / 2, Y - sz / 2, sz, sz); else coinIcon(X, Y, sz * (it.part.id === 'coin10' ? 0.46 : 0.32)); }
     else if (it.k === 'pow') { const r = u * 0.3; g.fillStyle = 'rgba(93,255,155,.25)'; g.beginPath(); g.arc(X, Y, r * 1.35 + Math.sin(S.t * 7) * r * 0.1, 0, 7); g.fill(); g.fillStyle = '#12301e'; g.strokeStyle = '#5dff9b'; g.lineWidth = Math.max(1.5, u * 0.045); g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill(); g.stroke(); txt(POWERS[it.pw].ic, X, Y + r * 0.06, r * (it.pw === 'x2' ? 0.7 : 1.05)); }
     else if (it.k === 'subte') { const r = u * 0.34; g.fillStyle = 'rgba(225,6,0,.3)'; g.beginPath(); g.arc(X, Y - r, r * 1.5 + Math.sin(S.t * 7) * r * 0.12, 0, 7); g.fill(); g.fillStyle = '#e10600'; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1.5, u * 0.05); g.beginPath(); g.arc(X, Y - r, r, 0, 7); g.fill(); g.stroke(); txt('B', X, Y - r * 0.96, r * 1.25, '#fff', 'center', 900); if (u > 30) txt('BONUS', X, Y - r * 2.5, u * 0.16, '#fff', 'center', 900); }
     else if (it.k === 'entrega') { const pl = P(it.x - 0.46, 0, it.z), pr = P(it.x + 0.46, 0, it.z); quad(P(it.x - 0.46, 0, it.z - 0.9), P(it.x + 0.46, 0, it.z - 0.9), P(it.x + 0.46, 0, it.z + 0.9), P(it.x - 0.46, 0, it.z + 0.9), 'rgba(93,255,155,' + (0.3 + 0.2 * Math.sin(S.t * 8)) + ')'); g.fillStyle = '#12301e'; g.fillRect(pl[0] - u * 0.03, pl[1] - u * 1.6, u * 0.06, u * 1.6); g.fillRect(pr[0] - u * 0.03, pr[1] - u * 1.6, u * 0.06, u * 1.6); rr(pl[0] - u * 0.05, pl[1] - u * 1.95, pr[0] - pl[0] + u * 0.1, u * 0.4, '#3bb54a', u * 0.06); if (u > 20) txt('ENTREGA', X, pl[1] - u * 1.74, u * 0.19, '#fff', 'center', 900); if (u > 30) txt('🙋', X + u * 0.62, pl[1] - u * 0.36, u * 0.6); }
@@ -299,10 +301,11 @@ GS.Delivery = (() => {
     g.fillStyle = '#f2f2f4'; g.beginPath(); g.arc(0, -u * 0.66, u * 0.17, 0, 7); g.fill(); rr(-u * 0.17, -u * 0.68, u * 0.34, u * 0.06, '#e10600', u * 0.02); rr(-u * 0.13, -u * 0.6, u * 0.26, u * 0.07, '#23232b', u * 0.03);
     g.restore();
   }
+  function coinIcon(x, y, r) { g.fillStyle = '#b97f00'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#f5c518'; g.beginPath(); g.arc(x, y, r * 0.82, 0, 7); g.fill(); g.font = '900 ' + r * 0.95 + 'px Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif'; g.fillStyle = '#7a4a00'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('GS', x, y + r * 0.06); }
   function drawHud() {
     const pad = 12, top = 10 + (S.safeT || 0);
     rr(pad, top, w * 0.4, 46, 'rgba(10,10,14,.72)', 12); txt(Math.floor(S.score).toLocaleString('es-AR'), pad + 12, top + 18, 22, '#fff', 'left', 900); txt(fill(TX.hud.record, { n: nf(Math.max(S.best, S.score)) }), pad + 12, top + 36, 11, '#c9c9d2', 'left', 700);
-    rr(w - pad - 92 - 46, top, 92, 34, 'rgba(10,10,14,.72)', 12); txt('🔩 ' + S.coins, w - pad - 46 - 46, top + 18, 16, '#f5c518', 'center', 900);
+    rr(w - pad - 92 - 46, top, 92, 34, 'rgba(10,10,14,.72)', 12); coinIcon(w - pad - 92 - 46 + 20, top + 17, 10); txt(String(S.coins), w - pad - 46 - 46 + 12, top + 18, 16, '#f5c518', 'center', 900);
     if (S.combo >= 6) txt(fill(TX.hud.combo, { n: (1 + Math.floor(S.combo / 6) * 0.5).toLocaleString('es-AR') }), w - pad - 92, top + 50, 13, '#f5c518', 'center', 900);
     /* pedido */
     const oy = top + 54; if (S.order) { const o = S.order, k = clamp(o.t / o.max, 0, 1), col = o.got ? '#3bb54a' : k < 0.3 ? '#e10600' : '#f5c518'; rr(pad, oy, w - pad * 2, 50, 'rgba(10,10,14,.78)', 12); g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.roundRect(pad, oy, w - pad * 2, 50, 12); g.stroke();
@@ -340,7 +343,7 @@ GS.Delivery = (() => {
   /* ---------- pantallas ---------- */
   function showStart() {
     const st = GS.Store.get('dlv') || {}, I = TX.inicio; el('dlvOver').hidden = true; el('dlvStart').hidden = false;
-    el('dlvStart').innerHTML = '<div class="dlv-card"><small>' + I.etiqueta + '</small><h2>' + I.titulo + '</h2><p>' + I.bajada + '</p><div class="dlv-how"><span>👈👉<b>' + I.carril + '</b></span><span>👆<b>' + I.saltar + '</b></span><span>👇<b>' + I.agacharse + '</b></span></div>' + (st.best ? '<p class="dlv-best">' + fill(I.record, { n: '<b>' + nf(st.best) + '</b>' }) + ' · 🔩 ' + (st.coins || 0) + '</p>' : '') + '<button class="btn" id="dlvGo">' + I.boton + '</button></div>';
+    el('dlvStart').innerHTML = '<div class="dlv-card"><small>' + I.etiqueta + '</small><h2>' + I.titulo + '</h2><p>' + I.bajada + '</p><div class="dlv-how"><span>👈👉<b>' + I.carril + '</b></span><span>👆<b>' + I.saltar + '</b></span><span>👇<b>' + I.agacharse + '</b></span></div>' + (st.best ? '<p class="dlv-best">' + fill(I.record, { n: '<b>' + nf(st.best) + '</b>' }) + ' · <i class="gsc">GS</i> ' + (st.coins || 0) + '</p>' : '') + '<button class="btn" id="dlvGo">' + I.boton + '</button></div>';
     el('dlvGo').onclick = e => { e.stopPropagation(); act('go'); };
   }
   function overLine() {      /* la frase depende de contra qué chocaste */
@@ -350,7 +353,7 @@ GS.Delivery = (() => {
   function showOver() {
     const sc = Math.floor(S.score), X = TX.fin; el('dlvOver').hidden = false;
     el('dlvOver').innerHTML = '<div class="dlv-card"><small>' + (S.isRec ? X.etiquetaRecord : X.etiqueta) + '</small><h2>' + overLine() + '</h2><div class="dlv-score">' + nf(sc) + '</div><p class="dlv-best">' + fill(X.record, { n: '<b>' + nf(Math.max(S.best, sc)) + '</b>' }) + '</p>' +
-      '<div class="dlv-stats"><span>📏<b>' + Math.round(S.dist) + ' m</b></span><span>🔩<b>' + S.coins + '</b></span><span>📦<b>' + S.deliveries + '</b></span><span>🚌<b>' + S.buses + '</b></span></div><p class="dlv-tot">' + fill(X.acumulado, { n: '🔩 ' + (S.totalCoins || 0) }) + '</p>' +
+      '<div class="dlv-stats"><span>📏<b>' + Math.round(S.dist) + ' m</b></span><span><i class="gsc">GS</i><b>' + S.coins + '</b></span><span>📦<b>' + S.deliveries + '</b></span><span>🚌<b>' + S.buses + '</b></span></div><p class="dlv-tot">' + fill(X.acumulado, { n: '<i class="gsc">GS</i> ' + (S.totalCoins || 0) }) + '</p>' +
       '<button class="btn" id="dlvAgain">' + X.reintentar + '</button><div class="row"><button class="btn ghost" id="dlvShare">' + X.compartir + '</button><button class="btn ghost" id="dlvOut">' + X.salir + '</button></div></div>';
     el('dlvAgain').onclick = () => { newGame(); el('dlvOver').hidden = true; S.mode = 'run'; }; el('dlvOut').onclick = close;
     el('dlvShare').onclick = () => { const t = fill(X.compartirTexto, { n: nf(sc) }) + ' ' + location.origin + location.pathname; if (navigator.share) navigator.share({ text: t }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { el('dlvShare').textContent = X.copiado; }); };
