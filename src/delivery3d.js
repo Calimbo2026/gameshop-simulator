@@ -137,10 +137,16 @@ GS.Delivery3D = (() => {
     if (moto) { body.add(moto); const by = moto.userData.by; P.wh = [by.rueda_del, by.rueda_tra].filter(Boolean); P.bar = by.moto_manubrio || null; P.seat = by.ancla_asiento ? by.ancla_asiento.position.clone() : null; }
     else { const w1 = M(cyl(0.2, 0.13, 16), mat(0x141418), 0, 0.2, 0.42, body); w1.rotation.z = Math.PI / 2; const w2 = M(cyl(0.2, 0.13, 16), mat(0x141418), 0, 0.2, -0.5, body); w2.rotation.z = Math.PI / 2; P.wh = [w1, w2]; P.whZ = true;
       M(box(0.3, 0.26, 0.9), mat(0xd8d8de), 0, 0.42, 0, body); M(box(0.34, 0.1, 0.5), mat(0x23232b), 0, 0.6, 0.12, body); M(box(0.08, 0.5, 0.08), mat(0x8a8a92), 0, 0.72, -0.44, body); M(box(0.6, 0.05, 0.05), mat(0x23232b), 0, 0.98, -0.44, body); M(box(0.12, 0.06, 0.03), glow(0xff3a30), 0, 0.46, 0.46, body); }
+    const rep = loadGLB('repartidor');
+    if (rep) {      /* repartidor de Blender: se apoya en el asiento; "rep_arriba" gira para agacharse y el logo va sobre la placa de la mochila */
+      if (P.seat) rep.position.copy(P.seat); else rep.position.set(0, 0.62, 0.2); body.add(rep); P.rider = null; P.up = rep.userData.by.rep_arriba || null;
+      const an = rep.userData.by.ancla_logo; if (an && GS.LOGO) { const img = new Image(), tx = new T.Texture(img); img.onload = () => { tx.needsUpdate = true; }; img.src = GS.LOGO; tx.anisotropy = 4; const lg = M(plane(0.35, 0.0875), curved(new T.MeshBasicMaterial({ map: tx, transparent: true })), 0, 0, 0.004, an); P.logo = lg; }
+    } else {
     const rider = new T.Group(); rider.position.set(0, P.seat ? P.seat.y - 0.04 : 0.62, P.seat ? P.seat.z - 0.06 : 0); body.add(rider); P.rider = rider; P.riderZ = rider.position.z;
-    [-0.13, 0.13].forEach(x => M(box(0.12, 0.3, 0.36), mat(0x2a3550), x, 0.02, -0.06, rider)); M(box(0.4, 0.5, 0.26), mat(0x23232b), 0, 0.38, 0.02, rider); [-0.25, 0.25].forEach(x => { const a = M(box(0.1, 0.1, 0.44), mat(0x23232b), x, 0.5, -0.22, rider); a.rotation.x = 0.35; });
-    M(box(0.46, 0.46, 0.3), mat(0xe10600), 0, 0.42, 0.3, rider); M(box(0.47, 0.08, 0.31), mat(0xb00500), 0, 0.63, 0.3, rider); M(plane(0.26, 0.2), glow(0xffffff), 0, 0.42, 0.455, rider); M(plane(0.18, 0.12), glow(0x0a0a0a), 0, 0.42, 0.458, rider);
-    M(sph(0.17), mat(0xf2f2f4), 0, 0.82, 0, rider); M(box(0.345, 0.06, 0.345), mat(0xe10600), 0, 0.84, 0, rider); M(box(0.26, 0.08, 0.06), mat(0x23232b), 0, 0.8, -0.15, rider);
+      [-0.13, 0.13].forEach(x => M(box(0.12, 0.3, 0.36), mat(0x2a3550), x, 0.02, -0.06, rider)); M(box(0.4, 0.5, 0.26), mat(0x23232b), 0, 0.38, 0.02, rider); [-0.25, 0.25].forEach(x => { const a = M(box(0.1, 0.1, 0.44), mat(0x23232b), x, 0.5, -0.22, rider); a.rotation.x = 0.35; });
+      M(box(0.46, 0.46, 0.3), mat(0xe10600), 0, 0.42, 0.3, rider); M(box(0.47, 0.08, 0.31), mat(0xb00500), 0, 0.63, 0.3, rider); M(plane(0.26, 0.2), glow(0xffffff), 0, 0.42, 0.455, rider); M(plane(0.18, 0.12), glow(0x0a0a0a), 0, 0.42, 0.458, rider);
+      M(sph(0.17), mat(0xf2f2f4), 0, 0.82, 0, rider); M(box(0.345, 0.06, 0.345), mat(0xe10600), 0, 0.84, 0, rider); M(box(0.26, 0.08, 0.06), mat(0x23232b), 0, 0.8, -0.15, rider);
+    }
     P.shadow = blob(scene, 0.8, 1.3); P.aura = M(sph(0.75), glow(0x5dff9b, { transparent: true, opacity: 0.22, depthWrite: false }), 0, 0.8, 0, pl); P.turbo = M(sph(0.8), glow(0xf5c518, { transparent: true, opacity: 0.25, depthWrite: false }), 0, 0.8, 0, pl);
     P.beam = M(plane(1.5, 7), curved(new T.MeshBasicMaterial({ map: canvasTex('beam', 32, 128, g => { const r = g.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, 'rgba(255,240,190,0)'); r.addColorStop(1, 'rgba(255,240,190,.7)'); g.fillStyle = r; g.fillRect(0, 0, 32, 128); }), transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 })), 0, 0.04, -4.2, scene); P.beam.rotation.x = -Math.PI / 2;
     P.fx = []; for (let i = 0; i < 40; i++) { const f = M(sph(0.05), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true }), 0, -5, 0, scene); f.visible = false; P.fx.push(f); }
@@ -199,7 +205,7 @@ GS.Delivery3D = (() => {
     live.forEach((m, o) => { if (m.userData.f !== frame) { m.visible = false; (pools[m.userData.key] || (pools[m.userData.key] = [])).push(m); live.delete(o); } });
     /* repartidor */
     const pl = P.pl, crash = S.mode === 'crash' ? 1 - Math.max(0, S.crashT) / 0.75 : 0; pl.position.set(S.px, S.y, 0); P.body.rotation.z = -S.lean * 0.34 - crash * 1.3; P.body.rotation.y = -S.lean * 0.18; P.body.rotation.x = S.y > 0 ? -Math.min(0.25, S.vy * 0.03) : 0;
-    P.rider.scale.y = S.slide > 0 ? 0.55 : 1; P.rider.position.z = P.riderZ + (S.slide > 0 ? -0.12 : 0); P.wh.forEach(w => { w.rotation.x -= S.sp * 0.08; }); if (P.bar) P.bar.rotation.y = -S.lean * 0.35;
+    if (P.rider) { P.rider.scale.y = S.slide > 0 ? 0.55 : 1; P.rider.position.z = P.riderZ + (S.slide > 0 ? -0.12 : 0); } if (P.up) P.up.rotation.x += ((S.slide > 0 ? -0.95 : S.y > 0 ? 0.12 : 0) - P.up.rotation.x) * 0.3; P.wh.forEach(w => { w.rotation.x -= S.sp * 0.08; }); if (P.bar) P.bar.rotation.y = -S.lean * 0.35;
     pl.visible = !(S.inv > 0 && Math.floor(S.t * 14) % 2); P.shadow.position.set(S.px, 0.02, 0); const sh = 1 - Math.min(0.6, S.y * 0.5); P.shadow.scale.set(0.8 * sh, 1.3 * sh, 1);
     P.aura.visible = !!S.pow.escudo; P.turbo.visible = S.pow.turbo > 0; P.beam.position.x = S.px; P.beam.material.opacity = sub ? 0.5 : Math.max(0, n - 0.3) * 0.8;
     P.fx.forEach((f, i) => { const s = S.fx[i]; f.visible = !!s; if (s) { f.position.set(s.x, s.y, 0.5 + (0.6 - s.t) * 1.2); f.material.color.set(s.c.indexOf('rgba') === 0 ? '#ffffff' : s.c); f.material.opacity = Math.min(1, s.t * 2.5) * (s.c.indexOf('rgba') === 0 ? 0.4 : 1); const k = s.r / 4; f.scale.set(k, k, k); } });
