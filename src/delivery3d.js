@@ -23,6 +23,21 @@ GS.Delivery3D = (() => {
     const m = M(plane(1, 1), MAT.blob || (MAT.blob = curved(new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0.9 }))), 0, 0.02, 0, parent); m.rotation.x = -Math.PI / 2; m.scale.set(w, d, 1); m.renderOrder = 1; return m; }
   function wheels(g, hw, zs, r) { zs.forEach(z => [-hw, hw].forEach(x => { const w = M(cyl(r, 0.14), mat(0x17171c), x, r, z, g); w.rotation.z = Math.PI / 2; })); }
 
+  /* ---------- lector de modelos .glb (los que salen de Blender): mallas, materiales de color liso, jerarquía y anclas ---------- */
+  const toS = v => (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
+  function loadGLB(name) {
+    const b64 = GS.MODELS && GS.MODELS[name]; if (!b64) return null;
+    const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const dv = new DataView(u8.buffer); if (dv.getUint32(0, true) !== 0x46546c67) return null;
+    const jl = dv.getUint32(12, true), json = JSON.parse(new TextDecoder().decode(u8.subarray(20, 20 + jl))), b0 = 20 + jl + 8, NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, AT = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array };
+    const acc = i => { const a = json.accessors[i], bv = json.bufferViews[a.bufferView], n = NC[a.type] * a.count, C = AT[a.componentType]; return { arr: new C(u8.buffer.slice(b0 + (bv.byteOffset || 0) + (a.byteOffset || 0), b0 + (bv.byteOffset || 0) + (a.byteOffset || 0) + n * C.BYTES_PER_ELEMENT)), size: NC[a.type] }; };
+    const mats = (json.materials || []).map(m => { const pb = m.pbrMetallicRoughness || {}, c = pb.baseColorFactor || [1, 1, 1, 1], e = m.emissiveFactor, lit = e && (e[0] + e[1] + e[2]) > 0.01, col = new T.Color(toS(c[0]), toS(c[1]), toS(c[2])); const mm = curved(lit ? new T.MeshBasicMaterial({ color: col }) : new T.MeshLambertMaterial({ color: col })); mm.name = m.name || ''; return mm; });
+    const nodes = json.nodes.map(n => { let o; if (n.mesh != null) { const prims = json.meshes[n.mesh].primitives.map(pr => { const g = new T.BufferGeometry(), po = acc(pr.attributes.POSITION); g.setAttribute('position', new T.BufferAttribute(po.arr, 3)); if (pr.attributes.NORMAL != null) g.setAttribute('normal', new T.BufferAttribute(acc(pr.attributes.NORMAL).arr, 3)); else g.computeVertexNormals(); if (pr.indices != null) g.setIndex(new T.BufferAttribute(acc(pr.indices).arr, 1)); return new T.Mesh(g, mats[pr.material] || mat(0xffffff)); }); if (prims.length === 1) o = prims[0]; else { o = new T.Group(); prims.forEach(p => o.add(p)); } } else o = new T.Group();
+      o.name = n.name || ''; if (n.translation) o.position.fromArray(n.translation); if (n.rotation) o.quaternion.fromArray(n.rotation); if (n.scale) o.scale.fromArray(n.scale); return o; });
+    json.nodes.forEach((n, i) => (n.children || []).forEach(c => nodes[i].add(nodes[c])));
+    const root = new T.Group(), by = {}; ((json.scenes && json.scenes[json.scene || 0]) || { nodes: [] }).nodes.forEach(i => root.add(nodes[i])); nodes.forEach(n => { by[n.name] = n; }); root.userData.by = by; return root;
+  }
+
   /* ---------- fábricas por tipo de objeto ---------- */
   const CARS = [0x4a78c8, 0xc84a4a, 0x8a94a2, 0xeeeeee, 0x3f9a84];
   function vehicle(k, o) {
@@ -117,9 +132,11 @@ GS.Delivery3D = (() => {
     M(box(5, 0.3, L), mat(0x6a6474), 0, 4, -L / 2 + 12, P.tun); P.tunL = []; for (let i = 0; i < 14; i++) P.tunL.push(M(box(0.22, 0.05, 2.4), glow(0xfff2c8), 0, 3.82, 0, P.tun)); P.tunS = []; for (let i = 0; i < 6; i++) { const sg = M(new T.PlaneGeometry(2.6, 0.7), glow(0xffffff), 0, 2.5, 0, P.tun); P.tunS.push(sg); } P.tun.visible = false; scene.add(P.tun);
     /* repartidor y moto, con formas simples (se reemplazan por los modelos de Blender en las fases 2 y 4) */
     const pl = new T.Group(), body = new T.Group(); pl.add(body); P.pl = pl; P.body = body; scene.add(pl);
-    const w1 = M(cyl(0.2, 0.13, 16), mat(0x141418), 0, 0.2, 0.42, body); w1.rotation.z = Math.PI / 2; const w2 = M(cyl(0.2, 0.13, 16), mat(0x141418), 0, 0.2, -0.5, body); w2.rotation.z = Math.PI / 2; P.wh = [w1, w2];
-    M(box(0.3, 0.26, 0.9), mat(0xd8d8de), 0, 0.42, 0, body); M(box(0.34, 0.1, 0.5), mat(0x23232b), 0, 0.6, 0.12, body); M(box(0.08, 0.5, 0.08), mat(0x8a8a92), 0, 0.72, -0.44, body); M(box(0.6, 0.05, 0.05), mat(0x23232b), 0, 0.98, -0.44, body); M(box(0.12, 0.06, 0.03), glow(0xff3a30), 0, 0.46, 0.46, body);
-    const rider = new T.Group(); rider.position.y = 0.62; body.add(rider); P.rider = rider;
+    const moto = loadGLB('moto');
+    if (moto) { body.add(moto); const by = moto.userData.by; P.wh = [by.rueda_del, by.rueda_tra].filter(Boolean); P.bar = by.moto_manubrio || null; P.seat = by.ancla_asiento ? by.ancla_asiento.position.clone() : null; }
+    else { const w1 = M(cyl(0.2, 0.13, 16), mat(0x141418), 0, 0.2, 0.42, body); w1.rotation.z = Math.PI / 2; const w2 = M(cyl(0.2, 0.13, 16), mat(0x141418), 0, 0.2, -0.5, body); w2.rotation.z = Math.PI / 2; P.wh = [w1, w2]; P.whZ = true;
+      M(box(0.3, 0.26, 0.9), mat(0xd8d8de), 0, 0.42, 0, body); M(box(0.34, 0.1, 0.5), mat(0x23232b), 0, 0.6, 0.12, body); M(box(0.08, 0.5, 0.08), mat(0x8a8a92), 0, 0.72, -0.44, body); M(box(0.6, 0.05, 0.05), mat(0x23232b), 0, 0.98, -0.44, body); M(box(0.12, 0.06, 0.03), glow(0xff3a30), 0, 0.46, 0.46, body); }
+    const rider = new T.Group(); rider.position.set(0, P.seat ? P.seat.y - 0.04 : 0.62, P.seat ? P.seat.z - 0.06 : 0); body.add(rider); P.rider = rider; P.riderZ = rider.position.z;
     [-0.13, 0.13].forEach(x => M(box(0.12, 0.3, 0.36), mat(0x2a3550), x, 0.02, -0.06, rider)); M(box(0.4, 0.5, 0.26), mat(0x23232b), 0, 0.38, 0.02, rider); [-0.25, 0.25].forEach(x => { const a = M(box(0.1, 0.1, 0.44), mat(0x23232b), x, 0.5, -0.22, rider); a.rotation.x = 0.35; });
     M(box(0.46, 0.46, 0.3), mat(0xe10600), 0, 0.42, 0.3, rider); M(box(0.47, 0.08, 0.31), mat(0xb00500), 0, 0.63, 0.3, rider); M(plane(0.26, 0.2), glow(0xffffff), 0, 0.42, 0.455, rider); M(plane(0.18, 0.12), glow(0x0a0a0a), 0, 0.42, 0.458, rider);
     M(sph(0.17), mat(0xf2f2f4), 0, 0.82, 0, rider); M(box(0.345, 0.06, 0.345), mat(0xe10600), 0, 0.84, 0, rider); M(box(0.26, 0.08, 0.06), mat(0x23232b), 0, 0.8, -0.15, rider);
@@ -180,7 +197,7 @@ GS.Delivery3D = (() => {
     live.forEach((m, o) => { if (m.userData.f !== frame) { m.visible = false; (pools[m.userData.key] || (pools[m.userData.key] = [])).push(m); live.delete(o); } });
     /* repartidor */
     const pl = P.pl, crash = S.mode === 'crash' ? 1 - Math.max(0, S.crashT) / 0.75 : 0; pl.position.set(S.px, S.y, 0); P.body.rotation.z = -S.lean * 0.34 - crash * 1.3; P.body.rotation.y = -S.lean * 0.18; P.body.rotation.x = S.y > 0 ? -Math.min(0.25, S.vy * 0.03) : 0;
-    P.rider.scale.y = S.slide > 0 ? 0.55 : 1; P.rider.position.z = S.slide > 0 ? -0.12 : 0; P.wh.forEach(w => { w.rotation.x -= S.sp * 0.08; });
+    P.rider.scale.y = S.slide > 0 ? 0.55 : 1; P.rider.position.z = P.riderZ + (S.slide > 0 ? -0.12 : 0); P.wh.forEach(w => { w.rotation.x -= S.sp * 0.08; }); if (P.bar) P.bar.rotation.y = -S.lean * 0.35;
     pl.visible = !(S.inv > 0 && Math.floor(S.t * 14) % 2); P.shadow.position.set(S.px, 0.02, 0); const sh = 1 - Math.min(0.6, S.y * 0.5); P.shadow.scale.set(0.8 * sh, 1.3 * sh, 1);
     P.aura.visible = !!S.pow.escudo; P.turbo.visible = S.pow.turbo > 0; P.beam.position.x = S.px; P.beam.material.opacity = sub ? 0.5 : Math.max(0, n - 0.3) * 0.8;
     P.fx.forEach((f, i) => { const s = S.fx[i]; f.visible = !!s; if (s) { f.position.set(s.x, s.y, 0.5 + (0.6 - s.t) * 1.2); f.material.color.set(s.c.indexOf('rgba') === 0 ? '#ffffff' : s.c); f.material.opacity = Math.min(1, s.t * 2.5) * (s.c.indexOf('rgba') === 0 ? 0.4 : 1); const k = s.r / 4; f.scale.set(k, k, k); } });

@@ -57,15 +57,24 @@ def ancla(nombre, pos):
     e = bpy.data.objects.new(nombre, None); e.location = pos; e.empty_display_size = 0.08; bpy.context.scene.collection.objects.link(e); return e
 
 def unir(nombre, objs, origen=None):
-    bpy.ops.object.select_all(action="DESELECT")
+    # se une sobre una malla vacía sin giro ni escala, ubicada en el origen pedido: así la pieza final queda derecha y con su eje en ese punto
+    base = bpy.data.objects.new(nombre, bpy.data.meshes.new(nombre)); base.location = origen or (0, 0, 0); bpy.context.scene.collection.objects.link(base)
+    bpy.context.view_layer.update(); bpy.ops.object.select_all(action="DESELECT")
     for o in objs: o.select_set(True)
-    bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.join(); o = bpy.context.active_object; o.name = nombre
-    if origen is not None:
-        bpy.context.scene.cursor.location = origen; bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+    base.select_set(True); bpy.context.view_layer.objects.active = base; bpy.ops.object.join(); o = bpy.context.active_object; o.name = nombre
     try:
         md = o.modifiers.new("normales", "WEIGHTED_NORMAL"); md.keep_sharp = True; bpy.ops.object.modifier_apply(modifier="normales")
     except Exception as e: log("normales:", e)
     return o
+
+def medidas():
+    from mathutils import Vector
+    bpy.context.view_layer.update()
+    for o in bpy.data.objects:
+        if o.type != "MESH" or o.name.startswith("_"): continue
+        pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        mn = [round(min(p[i] for p in pts), 2) for i in range(3)]; mx = [round(max(p[i] for p in pts), 2) for i in range(3)]
+        log("medidas:", o.name, "min", mn, "max", mx, "origen", [round(v, 2) for v in o.location])
 
 def triangulos():
     return sum(len(p.vertices) - 2 for o in bpy.data.objects if o.type == "MESH" for p in o.data.polygons)
@@ -90,9 +99,8 @@ def renders(nombre, centro=(0, 0, 0.5), dist=3.2, alto=0.9, res=(720, 540)):
     try: sc.view_settings.view_transform = "Standard"
     except Exception: pass
     cd = bpy.data.cameras.new("_cam"); cd.lens = 55; cam = bpy.data.objects.new("_cam", cd); sc.collection.objects.link(cam); sc.camera = cam
-    mira = bpy.data.objects.new("_mira", None); mira.location = centro; sc.collection.objects.link(mira)
-    c = cam.constraints.new("TRACK_TO"); c.target = mira; c.track_axis = "TRACK_NEGATIVE_Z"; c.up_axis = "UP_Y"
+    from mathutils import Vector
     d = dist; vistas = {"frente": (0, d, alto), "tres_cuartos": (d * 0.68, d * 0.72, alto + d * 0.22), "atras": (0, -d, alto), "lateral": (d, 0, alto), "juego": (0, -d * 1.15, alto + d * 0.55)}
     for v, pos in vistas.items():
-        cam.location = (centro[0] + pos[0], centro[1] + pos[1], pos[2]); sc.render.filepath = os.path.join(REN, nombre + "_" + v + ".png")
+        cam.location = (centro[0] + pos[0], centro[1] + pos[1], pos[2]); cam.rotation_euler = (Vector(centro) - Vector(cam.location)).to_track_quat("-Z", "Y").to_euler(); bpy.context.view_layer.update(); sc.render.filepath = os.path.join(REN, nombre + "_" + v + ".png")
         bpy.ops.render.render(write_still=True); log("render ok:", nombre, v)

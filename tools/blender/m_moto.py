@@ -1,4 +1,4 @@
-# Delivery Gamer BA - moto de reparto (scooter), versión 1.
+# Delivery Gamer BA - moto de reparto (scooter), versión 2.
 # Formas gruesas y redondeadas, proporciones de juguete. Blanca con detalles rojos y asiento oscuro.
 # Piezas separadas: cuerpo, manubrio (gira), rueda delantera y rueda trasera (giran). Anclas para el repartidor y las skins.
 import bpy, os, sys, traceback
@@ -10,19 +10,20 @@ def moto():
     goma = D.mat("moto_goma", "#16161a", 0.9); metal = D.mat("moto_metal", "#b4b8c2", 0.35, metal=0.6); faro = D.mat("moto_faro", "#fff2c4", 0.3, emis=2.5); stop = D.mat("moto_stop", "#ff3a30", 0.3, emis=2.0); ambar = D.mat("moto_ambar", "#ffb020", 0.3, emis=1.2)
     # ruedas gorditas
     def rueda(nombre, y):
-        p = [D.cilindro("g", 0.2, 0.15, (0, y, 0.2), goma, "X", 20, 0.045), D.cilindro("ll", 0.105, 0.16, (0, y, 0.2), metal, "X", 14, 0.012), D.cilindro("tz", 0.04, 0.18, (0, y, 0.2), oscuro, "X", 10)]
+        p = [D.cilindro("g", 0.2, 0.15, (0, y, 0.2), goma, "X", 18, 0.045), D.cilindro("ll", 0.105, 0.16, (0, y, 0.2), metal, "X", 14, 0.012), D.cilindro("tz", 0.04, 0.18, (0, y, 0.2), oscuro, "X", 10)]
         return D.unir(nombre, p, (0, y, 0.2))
     r_tra = rueda("rueda_tra", -0.46); r_del = rueda("rueda_del", 0.52)
     # cuerpo
     c = []
     c.append(D.caja("piso", (0.3, 0.52, 0.09), (0, 0.07, 0.27), blanco, 0.04))
     c.append(D.caja("piso_goma", (0.24, 0.36, 0.02), (0, 0.08, 0.322), oscuro, 0.008))
-    c.append(D.caja("cola", (0.36, 0.66, 0.3), (0, -0.4, 0.46), blanco, 0.12, seg=3))
+    c.append(D.caja("cola", (0.36, 0.66, 0.3), (0, -0.4, 0.46), blanco, 0.12))
     c.append(D.caja("franja", (0.372, 0.5, 0.075), (0, -0.4, 0.43), rojo, 0.03))
-    c.append(D.caja("asiento", (0.31, 0.58, 0.11), (0, -0.3, 0.655), oscuro, 0.05, seg=3))
+    c.append(D.caja("asiento", (0.31, 0.58, 0.11), (0, -0.3, 0.655), oscuro, 0.05))
     c.append(D.caja("asiento_resp", (0.28, 0.1, 0.1), (0, -0.56, 0.71), oscuro, 0.045))
-    c.append(D.caja("escudo", (0.38, 0.12, 0.56), (0, 0.36, 0.56), blanco, 0.055, rot=(-14, 0, 0), seg=3))
-    c.append(D.caja("escudo_rojo", (0.2, 0.05, 0.34), (0, 0.425, 0.55), rojo, 0.022, rot=(-14, 0, 0)))
+    c.append(D.caja("escudo", (0.4, 0.14, 0.4), (0, 0.38, 0.5), blanco, 0.065, rot=(-12, 0, 0)))
+    c.append(D.caja("escudo_alto", (0.3, 0.13, 0.26), (0, 0.345, 0.76), blanco, 0.06, rot=(-16, 0, 0)))
+    c.append(D.caja("escudo_rojo", (0.22, 0.05, 0.3), (0, 0.455, 0.52), rojo, 0.024, rot=(-12, 0, 0)))
     c.append(D.caja("guardabarro_del", (0.17, 0.4, 0.075), (0, 0.53, 0.43), rojo, 0.035, rot=(8, 0, 0)))
     for x in (-0.085, 0.085): c.append(D.cilindro("horquilla", 0.022, 0.36, (x, 0.5, 0.36), metal, "Z", 8, rot=(-12, 0, 0)))
     c.append(D.caja("guardabarro_tra", (0.2, 0.26, 0.07), (0, -0.66, 0.43), blanco, 0.03, rot=(-18, 0, 0)))
@@ -36,8 +37,8 @@ def moto():
     # manubrio: pieza aparte para que pueda girar un poco al doblar
     m = []
     m.append(D.cilindro("columna", 0.036, 0.36, (0, 0.335, 0.9), oscuro, "Z", 10, rot=(-14, 0, 0)))
-    m.append(D.caja("tablero", (0.26, 0.15, 0.17), (0, 0.35, 1.0), blanco, 0.06, seg=3))
-    m.append(D.esfera("faro", 0.075, (0, 0.425, 1.0), faro, (1, 0.55, 1)))
+    m.append(D.caja("tablero", (0.26, 0.15, 0.17), (0, 0.35, 1.0), blanco, 0.06))
+    m.append(D.esfera("faro", 0.075, (0, 0.425, 1.0), faro, (1, 0.55, 1), 12, 6))
     m.append(D.cilindro("faro_aro", 0.085, 0.03, (0, 0.415, 1.0), metal, "Y", 16))
     m.append(D.cilindro("barra", 0.024, 0.62, (0, 0.31, 1.08), metal, "X", 10))
     for x in (-0.275, 0.275):
@@ -49,7 +50,7 @@ def moto():
     for n, p in {"ancla_asiento": (0, -0.28, 0.71), "ancla_manubrio_izq": (-0.275, 0.31, 1.08), "ancla_manubrio_der": (0.275, 0.31, 1.08), "ancla_pies": (0, 0.08, 0.33), "ancla_canasto": (0, -0.66, 0.71), "ancla_escape": (0.215, -0.69, 0.27), "ancla_faro": (0, 0.47, 1.0)}.items(): D.ancla(n, p)
 
 try:
-    D.limpiar(); D.log("Blender", bpy.app.version_string); moto(); D.exportar("moto")
+    D.limpiar(); D.log("Blender", bpy.app.version_string); moto(); D.medidas(); D.exportar("moto")
     D.renders("moto", centro=(0, -0.1, 0.55), dist=2.6, alto=0.8); D.log("FIN OK moto")
 except Exception:
     D.log("ERROR moto"); traceback.print_exc()
