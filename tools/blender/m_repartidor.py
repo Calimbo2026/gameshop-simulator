@@ -10,12 +10,12 @@ def repartidor():
     jean = D.mat("rep_jean", "#2f3d5c", 0.8); campera = D.mat("rep_campera", "#23232b", 0.7); rojo = D.mat("rep_rojo", "#e10600", 0.5); rojo2 = D.mat("rep_rojo_osc", "#a80400", 0.55)
     blanco = D.mat("rep_blanco", "#f4f4f2", 0.4); piel = D.mat("rep_piel", "#e0ac7e", 0.7); negro = D.mat("rep_negro", "#141418", 0.45); gris = D.mat("rep_reflectivo", "#d8dce4", 0.3); visor = D.mat("rep_visor", "#101826", 0.12); boca = D.mat("rep_boca", "#7a2a22", 0.6)
     # piernas: muslo, rodilla y pantorrilla encadenados, sin cortes
-    p = [D.caja("cadera", (0.33, 0.28, 0.21), (0, 0, 0.105), jean, 0.08)]
+    p = [D.esfera("cadera", 0.18, (0, -0.01, 0.115), jean, (1.0, 0.82, 0.62), 14, 8)]
     for s in (-1, 1):
-        cad, rod, tob = (s * 0.1, 0.04, 0.11), (s * 0.115, 0.41, 0.115), (s * 0.115, 0.4, -0.27)
-        p.append(D.tubo("muslo", cad, rod, 0.088, jean, 12)); p.append(D.esfera("rodilla", 0.09, rod, jean, seg=12, anillos=8)); p.append(D.tubo("pantorrilla", rod, tob, 0.078, jean, 12, r2=0.07))
-        p.append(D.esfera("rodillera", 0.075, (rod[0], rod[1] + 0.04, rod[2] + 0.02), negro, (1, 0.7, 1), 10, 6))
-        p.append(D.caja("bolsillo", (0.03, 0.14, 0.1), (s * 0.19, 0.2, 0.1), jean, 0.012))
+        cad, rod, tob = (s * 0.1, 0.04, 0.115), (s * 0.115, 0.41, 0.115), (s * 0.115, 0.4, -0.27)
+        p.append(D.esfera("ingle", 0.1, cad, jean, seg=12, anillos=8)); p.append(D.tubo("muslo", cad, rod, 0.1, jean, 12, r2=0.086)); p.append(D.esfera("rodilla", 0.086, rod, jean, seg=12, anillos=8)); p.append(D.tubo("pantorrilla", rod, tob, 0.086, jean, 12, r2=0.07))
+        p.append(D.esfera("rodillera", 0.096, (rod[0], rod[1] + 0.012, rod[2] + 0.006), negro, (0.96, 1.0, 0.96), 12, 8))
+        pass
         p.append(D.caja("zapa", (0.15, 0.3, 0.12), (s * 0.115, 0.45, -0.31), rojo, 0.05)); p.append(D.caja("suela", (0.158, 0.31, 0.04), (s * 0.115, 0.45, -0.362), blanco, 0.014)); p.append(D.caja("puntera", (0.13, 0.08, 0.07), (s * 0.115, 0.575, -0.325), blanco, 0.03))
         p.append(D.caja("lengueta", (0.09, 0.06, 0.07), (s * 0.115, 0.4, -0.245), blanco, 0.02))
     piernas = D.unir("rep_piernas", p, (0, 0, 0))
