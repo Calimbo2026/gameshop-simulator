@@ -154,8 +154,8 @@ GS.Delivery = (() => {
 
   /* ---------- bonus de subte: túnel de la Línea B, mucho repuesto y un tren rojo para esquivar ---------- */
   const gate = () => S.scen.find(o => o.acc && o.z > 1.2 && o.z < 46);
-  function enterSub() { S.sub = { len: 340, next: 1.0, st: Math.floor(Math.random() * STATIONS.length), end: false, sd: 1 }; S.obs = []; S.items = []; S.scen = []; S.lane = 1; S.from = 1; S.px = 0; S.y = 0; S.vy = 0; S.inv = 1.6; S.banner = { t: 2.4, s: '🚇 ' + TX.zona.bonusEntra }; GS.Audio.play('fanfare'); GS.Audio.setMood('subte'); }
-  function exitSub() { const sd = S.sub.sd; S.sub = null; S.obs = []; S.items = []; S.scen = []; for (let z = 4; z < FAR; z += 5.5) addScen(z); S.nextScen = 5.5; S.nextRow = 24; S.lane = sd < 0 ? 0 : 2; S.from = S.lane; S.px = sd * SIDE; S.y = 0; S.vy = 0; S.inv = 2; S.nextBoca = S.dist + rnd(560, 760); S.banner = { t: 2.2, s: TX.zona.bonusSale }; GS.Audio.setMood('reparto'); }
+  function enterSub() { S.sub = { len: 340, next: 1.0, st: Math.floor(Math.random() * STATIONS.length), end: false, sd: 1 }; S.obs = []; S.items = []; S.scen = []; S.lane = 1; S.from = 1; S.px = 0; S.y = 0; S.vy = 0; S.inv = 1.6; S.banner = { t: 2.4, s: '🚇 ' + TX.zona.bonusEntra }; GS.Audio.play('bajada'); }
+  function exitSub() { const sd = S.sub.sd; S.sub = null; S.obs = []; S.items = []; S.scen = []; for (let z = 4; z < FAR; z += 5.5) addScen(z); S.nextScen = 5.5; S.nextRow = 24; S.lane = sd < 0 ? 0 : 2; S.from = S.lane; S.px = sd * SIDE; S.y = 0; S.vy = 0; S.inv = 2; S.nextBoca = S.dist + rnd(560, 760); S.banner = { t: 2.2, s: TX.zona.bonusSale }; }
   function stepSub(dt, dz) {
     const b = S.sub; b.len -= dz; b.next -= dt;
     if (!b.end && b.len < 64) {      /* se terminan las vías: hay que pasarse al andén, que tiene la salida */
@@ -283,7 +283,7 @@ GS.Delivery = (() => {
     if ((k === 'l' && S.lane > 0) || (k === 'r' && S.lane < 2)) { const old = S.lane; S.from = old; S.swT = 0; S.lane += k === 'l' ? -1 : 1;
       /* cambiaste de carril con un vehículo casi encima: eso vale */
       if (S.obs.some(o => !o.hit && !o.graze && FULL[o.k] && Math.abs(o.x - LANES[old]) < 0.3 && o.z - o.len / 2 > 0.3 && o.z - o.len / 2 < 1.6 + S.sp * 0.05 && S.y < BUS_TOP - 0.5)) casi(pick(TX.casi.justo)); }
-    else if (k === 'u' && S.onG) { S.vy = 8.2; S.y += 0.01; S.onG = false; S.slide = 0; GS.Audio.play('jump'); } else if (k === 'd') { S.slide = 0.7; if (!S.onG) S.vy = -12; GS.Audio.play('slide'); }
+    else if (k === 'u' && S.onG) { S.vy = 8.2; S.y += 0.01; S.onG = false; S.slide = 0; GS.Audio.play('jump'); } else if (k === 'd') { S.slide = 0.7; if (!S.onG) S.vy = -12; }
   }
 
   /* ---------- dibujo ---------- */

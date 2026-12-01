@@ -143,7 +143,8 @@ GS.Audio = (function () {
     horn() { tone(392, 0.32, 'sawtooth', 0.11, 0, 388); tone(494, 0.32, 'sawtooth', 0.09, 0, 490); },          // bocinazo
     bark() { [0, 0.16].forEach(d => { tone(520, 0.07, 'sawtooth', 0.16, d, 300); noise(0.06, 0.12, d, 900); }); },
     bell() { [0, 0.14].forEach(d => { tone(2093, 0.25, 'sine', 0.12, d); tone(2637, 0.2, 'sine', 0.06, d); }); },
-    train() { noise(0.9, 0.2, 0, 220); tone(660, 0.5, 'square', 0.05, 0, 640); tone(90, 0.9, 'sawtooth', 0.12, 0, 60); },
+    train() { noise(1.1, 0.09, 0, 160); tone(58, 1.1, 'sine', 0.16, 0, 46); },          // tren que pasa: un soplido grave y corto, sin chirridos
+    bajada() { [523, 659, 784].forEach((f, i) => tone(f, 0.16, 'triangle', 0.12, i * 0.07)); },
     click() { tone(620, 0.045, 'sine', 0.11, 0, 430); },
     pick()  { tone(400, 0.07, 'sine', 0.15, 0, 660); },                                         // levantar algo con el dedo
     drop()  { tone(280, 0.09, 'sine', 0.22, 0, 140); noise(0.035, 0.07, 0, 1800); },           // apoyarlo
