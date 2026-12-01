@@ -1239,11 +1239,10 @@ GS.Game = (function () {
   const HATN = { casco: 'Casco', corona: 'Corona', vincha: 'Vincha' };
   function showArcade() {
     const days = GS.Store.get('days') || 0, cos = GS.Store.get('cos') || {}, best = GS.Store.get('arcBest') || {}, av = GS.Store.get('avatar') || {}, own = GS.ARCADE.filter(a => cos[a.prize]);
-    modal('<h2>🕹️ Arcade</h2><p>Juegos cortos que se ganan avanzando en el modo carrera. Si llegás a la meta, te llevás un premio para tu personaje.</p><div class="arc2"><button id="arcDlv" class="won"><i>🛵</i><b>' + GS.DELIVERY_TXT.arcade.titulo + '</b><small>' + GS.DELIVERY_TXT.arcade.bajada + ((GS.Store.get('dlv') || {}).best ? ' ' + GS.DELIVERY_TXT.arcade.record.replace('{n}', (GS.Store.get('dlv').best).toLocaleString('es-AR')) : '') + '</small></button><button id="arcVt" class="won"><i>💵</i><b>Aprendé a dar vueltos</b><small>Práctica sin reloj: la caja dice cuánto cobrar, el cliente paga y vos armás el vuelto. Cliente tras cliente, hasta que quieras.</small></button>' +
+    modal('<h2>🕹️ Arcade</h2><p>Juegos cortos que se ganan avanzando en el modo carrera. Si llegás a la meta, te llevás un premio para tu personaje.</p><div class="arc2"><button id="arcVt" class="won"><i>💵</i><b>Aprendé a dar vueltos</b><small>Práctica sin reloj: la caja dice cuánto cobrar, el cliente paga y vos armás el vuelto. Cliente tras cliente, hasta que quieras.</small></button>' +
       GS.ARCADE.map(a => { const open = days >= a.from; return '<button data-arc="' + a.id + '"' + (open ? '' : ' disabled') + ' class="' + (cos[a.prize] ? 'won' : '') + '"><i>' + (open ? a.ic : '🔒') + '</i><b>' + a.name + '</b><small>' + (open ? a.d + ' Meta: ' + a.goal + (best[a.id] ? ' · tu mejor: ' + best[a.id] : '') + (cos[a.prize] ? ' · 🎁 ' + a.prizeName : '') : 'Se gana al terminar la jornada ' + a.from + '.') + '</small></button>'; }).join('') + '</div>' +
       (own.length ? '<p style="margin:0 0 6px"><b>Tus premios</b></p><div class="hats"><button class="btn ghost" data-hat="">Sin nada</button>' + own.map(a => '<button class="btn ' + (av.hat === a.prize ? '' : 'ghost') + '" data-hat="' + a.prize + '">' + HATN[a.prize] + '</button>').join('') + '</div>' : '') +
       '<div class="row"><button class="btn ghost" id="arcPrac">Practicar estaciones</button><button class="btn" data-close>Volver</button></div>');
-    $('arcDlv').addEventListener('click', () => { $('modal').hidden = true; A.unlock(); GS.track('arcade', { juego: 'delivery' }); GS.Delivery.open(); });
     $('arcVt').addEventListener('click', () => { $('modal').hidden = true; A.unlock(); GS.track('arcade', { juego: 'vueltos' }); GS.Vueltos.open(); });
     $('sheet').querySelectorAll('[data-arc]').forEach(b => b.addEventListener('click', () => { $('modal').hidden = true; A.setMusic && A.setMood('day'); GS.track('arcade', { juego: b.dataset.arc }); GS.Arcade.open(b.dataset.arc, (sc, won, def) => {
       const bs = GS.Store.get('arcBest') || {}; bs[def.id] = Math.max(bs[def.id] || 0, sc); GS.Store.set('arcBest', bs); if (won) { const c = GS.Store.get('cos') || {}; c[def.prize] = 1; GS.Store.set('cos', c); } }); }));
@@ -1882,6 +1881,18 @@ GS.Game = (function () {
     document.addEventListener('gesturestart', e => e.preventDefault());
     requestAnimationFrame(frame);
   }
+  /* portada: se elige entre los dos juegos; Hora Pico vuelve acá al salir */
+  GS.Home = (function () {
+    const el = () => document.getElementById('home');
+    function show() { const h = el(); if (h) h.hidden = false; }
+    function init() { const h = el(); if (!h) return; const T = GS.THUMBS || {}; $('homeLogo').src = GS.LOGO; $('covExp').src = T.cover_exp || ''; $('covHp').src = T.cover_hp || '';
+      $('goExp').addEventListener('click', () => { h.hidden = true; GS.Audio.unlock(); GS.track('portada', { juego: 'expansion' }); });
+      $('goHp').addEventListener('click', () => { h.hidden = true; GS.Audio.unlock(); GS.track('portada', { juego: 'horapico' }); GS.Delivery.open(); });
+      $('btnHome').addEventListener('click', show);
+      if (/horapico/i.test(location.hash)) { h.hidden = true; GS.Delivery.open(); } else if (/expansion/i.test(location.hash)) h.hidden = true; }
+    return { show, init };
+  })();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', GS.Home.init); else GS.Home.init();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
   return { debugVisit: id => spawnVisit(GS.STORIES.find(x => x.id === id)), debugScene: (kind, id) => { epicCtx = { id }; showEpic([{ art: kind, k: 'Sucursal ' + RG(id).name, t: '¡Inauguración en ' + RG(id).city + '!', d: '' }], null, '', () => {}, true); }, groundTap, goHome, startDay, startArcade, startFinal, showCard, drawCard, debugIntr: () => spawnIntr(), openStation, openJob, pendingJobs, endDay, debugTask: id => spawnTask(ST(id)), state: () => state, day: () => day };

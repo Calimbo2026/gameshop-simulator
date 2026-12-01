@@ -125,8 +125,13 @@ GS.Audio = (function () {
   }
   let cN = 0, cT = 0;                 // billetes contados seguidos: cada uno suena un poquito más agudo
   const sfx = {
-    coin(n) { const k = Math.min(n || 0, 12); tone(N(84 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28][k] * 0.5), 0.07, 'square', 0.05); tone(N(91 + k), 0.16, 'sine', 0.12, 0.05); },          // moneda: cada una seguida suena más aguda
-    jump() { tone(300, 0.16, 'sine', 0.14, 0, 620); noise(0.08, 0.05, 0, 1200); },
+    coin(n) { const k = Math.min(n || 0, 16), f = N(79 + [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24, 26, 28][k]); tone(f, 0.05, 'square', 0.06); tone(f * 1.5, 0.2, 'triangle', 0.14, 0.05); tone(f * 3, 0.1, 'sine', 0.045, 0.05); },          // moneda: "ti-ding" que sube una nota de la escala con cada moneda seguida
+    coinBig() { [0, 4, 7, 12].forEach((d, i) => tone(N(84 + d), i === 3 ? 0.3 : 0.07, 'triangle', 0.15, i * 0.045)); noise(0.05, 0.12, 0, 5000); },
+    streak(n) { const b = 84 + Math.min(n || 1, 6) * 2; [0, 4, 7, 12, 16].forEach((d, i) => tone(N(b + d), i === 4 ? 0.35 : 0.06, 'square', 0.07, i * 0.05)); noise(0.25, 0.06, 0.2, 6000); },          // cada diez monedas seguidas: escalerita con brillo
+    land() { tone(150, 0.09, 'sine', 0.2, 0, 70); noise(0.05, 0.1, 0, 700); },
+    power() { tone(330, 0.3, 'sawtooth', 0.08, 0, 1320); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', 0.12, 0.12 + i * 0.05)); },
+    deliver() { noise(0.05, 0.2, 0, 3500); [659, 784, 988, 1319].forEach((f, i) => tone(f, i === 3 ? 0.45 : 0.1, 'triangle', 0.17, i * 0.08)); tone(1976, 0.3, 'sine', 0.06, 0.3); },
+    jump() { tone(280, 0.13, 'sine', 0.16, 0, 760); tone(560, 0.1, 'triangle', 0.07, 0.03, 1100); noise(0.06, 0.04, 0, 1500); },          // salto: un "uop" que sube
     slide() { noise(0.22, 0.12, 0, 500); tone(240, 0.16, 'sine', 0.08, 0, 130); },
     whoosh() { noise(0.2, 0.14, 0, 2200); tone(900, 0.16, 'sine', 0.07, 0, 1500); },
     bump() { tone(130, 0.14, 'triangle', 0.3, 0, 70); noise(0.09, 0.2, 0, 500); },

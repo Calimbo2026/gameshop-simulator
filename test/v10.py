@@ -9,7 +9,7 @@ async def main():
         ctx = await b.new_context(viewport={'width': 1100, 'height': 760}); pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append('PAGEERROR: ' + str(e)))
         S = lambda f: pg.screenshot(path=f'{ROOT}/shots/10_{f}.png')
-        await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.wait_for_timeout(1000)
+        await pg.goto('file://' + ROOT + '/dist/index.html#expansion'); await pg.wait_for_timeout(1000)
         await pg.evaluate("GS.Store.set('avatar',{skin:GS.SKINS[1],hair:0,hairStyle:'corto',glasses:true}); GS.Store.set('days',6); GS.Store.set('quality','alta'); GS.Store.set('testCond','ninguna'); GS.Store.set('up',{cartel:2,sillas:1,mesa:1,isla:1,gondola:1,arcade:1,escritorio:1,plantas:1,luces:1,vidluz:1}); GS.DEBUG_NOINTRO=1")
         await pg.reload(); await pg.wait_for_timeout(1200)
         await pg.evaluate("document.getElementById('start').hidden=true")

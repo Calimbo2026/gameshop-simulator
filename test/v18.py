@@ -7,7 +7,7 @@ async def main():
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
         pg = await (await b.new_context(viewport={'width':420,'height':900})).new_page(); errs=[]
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto('file://'+ROOT+'/dist/index.html'); await pg.wait_for_timeout(1200)
+        await pg.goto('file://'+ROOT+'/dist/index.html#expansion'); await pg.wait_for_timeout(1200)
         await pg.evaluate("""(()=>{const up={}; GS.UPGRADES.forEach(g=>up[g.id]=g.levels.length); const h={}; GS.STORIES.forEach(S=>h[S.id]={done:1,step:9,last:1,notes:[],flags:{}}); const br={};
           GS.REGIONS.forEach(r=>br[r.id]={open:1,up,rep:5,staff:r.crew?[r.crew[0].id,r.crew[1].id]:[],manager:'X'});
           GS.Store.set('avatar',{skin:GS.SKINS[1],hair:0,hairStyle:'corto'}); GS.Store.set('days',38); GS.Store.set('introSeen',true); GS.Store.set('quality','baja'); GS.Store.set('up',up); GS.Store.set('rep',5); GS.Store.set('hist',h); GS.Store.set('branches',br); GS.Store.set('cos',{casco:1}); GS.Store.set('ach',['primera']);

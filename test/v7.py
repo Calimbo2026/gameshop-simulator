@@ -2,7 +2,7 @@
 import asyncio, os, base64
 from playwright.async_api import async_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = 'file://' + ROOT + '/dist/index.html'
+URL = 'file://' + ROOT + '/dist/index.html#expansion'
 ARGS = ['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']
 async def main():
     async with async_playwright() as p:

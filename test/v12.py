@@ -9,7 +9,7 @@ async def main():
         ctx = await b.new_context(viewport={'width': 360, 'height': 640}, has_touch=True, is_mobile=True); pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append('PAGEERROR: ' + str(e)))
         S = lambda f: pg.screenshot(path=f'{ROOT}/shots/12_{f}.png')
-        await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.wait_for_timeout(1000)
+        await pg.goto('file://' + ROOT + '/dist/index.html#expansion'); await pg.wait_for_timeout(1000)
         await pg.evaluate("GS.Store.set('avatar',{skin:GS.SKINS[1],hair:0,hairStyle:'corto',glasses:true}); GS.Store.set('quality','media'); GS.DEBUG_NOINTRO=1")
         await pg.reload(); await pg.wait_for_timeout(1000); await S('inicio')
         fit = await pg.evaluate("(()=>{const s=document.getElementById('start');return [s.scrollHeight, s.clientHeight]})()"); print('inicio alto/visible', fit)

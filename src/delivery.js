@@ -151,6 +151,12 @@ GS.Delivery = (() => {
     const b = S.sub; b.len -= dz; b.next -= dt;
     if (!b.end && b.len < 64) {      /* se terminan las vías: hay que pasarse al andén, que tiene la salida */
       b.end = true; b.sd = pick([-1, 1]); S.obs.push(mk('tope', 1, 64, { len: 1.2, wide: 1, x: 0 })); S.scen.push({ k: 'salida', sd: b.sd, z: 59, acc: 1, dep: 6, off: SIDE }); }
+    b.next2 = (b.next2 == null ? 1.6 : b.next2) - dt;
+    if (!b.end && b.next2 <= 0 && b.len > 100) {      /* entre tren y tren: vallas para saltar, vigas bajas para agacharse y conos */
+      b.next2 = rnd(0.85, 1.35); const z = 46, q = Math.random(), l = Math.floor(Math.random() * 3);
+      if (q < 0.38) { S.obs.push(mk('valla', l, z)); if (Math.random() < 0.45) S.obs.push(mk('valla', (l + 1) % 3, z)); }
+      else if (q < 0.76) { S.obs.push(mk('viga', l, z, { len: 0.6 })); if (Math.random() < 0.5) S.obs.push(mk('viga', (l + 2) % 3, z, { len: 0.6 })); }
+      else [0, 1, 2].filter(x => x !== l).forEach(x => S.obs.push(mk('cono', x, z))); }
     if (!b.end && b.next <= 0 && b.len > 110) { b.next = rnd(1.5, 2.2); const l = Math.floor(Math.random() * 3); S.obs.push(mk('tren', l, 80, { len: 16, v: -16, warn: 1 })); const free = [0, 1, 2].filter(x => x !== l), fl = pick(free); for (let i = 0; i < 9; i++) S.items.push({ k: 'part', part: i === 8 ? COIN10 : COIN, lane: fl, x: LANES[fl], z: 22 + i * 1.6, yh: 0.55 }); }
   }
   /* primera vez: una vuelta guiada, sin poder chocar, que frena el tiempo justo antes de cada obstáculo */
@@ -176,7 +182,7 @@ GS.Delivery = (() => {
     const tx = LX(S.lane); S.lean = lerp(S.lean, clamp((tx - S.px) * 1.6, -1, 1), dt * 12); S.px = lerp(S.px, tx, 1 - Math.pow(0.0006, dt));
     /* altura del piso bajo el repartidor: la calle, una rampa o el techo de un colectivo (se puede andar por arriba) */
     let gnd = 0; for (const o of S.obs) { if (Math.abs(o.x - S.px) > 0.5) continue; if (o.k === 'rampa') { const t = (o.len / 2 - o.z) / o.len; if (t >= 0 && t <= 1.04) gnd = Math.max(gnd, Math.min(1, t) * BUS_TOP); } else if (o.k === 'bus' && o.z - o.len / 2 <= 0.3 && o.z + o.len / 2 >= -0.3 && S.y >= BUS_TOP - 0.5) gnd = Math.max(gnd, BUS_TOP); }
-    if (S.y > gnd || S.vy > 0) { S.vy -= 21 * dt; S.y += S.vy * dt; if (S.y <= gnd) { S.y = gnd; S.vy = 0; } } else { S.y = gnd; S.vy = 0; } S.gnd = gnd; S.onG = S.y <= gnd + 0.02 && S.vy <= 0;
+    if (S.y > gnd || S.vy > 0) { S.vy -= 21 * dt; S.y += S.vy * dt; if (S.y <= gnd) { S.y = gnd; S.vy = 0; } } else { S.y = gnd; S.vy = 0; } S.gnd = gnd; S.onG = S.y <= gnd + 0.02 && S.vy <= 0; if (S.onG && S.wasG === false) GS.Audio.play('land'); S.wasG = S.onG;
     S.slide = Math.max(0, S.slide - dt); S.stumble = Math.max(0, S.stumble - dt); S.swT += dt; if (gnd >= BUS_TOP - 0.1 && S.onG) mis('techo', dz); if ((S.snd -= dt) <= 0) { S.snd = 0.12; GS.Audio.motor(true, clamp((S.sp - 9) / 19, 0, 1)); } S.inv = Math.max(0, S.inv - dt); S.shake = Math.max(0, S.shake - dt * 3); S.flash = Math.max(0, S.flash - dt);
     ['iman', 'turbo', 'x2'].forEach(k => { S.pow[k] = Math.max(0, S.pow[k] - dt); });
     if ((S.comboT -= dt) <= 0) S.combo = 0; if (S.banner) { S.banner.t -= dt; if (S.banner.t <= 0) S.banner = null; }
@@ -198,7 +204,7 @@ GS.Delivery = (() => {
       if (o.k === 'rampa') continue;
       if (!o.passed && o.z + o.len / 2 < -0.6) { o.passed = true; if (!o.hit) { S.dodged++; if (o.k === 'bus') S.buses++; } }
       if (o.hit || o.graze || o.z - o.len / 2 > 0.32 || o.z + o.len / 2 < -0.15 || (o.wide ? Math.abs(S.px) > 1.62 : Math.abs(o.x - S.px) > 0.5)) continue;
-      const lowK = o.k === 'cono' || o.k === 'pozo' || o.k === 'valla' || o.k === 'perro' || o.k === 'perrox', highK = o.k === 'barrera' || o.k === 'paloma' || o.k === 'rama';
+      const lowK = o.k === 'cono' || o.k === 'pozo' || o.k === 'valla' || o.k === 'perro' || o.k === 'perrox', highK = o.k === 'barrera' || o.k === 'paloma' || o.k === 'rama' || o.k === 'viga';
       if (lowK && S.y > 0.5) { if (!o.jumped) { o.jumped = true; mis('salto', 1); } continue; }
       if ((highK && (S.slide > 0 || S.y > 1.9)) || (o.k === 'bus' && S.y >= BUS_TOP - 0.5)) continue;
       if (!turbo && S.inv <= 0) {      /* choques justos: si ya te estabas yendo de ese carril, zafás; si lo rozás de costado, rebotás una vez */
@@ -228,12 +234,12 @@ GS.Delivery = (() => {
   function pop(s, x, yh, c) { S.pops.push({ s, x, yh, c: c || '#fff', t: 1.4 }); }
   function take(it) {
     it.got = true; const k2 = S.pow.x2 > 0 ? 2 : 1;
-    if (it.k === 'part') { S.combo = Math.min(30, S.combo + 1); S.comboT = 1.6; const pts = it.part.v * 10 * k2 * (1 + Math.floor(S.combo / 6) * 0.5); S.coins += it.part.v; S.score += pts; mis('monedas', it.part.v); mis('unaMonedas', S.coins, true); GS.Audio.play(it.part.v >= 8 ? 'cash' : 'coin', S.combo); if (it.part.v >= 5) pop('+' + Math.round(pts), it.x, 1.3, '#f5c518');
+    if (it.k === 'part') { S.combo = Math.min(30, S.combo + 1); S.comboT = 1.6; const pts = it.part.v * 10 * k2 * (1 + Math.floor(S.combo / 6) * 0.5); S.coins += it.part.v; S.score += pts; mis('monedas', it.part.v); mis('unaMonedas', S.coins, true); GS.Audio.play(it.part.v >= 8 ? 'coinBig' : 'coin', S.combo); if (S.combo && S.combo % 10 === 0) GS.Audio.play('streak', S.combo / 10); if (it.part.v >= 5) pop('+' + Math.round(pts), it.x, 1.3, '#f5c518');
       for (let i = 0; i < 5; i++) S.fx.push({ x: it.x, y: 0.6 + S.y, vx: rnd(-1.2, 1.2), vy: rnd(0.4, 2), t: 0.4, c: '#f5c518', r: 3 });
       if (S.order && !S.order.got && it.part.id === S.order.part.id) { S.order.got = true; S.gate = 1; pop('✔ ' + TX.pedido.loTenes, 0, 1.9, '#5dff9b'); GS.Audio.play('ok'); } }
-    else if (it.k === 'pow') { const p = POWERS[it.pw]; if (it.pw === 'escudo') S.pow.escudo = 1; else S.pow[it.pw] = p.t; mis('poder', 1); pop(p.msg, 0, 1.8, '#5dff9b'); GS.Audio.play('power'); }
+    else if (it.k === 'pow') { const p = POWERS[it.pw]; if (it.pw === 'escudo') S.pow.escudo = 1; else S.pow[it.pw] = p.t; mis('poder', 1); GS.Audio.play('power'); pop(p.msg, 0, 1.8, '#5dff9b'); GS.Audio.play('power'); }
     else if (it.k === 'subte') enterSub();
-    else if (it.k === 'entrega' && S.order && S.order.got) { const o = S.order, bonus = Math.round((250 + o.t * 8) * o.c.k) * k2; S.score += bonus; S.coins += Math.round(15 * o.c.k); S.deliveries++; mis('entregas', 1); pop('📦 ' + pick(TX.pedido.entregaOk) + ' +' + bonus, 0, 1.9, '#5dff9b'); S.flash = 0.25; S.order = null; S.orderWait = 2.5; GS.Audio.play('fanfare'); for (let i = 0; i < 16; i++) S.fx.push({ x: it.x + rnd(-0.4, 0.4), y: 1, vx: rnd(-2, 2), vy: rnd(1, 3.5), t: 0.8, c: pick(['#e10600', '#f5c518', '#5dff9b', '#fff']), r: 4 }); }
+    else if (it.k === 'entrega' && S.order && S.order.got) { const o = S.order, bonus = Math.round((250 + o.t * 8) * o.c.k) * k2; S.score += bonus; S.coins += Math.round(15 * o.c.k); S.deliveries++; mis('entregas', 1); GS.Audio.play('deliver'); pop('📦 ' + pick(TX.pedido.entregaOk) + ' +' + bonus, 0, 1.9, '#5dff9b'); S.flash = 0.25; S.order = null; S.orderWait = 2.5; GS.Audio.play('fanfare'); for (let i = 0; i < 16; i++) S.fx.push({ x: it.x + rnd(-0.4, 0.4), y: 1, vx: rnd(-2, 2), vy: rnd(1, 3.5), t: 0.8, c: pick(['#e10600', '#f5c518', '#5dff9b', '#fff']), r: 4 }); }
   }
   function bank() {      /* guarda lo ganado desde la última vez (se puede revivir y volver a chocar sin contar doble) */
     const sc = Math.floor(S.score), st = store(), b = S.bk; S.isRec = sc > (st.best || 0) || S.isRec;
@@ -251,7 +257,7 @@ GS.Delivery = (() => {
     const cost = l => { const o = near(l); if (!o) return 0; if (FULL[o.k] || o.sw || o.k === 'rampa') return 100 - o.z; return 8; };
     const cs = [0, 1, 2].map(cost); let bestL = S.lane; [0, 1, 2].forEach(l => { if (cs[l] < cs[bestL] - 1) bestL = l; });
     if (bestL !== S.lane) act(bestL > S.lane ? 'r' : 'l');
-    const o = near(S.lane); if (o && !FULL[o.k] && o.z < 2.2 + S.sp * 0.16) { if (o.k === 'barrera' || o.k === 'paloma' || o.k === 'rama') { if (S.slide <= 0.25) act('d'); } else if (S.onG) act('u'); }
+    const o = near(S.lane); if (o && !FULL[o.k] && o.z < 2.2 + S.sp * 0.16) { if (o.k === 'barrera' || o.k === 'paloma' || o.k === 'rama' || o.k === 'viga') { if (S.slide <= 0.25) act('d'); } else if (S.onG) act('u'); }
     { const gt = S.scen.find(o => o.acc && o.z > 1.5 && o.z < (S.sub ? 30 : 22)); if (S.lane < 0 || S.lane > 2) return; if (gt && S.y < 0.3) { act(gt.sd < 0 ? 'l' : 'r'); return; } }
     const dg = S.obs.find(o => o.cross && !o.hit && o.z < 2.4 + S.sp * 0.16 && o.z > -0.3 && Math.abs(o.x - S.px) < 0.8); if (dg && S.onG) act('u');
     const want = S.items.filter(i => i.k === 'entrega' || i.want || i.k === 'pow' || i.k === 'subte').sort((a, b) => a.z - b.z)[0]; if (want && want.z < 16 && want.z > 1 && cs[want.lane] < 8 && Math.abs(want.lane - S.lane) === 1 && cs[S.lane] < 8) act(want.lane > S.lane ? 'r' : 'l');
@@ -479,7 +485,7 @@ GS.Delivery = (() => {
       document.addEventListener('keydown', e => { if (!S || root.hidden) return; if (e.target && e.target.tagName === 'INPUT') return; if (e.key === 'Escape') return close(); if (e.key === 'f' || e.key === 'F') { S.showFps = !S.showFps; return; } if (e.key === 'Enter' && S.mode === 'crash' && S.shown) return el('dlvAgain').click(); const k = MAP[e.key]; if (!k || e.repeat) return; e.preventDefault(); act(k); });
       window.addEventListener('resize', size); document.addEventListener('visibilitychange', () => { if (S) S.paused = document.hidden; if (document.hidden) GS.Audio.motor(false); }); }
   }
-  function open() { if (!root) build(); root.hidden = false; size(); newGame(); el('dlvShop').hidden = true; shopSel = {}; applySkin(); prevMood = GS.Audio.mood(); GS.Audio.setMood('reparto'); showStart(); last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); }
-  function close() { cancelAnimationFrame(raf); raf = 0; S = null; GS.Audio.motor(false); if (prevMood) GS.Audio.setMood(prevMood); if (root) root.hidden = true; }
+  function open() { { const hm = document.getElementById('home'); if (hm) hm.hidden = true; } if (!root) build(); root.hidden = false; size(); newGame(); el('dlvShop').hidden = true; shopSel = {}; applySkin(); prevMood = GS.Audio.mood(); GS.Audio.setMood('reparto'); showStart(); last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); }
+  function close() { if (GS.Home) GS.Home.show(); cancelAnimationFrame(raf); raf = 0; S = null; GS.Audio.motor(false); if (prevMood) GS.Audio.setMood(prevMood); if (root) root.hidden = true; }
   return { open, close, isOpen: () => !!S, debug: () => S, lines: BUS_LINES, fps: () => fpsA, debugSub: () => S && enterSub() };
 })();

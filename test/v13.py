@@ -7,7 +7,7 @@ async def main():
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
         pg = await (await b.new_context(viewport={'width':900,'height':640})).new_page(); errs=[]
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto('file://'+ROOT+'/dist/index.html'); await pg.wait_for_timeout(1200)
+        await pg.goto('file://'+ROOT+'/dist/index.html#expansion'); await pg.wait_for_timeout(1200)
         await pg.evaluate("GS.Store.set('avatar',{skin:GS.SKINS[1],hair:0,hairStyle:'corto'}); GS.Store.set('days',11); GS.Store.set('introSeen',true); GS.Store.set('plotIntro',true); GS.Store.set('up',{flota:3,cartel:2}); GS.Store.set('testCond','navidad'); GS.Store.set('xmas',{arbol:1,guirnaldas:1,luces:1})")
         await pg.reload(); await pg.wait_for_timeout(1500)
         await pg.evaluate("document.getElementById('start').hidden=true; GS.World.setHats(true); GS.World.showAll()"); await pg.wait_for_timeout(1500)

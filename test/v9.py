@@ -12,7 +12,7 @@ async def main():
             pg.on('pageerror', lambda e: errs.append('PAGEERROR: ' + str(e)))
             pg.on('console', lambda m: errs.append('CONSOLE: ' + m.text) if m.type == 'error' else None)
             S = lambda f: pg.screenshot(path=f'{ROOT}/shots/9_{name}_{f}.png')
-            await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.wait_for_timeout(1000)
+            await pg.goto('file://' + ROOT + '/dist/index.html#expansion'); await pg.wait_for_timeout(1000)
             await pg.evaluate("GS.Store.set('avatar',{skin:GS.SKINS[1],hair:0,hairStyle:'corto',glasses:true}); GS.Store.set('coins',900); GS.Store.set('days',5); GS.Store.set('quality','alta'); GS.Store.set('testCond','ninguna'); GS.Store.set('up',{cartel:2,sillas:1,mesa:1,isla:1,gondola:1,arcade:1,escritorio:1,plantas:1,cafetera:1,luces:1,vidluz:1,caja2:1}); GS.Store.set('seen',{mostrador:1,caja:1,whatsapp:1,cierre:1,repo:1,stock:1,vidriera:1,ml:1,proveedor:1,pc:1,service:1,devol:1,cord:1}); GS.DEBUG_NOINTRO=1")
             await pg.reload(); await pg.wait_for_timeout(1200); await S('start')
             await pg.evaluate("document.getElementById('start').hidden=true"); await pg.wait_for_timeout(300); await S('world')

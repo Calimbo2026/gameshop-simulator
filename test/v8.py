@@ -32,7 +32,7 @@ async def main():
         pg = await ctx.new_page(); errs=[]
         pg.on('console', lambda m: errs.append(m.type+': '+m.text) if m.type=='error' else None)
         pg.on('pageerror', lambda e: errs.append('PAGEERROR: '+str(e)))
-        await pg.goto('file://'+ROOT+'/dist/index.html'); await pg.wait_for_timeout(1000)
+        await pg.goto('file://'+ROOT+'/dist/index.html#expansion'); await pg.wait_for_timeout(1000)
         await pg.evaluate("GS.Store.set('avatar',{skin:GS.SKINS[1],hair:0,hairStyle:'corto'}); GS.Store.set('days',%s-1); GS.Store.set('quality','baja'); GS.Store.set('induc',1); GS.Store.set('mig70',1); GS.Store.set('testCond','ninguna'); GS.Store.set('up', %s<5?{}:%s<10?{sillas:1,mesa:1,isla:1}:{sillas:1,mesa:1,isla:1,gondola:1,arcade:1,cartel:1,plantas:1,cafetera:1,luces:1})" % (n,n,n))
         await pg.reload(); await pg.wait_for_timeout(1000)
         await pg.evaluate("GS.DEBUG_SPEED=%s; GS.Store.set('introSeen',true); GS.Store.set('plotIntro',true)" % (sys.argv[2] if len(sys.argv)>2 else "1")); await pg.reload(); await pg.wait_for_timeout(900); await pg.evaluate("GS.DEBUG_SPEED=%s" % (sys.argv[2] if len(sys.argv)>2 else "1")); await pg.click('#btnCamp'); await pg.wait_for_timeout(300); await pg.click('#btnPlay'); log={}; mx=0; seen=set(); shots={}

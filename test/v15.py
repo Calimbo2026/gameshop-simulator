@@ -7,7 +7,7 @@ async def main():
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
         pg = await (await b.new_context(viewport={'width':420,'height':760})).new_page(); errs=[]
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto('file://'+ROOT+'/dist/index.html'); await pg.wait_for_timeout(1200)
+        await pg.goto('file://'+ROOT+'/dist/index.html#expansion'); await pg.wait_for_timeout(1200)
         await pg.evaluate("GS.Store.set('avatar',{skin:GS.SKINS[1],hair:0,hairStyle:'corto'}); GS.Store.set('days',12); GS.Store.set('introSeen',true); GS.Store.set('plotIntro',true); GS.Store.set('quality','baja'); GS.Store.set('fondo',9000); GS.Store.set('up',{flota:1,cartel:1,mesa:1}); GS.Store.set('testCond','ninguna')")
         await pg.reload(); await pg.wait_for_timeout(1500)
         await pg.click('#btnPlot'); await pg.wait_for_timeout(500); await pg.screenshot(path=ROOT+'/shots/15_mapa.png', full_page=True)

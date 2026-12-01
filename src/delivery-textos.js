@@ -1,7 +1,7 @@
-/* Delivery Gamer BA: todos los textos del juego en un solo lugar, ordenados por pantalla.
+/* Hora Pico (antes Delivery Gamer BA): todos los textos del juego en un solo lugar, ordenados por pantalla.
    Para cambiar una frase alcanza con editarla acá. Lo que está entre llaves se reemplaza solo: {n}, {repuesto}, {barrio}, {linea}. */
 GS.DELIVERY_TXT = {
-  inicio: { etiqueta: 'ARCADE', titulo: 'Delivery Gamer BA', bajada: 'Salí a repartir por Buenos Aires. Esquivá el tránsito, juntá monedas y entregá a tiempo.', carril: 'Carril', saltar: 'Saltar', agacharse: 'Agacharse', record: 'Tu récord: {n}', boton: 'Tocá para arrancar' },
+  inicio: { etiqueta: 'GAMESHOP', titulo: 'Hora Pico', bajada: 'Salí a repartir por Buenos Aires. Esquivá el tránsito, juntá monedas y entregá a tiempo.', carril: 'Carril', saltar: 'Saltar', agacharse: 'Agacharse', record: 'Tu récord: {n}', boton: 'Tocá para arrancar' },
   hud: { record: 'récord {n}', combo: 'x{n} seguidos', escudo: 'casco extra', subte: 'Línea B · {n} m', boca: 'SUBTE: subite a la vereda', salida: 'SALIDA: pasate al andén' },
   zona: { barrio: 'Por el barrio', corrientes: 'Av. Corrientes', subte: 'Sobre la Línea B', noche: 'Buenos Aires de noche', bonusEntra: '¡Bajaste al subte!', bonusSale: 'De vuelta a la calle' },
   poder: { iman: ['Parlante: imán', '🔊 ¡Parlante! Atrae las monedas'], turbo: ['Placa de video: turbo', '⚡ ¡Placa de video! A fondo'], x2: ['Joystick: puntos dobles', '🎮 ¡Joystick! Todo vale doble'], escudo: ['Casco extra', '⛑️ Casco extra puesto'], escudoUsado: 'Uf, te salvó el casco', turboPaso: '¡Permiso!' },
@@ -28,6 +28,7 @@ GS.DELIVERY_TXT = {
       bus: ['Justo salía el {linea}.', 'El {linea} venía con todo.', 'El {linea} no esperaba a nadie.', 'Te ganó de mano el {linea}.', 'Ese {linea} dobló sin avisar.', 'Había un {linea} donde querías pasar.'],
       auto: ['El taxi frenó a levantar un pasajero.', 'Ese auto estaba en doble fila.', 'La camioneta estaba descargando.', 'Había más tránsito del que parecía.', 'Se armó un embotellamiento.', 'Ese semáforo estaba en rojo hace rato.'],
       tope: ['Se terminaban las vías.', 'Había que pasarse al andén.', 'Fin del recorrido: la salida era por el costado.'],
+      viga: ['Esa viga estaba a la altura del casco.', 'Había que agacharse.', 'El túnel no perdona a los altos.'],
       bici: ['El ciclista iba tranquilo por su carril.', 'Esa bici no tenía apuro.', 'La bicisenda quedaba para el otro lado.'],
       camionr: ['El camión estaba descargando.', 'Ese camión de reparto no se movía más.', 'Te ganó el camión del mayorista.'],
       pozo: ['Había un bache y no era chico.', 'Ese pozo no estaba ayer.', 'La calle tenía una sorpresa.'],
