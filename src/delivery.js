@@ -80,7 +80,7 @@ GS.Delivery = (() => {
       gnd: 0, onG: true, score: 0, coins: 0, combo: 0, comboT: 0, dodged: 0, buses: 0, deliveries: 0, pow: { iman: 0, turbo: 0, x2: 0, escudo: 0 }, inv: 0, shake: 0, zone: 0, zoneT: 0, banner: { t: 2.6, s: ZONES[0].name },
       order: null, orderWait: 2.5, gate: 0, sub: null, subDone: -1, best: st.best || 0, auto: false, crashT: 0, flash: 0, stumble: 0, swT: 9, from: 1, casi: 0, revived: false, scN: 0, mis: JSON.parse(JSON.stringify(st.mis)), bk: { coins: 0, dist: 0, deliv: 0, buses: 0, runs: 0 }, snd: 0, nextBoca: 230, tr: null, fade: 0, dip: 0, slow: 1, tut: st.tut && !forceTut ? null : { i: 0, t: 0, n: 0, put: false, ok: false } }; forceTut = false; if (S.tut) { S.obs = []; S.items = []; S.nextRow = 1e9; S.orderWait = 1e9; }
     for (let z = 4; z < FAR; z += 5.5) addScen(z);
-    S.scen = S.scen.filter(o => !(o.sd === -1 && o.z < 5 && o.k !== 'cruce')); S.scen.push({ k: 'gslocal', sd: -1, z: -3.4, off: 3.66, dep: 12 });      /* la largada es en la puerta del local */
+    S.scen = S.scen.filter(o => !(o.sd === -1 && o.z < 3 && o.k !== 'cruce')); S.scen.push({ k: 'gslocal', sd: -1, z: -6.6, off: 3.66, dep: 14 });      /* la largada es en la puerta del local */
     for (let z = 30; z < FAR - 12; z += 15) spawnRow(z);      /* la calle ya arranca con tránsito: el primer obstáculo llega a los pocos segundos */
   }
   ZONES.length = 2;
@@ -181,7 +181,7 @@ GS.Delivery = (() => {
     else if (t.i === 4 && t.t > 1.8) { S.tut = null; const st = store(); st.tut = 1; GS.Store.set('dlv', st); S.nextRow = 10; S.orderWait = 2.5; S.inv = 1.5; if (GS.track) GS.track('delivery_tutorial', {}); }
   }
   function step(dt) {
-    if (S.mode === 'ready') S.t += dt; if (S.mode === 'intro') { const p0 = S.intro; S.t += dt; S.intro += dt; if (p0 < 1.15 && S.intro >= 1.15) GS.Audio.play('arranque'); if (S.intro > 1.2) GS.Audio.motor(true, clamp((S.intro - 1.2) / 2, 0, 0.5)); if (S.intro >= INTRO) { S.mode = 'run'; S.intro = 0; } return; } if (S.mode !== 'run') { if (S.mode === 'crash') { S.crashT -= dt; S.shake = Math.max(0, S.shake - dt * 3); if (S.crashT <= 0 && !S.shown) { S.shown = true; showOver(); } } return; }
+    if (S.mode === 'ready') S.t += dt; if (S.mode === 'intro') { const p0 = S.intro; S.t += dt; S.intro += dt; if (p0 < 0.1 && S.intro >= 0.1) GS.Audio.play('arranque'); if (S.intro > 0.3) GS.Audio.motor(true, clamp((S.intro - 0.3) / 2.6, 0.05, 0.55)); if (S.intro >= INTRO) { S.mode = 'run'; S.intro = 0; } return; } if (S.mode !== 'run') { if (S.mode === 'crash') { S.crashT -= dt; S.shake = Math.max(0, S.shake - dt * 3); if (S.crashT <= 0 && !S.shown) { S.shown = true; showOver(); } } return; }
     if (S.tut) tutStep(dt); dt *= S.slow || 1;
     if (S.tr) { const r = S.tr; r.t += dt; S.fade = r.t < 0.6 ? r.t / 0.6 : Math.max(0, 1 - (r.t - 0.6) / 0.5); S.dip = r.sw ? 0 : (r.k === 'in' ? -1 : 1) * r.t / 0.6; if (!r.sw && r.t >= 0.6) { r.sw = true; if (r.k === 'in') enterSub(); else exitSub(); } if (r.t >= 1.1) { S.tr = null; S.fade = 0; S.dip = 0; } }
     S.t += dt; const turbo = S.pow.turbo > 0, top = 9.5 + Math.min(11.5, S.dist / 190);
