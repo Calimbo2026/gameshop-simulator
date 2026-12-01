@@ -56,6 +56,7 @@ GS.Audio = (function () {
     party: { bpm: 92, prog: [[48, 64, 67, 72], [43, 62, 67, 71], [45, 64, 69, 72], [41, 65, 69, 72]], mel: [0, null, 2, 3, null, 4, null, 3, 2, null, 3, null, 5, null, 4, null], melB: [4, null, 5, null, 4, 3, null, 2, 3, null, 2, null, 0, null, null, null], kick: 0.13, hat: 0.02 },
     train: { bpm: 126, prog: [[45, 60, 64, 69], [41, 60, 65, 69], [48, 60, 64, 67], [43, 62, 67, 71]], mel: [0, null, 2, 4, null, 4, 5, null, 4, null, 2, 4, 7, null, null, null], melB: [7, null, 5, 4, null, 5, 7, null, 6, null, 7, 5, 7, null, null, null], kick: 0.16, hat: 0.03 },
     reparto: { bpm: 132, prog: [[45, 60, 64, 69], [48, 60, 64, 67], [41, 60, 65, 69], [43, 62, 67, 71]], mel: [4, null, 4, 5, null, 4, 2, null, 3, null, 2, 0, null, 2, 3, null], melB: [7, null, 5, null, 4, 5, null, 4, 2, null, 4, null, 5, 7, null, null], kick: 0.17, hat: 0.035 },
+    subte: { bpm: 118, prog: [[38, 57, 60, 65], [36, 55, 60, 64], [41, 57, 60, 65], [40, 56, 59, 64]], mel: [0, null, null, 2, null, null, 3, null, 2, null, null, 0, null, null, null, null], melB: [4, null, 3, null, 2, null, null, 0, null, null, 2, null, 3, null, null, null], kick: 0.19, hat: 0.02 },
     final: { bpm: 96, prog: [[48, 64, 67, 72], [41, 65, 69, 72], [43, 62, 67, 71], [48, 64, 67, 76]], mel: [2, 3, 4, null, 5, null, 4, 3, 4, null, 5, 6, 7, null, null, null], melB: [7, null, 6, 5, null, 4, 5, null, 6, null, 4, null, 5, null, null, null], kick: 0.13, hat: 0.022 }
   };
   let mood = 'menu', mStep = 0, mNext = 0, mTimer = null, mLp = null, hatBuf = null;
@@ -133,6 +134,10 @@ GS.Audio = (function () {
     revive() { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.14, 'triangle', 0.16, i * 0.07)); },
     mision() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i === 3 ? 0.4 : 0.1, 'triangle', 0.16, i * 0.08)); },
     buy() { noise(0.05, 0.2, 0, 3000); [659, 880, 1319].forEach((f, i) => tone(f, 0.16, 'triangle', 0.16, 0.05 + i * 0.09)); },
+    horn() { tone(392, 0.32, 'sawtooth', 0.11, 0, 388); tone(494, 0.32, 'sawtooth', 0.09, 0, 490); },          // bocinazo
+    bark() { [0, 0.16].forEach(d => { tone(520, 0.07, 'sawtooth', 0.16, d, 300); noise(0.06, 0.12, d, 900); }); },
+    bell() { [0, 0.14].forEach(d => { tone(2093, 0.25, 'sine', 0.12, d); tone(2637, 0.2, 'sine', 0.06, d); }); },
+    train() { noise(0.9, 0.2, 0, 220); tone(660, 0.5, 'square', 0.05, 0, 640); tone(90, 0.9, 'sawtooth', 0.12, 0, 60); },
     click() { tone(620, 0.045, 'sine', 0.11, 0, 430); },
     pick()  { tone(400, 0.07, 'sine', 0.15, 0, 660); },                                         // levantar algo con el dedo
     drop()  { tone(280, 0.09, 'sine', 0.22, 0, 140); noise(0.035, 0.07, 0, 1800); },           // apoyarlo

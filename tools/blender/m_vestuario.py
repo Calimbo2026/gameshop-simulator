@@ -59,13 +59,17 @@ def casco_gamer():
     return D.unir("casco_gamer", p, (0, 0.05, 0.7))
 
 def casco_cross():
-    a = M("cro_naranja", "#f07020", 0.35); b = M("cro_negro", "#17171c", 0.4); bl = M("cro_blanco", "#f4f4f2", 0.4); lente = M("cro_lente", "#ffc23a", 0.06, 0.4, 0.9)
-    p = [D.esfera("cara", 0.2, (0, 0.06, 0.885), b, seg=12, anillos=8), cascara(a, 0.26), gajo("franja", bl, 0.2, 0, 0.27)]
-    p.append(D.esfera("mentonera", 0.2, (0, 0.13, 0.79), a, (1.02, 1.12, 0.5), 14, 8)); p.append(D.esfera("rejilla", 0.06, (0, 0.33, 0.79), b, (1.7, 0.5, 0.55), 10, 6))
-    p.append(visor_banda(b, 0.268, 0.36, 0.945)); p.append(visor_banda(lente, 0.274, 0.24, 0.945)); p.append(banda_atras("elastico", bl, 0.945, 0.1, 0.266))
-    p.append(visera("visera", a, 0.2, 1.085, 0.2, 0.46, -4, 0.026))      # ancha y de frente redondeado, no en punta
+    # casco de motocross como los de verdad: cáscara entera, abertura grande y oscura para los ojos, mentonera que sale hacia adelante y visera larga de frente recto
+    a = M("cro_naranja", "#f07020", 0.35); b = M("cro_negro", "#17171c", 0.4); cr = M("cromo", "#d8dce4", 0.15, 0, 0.9)
+    p = [D.esfera("casco", 0.262, CC, a, (1, 1.08, 1.0), 16, 10)]
+    p.append(visor_banda(b, 0.269, 0.6, 0.95)); p.append(visor_banda(M("cro_fondo", "#060608", 0.9), 0.272, 0.46, 0.955))      # borde de goma y, adentro, el hueco
+    p.append(D.esfera("mentonera", 0.2, (0, 0.2, 0.79), a, (0.98, 1.25, 0.52), 14, 8)); p.append(D.esfera("rejilla", 0.05, (0, 0.435, 0.785), b, (0.9, 0.45, 1.0), 8, 6))
+    for s in (-1, 1): p.append(D.esfera("toma", 0.03, (s * 0.12, 0.39, 0.79), b, (1.3, 0.5, 0.8), 8, 5)); p.append(D.cilindro("tornillo", 0.022, 0.02, (s * 0.262, 0.1, 1.06), cr, "X", 8))
+    vz = visera("visera", a, 0.08, 1.16, 0.52, 0.5, -3, 0.03); D.cortar(vz, (0, 0.47, 1.16), (0, 1, 0)); p.append(vz)
+    vb = visera("visera_abajo", b, 0.08, 1.148, 0.5, 0.47, -3, 0.022); D.cortar(vb, (0, 0.465, 1.148), (0, 1, 0)); p.append(vb)
+    for s in (-1, 1): p.append(D.esfera("nervio", 1.0, (s * 0.1, 0.27, 1.185), a, (0.03, 0.19, 0.02), 8, 5))
+    p.append(D.toro("borde", 0.19, 0.035, (0, 0.08, 0.72), b, seg=16, seg2=6, escala=(1.05, 1.3, 1)))
     return D.unir("casco_cross", p, (0, 0.05, 0.7))
-
 def casco_retro():
     a = M("ret_crema", "#efe6cf", 0.35); r = M("ret_rojo", "#c8281e", 0.4); az = M("ret_azul", "#1f4fa0", 0.4); cu = M("ret_cuero", "#6a4428", 0.6); lente = M("ret_lente", "#ffb347", 0.05, 0.3, 0.7); cr = M("cromo", "#d8dce4", 0.15, 0, 0.9)
     p = cara() + [cascara(a), gajo("franja", az, 0.2, 0, 0.262), gajo("franja2", r, 0.1, 0, 0.268)]      # una sola franja ancha: azul con el centro rojo

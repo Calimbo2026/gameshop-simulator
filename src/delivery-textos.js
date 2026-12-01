@@ -2,7 +2,7 @@
    Para cambiar una frase alcanza con editarla acá. Lo que está entre llaves se reemplaza solo: {n}, {repuesto}, {barrio}, {linea}. */
 GS.DELIVERY_TXT = {
   inicio: { etiqueta: 'ARCADE', titulo: 'Delivery Gamer BA', bajada: 'Salí a repartir por Buenos Aires. Esquivá el tránsito, juntá monedas y entregá a tiempo.', carril: 'Carril', saltar: 'Saltar', agacharse: 'Agacharse', record: 'Tu récord: {n}', boton: 'Tocá para arrancar' },
-  hud: { record: 'récord {n}', combo: 'x{n} seguidos', escudo: 'casco extra', subte: 'Línea B · {n} s' },
+  hud: { record: 'récord {n}', combo: 'x{n} seguidos', escudo: 'casco extra', subte: 'Línea B · {n} m', boca: 'SUBTE: subite a la vereda', salida: 'SALIDA: pasate al andén' },
   zona: { barrio: 'Por el barrio', corrientes: 'Av. Corrientes', subte: 'Sobre la Línea B', noche: 'Buenos Aires de noche', bonusEntra: '¡Bajaste al subte!', bonusSale: 'De vuelta a la calle' },
   poder: { iman: ['Parlante: imán', '🔊 ¡Parlante! Atrae las monedas'], turbo: ['Placa de video: turbo', '⚡ ¡Placa de video! A fondo'], x2: ['Joystick: puntos dobles', '🎮 ¡Joystick! Todo vale doble'], escudo: ['Casco extra', '⛑️ Casco extra puesto'], escudoUsado: 'Uf, te salvó el casco', turboPaso: '¡Permiso!' },
   pedido: {
@@ -12,6 +12,7 @@ GS.DELIVERY_TXT = {
     loTenes: '¡Lo tenés! Ahora entregalo', entregalo: 'Entregalo en {barrio}', vencido: 'Se pasó la hora',
     entregaOk: ['¡Entregado!', 'Llegó justo', 'Cliente feliz', '¡Qué rapidez!', 'Entrega perfecta', '¡Gracias, genio!', 'A tiempo', '¡Uno más!']
   },
+  tut: { boton: 'Cómo se juega', carril: 'Deslizá a los costados para cambiar de carril', saltar: 'Deslizá hacia arriba para saltar', agachar: 'Deslizá hacia abajo para agacharte', camion: 'Subite al camión y andá por arriba del colectivo', listo: '¡Listo! A repartir', otra: 'Otra vez:' },
   casi: { poco: '¡Por poco!', justo: ['¡Finito!', '¡Justo a tiempo!', '¡Qué reflejos!', '¡Pasaste raspando!'], golpe: '¡Uy! La próxima no zafás' },
   tienda: { boton: 'Vestidor', titulo: 'VESTIDOR', casco: 'Cascos', arriba: 'Ropa', pant: 'Pantalones', moto: 'Moto', codigo: 'Código', usar: 'Usar', comprar: 'Comprar', puesto: 'En uso', tuyo: 'Es tuyo', falta: 'Te faltan {n}', comprado: '¡Te queda pintado!', volver: 'Listo ✓',
     canjear: 'Canjear', conCodigo: 'Con código', soloCodigo: 'Se consigue con un código', codigoTxt: '¿Te dieron un código en GameShop? Escribilo acá.', codigoOk: '¡Código canjeado! Sumaste {n}', codigoSkin: '¡Desbloqueaste la moto Roja GameShop!', codigoMal: 'Ese código no existe. Revisalo y probá de nuevo', codigoUsado: 'Ese código ya lo canjeaste',
@@ -26,6 +27,7 @@ GS.DELIVERY_TXT = {
     frases: {
       bus: ['Justo salía el {linea}.', 'El {linea} venía con todo.', 'El {linea} no esperaba a nadie.', 'Te ganó de mano el {linea}.', 'Ese {linea} dobló sin avisar.', 'Había un {linea} donde querías pasar.'],
       auto: ['El taxi frenó a levantar un pasajero.', 'Ese auto estaba en doble fila.', 'La camioneta estaba descargando.', 'Había más tránsito del que parecía.', 'Se armó un embotellamiento.', 'Ese semáforo estaba en rojo hace rato.'],
+      tope: ['Se terminaban las vías.', 'Había que pasarse al andén.', 'Fin del recorrido: la salida era por el costado.'],
       bici: ['El ciclista iba tranquilo por su carril.', 'Esa bici no tenía apuro.', 'La bicisenda quedaba para el otro lado.'],
       camionr: ['El camión estaba descargando.', 'Ese camión de reparto no se movía más.', 'Te ganó el camión del mayorista.'],
       pozo: ['Había un bache y no era chico.', 'Ese pozo no estaba ayer.', 'La calle tenía una sorpresa.'],
