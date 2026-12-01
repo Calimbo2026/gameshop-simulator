@@ -931,3 +931,4 @@ body:has(#mg:not([hidden])) #coach:not(.big) { display: none; }
 .gcard em { position: absolute; top: 12px; left: 12px; background: #f5c518; color: #17171c; font: 900 12px/1 system-ui, sans-serif; letter-spacing: .08em; padding: 6px 9px; border-radius: 99px; font-style: normal; }
 .home-web { align-self: center; color: #f5c518; font-weight: 800; text-decoration: none; padding: 6px; font-size: 14px; }
 @media (min-width: 760px) and (min-height: 520px) { .home-in { width: min(100%, 860px); display: grid; grid-template-columns: 1fr 1fr; } .home-in .logo, .home-t, .home-web { grid-column: 1 / -1; justify-self: center; } }
+.dlv-logro { margin: 0; font-weight: 800; font-size: 13.5px; color: #f5c518; }

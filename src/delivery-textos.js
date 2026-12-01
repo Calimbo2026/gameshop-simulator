@@ -13,6 +13,8 @@ GS.DELIVERY_TXT = {
     entregaOk: ['¡Entregado!', 'Llegó justo', 'Cliente feliz', '¡Qué rapidez!', 'Entrega perfecta', '¡Gracias, genio!', 'A tiempo', '¡Uno más!']
   },
   tut: { boton: 'Cómo se juega', carril: 'Deslizá a los costados para cambiar de carril', saltar: 'Deslizá hacia arriba para saltar', agachar: 'Deslizá hacia abajo para agacharte', camion: 'Subite al camión y andá por arriba del colectivo', listo: '¡Listo! A repartir', otra: 'Otra vez:' },
+  hora: ['☀️ Amanece: otro día de reparto', '🌇 Cae la tarde', '🌙 Se hizo de noche'],
+  logro: { workaholic: '🏆 Logro: Workaholic · +200', titulo: 'Workaholic: trabajaste el día entero sin parar' },
   casi: { poco: '¡Por poco!', justo: ['¡Finito!', '¡Justo a tiempo!', '¡Qué reflejos!', '¡Pasaste raspando!'], golpe: '¡Uy! La próxima no zafás' },
   tienda: { boton: 'Vestidor', titulo: 'VESTIDOR', casco: 'Cascos', arriba: 'Ropa', pant: 'Pantalones', moto: 'Moto', codigo: 'Código', usar: 'Usar', comprar: 'Comprar', puesto: 'En uso', tuyo: 'Es tuyo', falta: 'Te faltan {n}', comprado: '¡Te queda pintado!', volver: 'Listo ✓',
     canjear: 'Canjear', conCodigo: 'Con código', soloCodigo: 'Se consigue con un código', codigoTxt: '¿Te dieron un código en GameShop? Escribilo acá.', codigoOk: '¡Código canjeado! Sumaste {n}', codigoSkin: '¡Desbloqueaste la moto Roja GameShop!', codigoMal: 'Ese código no existe. Revisalo y probá de nuevo', codigoUsado: 'Ese código ya lo canjeaste',
