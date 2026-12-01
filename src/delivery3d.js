@@ -54,7 +54,7 @@ GS.Delivery3D = (() => {
     if (k === 'bus' && GS.MODELS && (GS.MODELS.colectivo || GS.MODELS['bus_' + o.line.n])) {      /* colectivo de Blender: un solo modelo, con los colores y las franjas de cada línea; el número lo pone el juego sobre las anclas */
       const uni = !!GS.MODELS.colectivo, m = model(uni ? 'colectivo' : 'bus_' + o.line.n), by = m.userData.by, n = o.line.n, L = o.line; g.add(m);
       if (uni) { const C = { bus_c1: L.c1, bus_c2: L.c2, bus_c3: L.c3, bus_panel: L.rb, bus_parag: L.pb || L.c2, bus_techo: L.tc || L.c1 }; m.traverse(x => { if (x.isMesh && C[x.material.name]) x.material = mat(hexN(C[x.material.name])); if (x.name && x.name.indexOf('diag_') === 0) x.visible = x.name === 'diag_' + n; }); }
-      const put = (an, w, h, tex, ry) => { if (!by[an]) return null; const pl = M(plane(w, h), glow(0xffffff, { map: tex, transparent: true }), 0, 0, 0, by[an]); if (ry) pl.rotation.y = ry; return pl; };
+      const put = (an, w, h, tex, ry) => { if (!by[an]) return null; const mt = curved(new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 })), pl = M(plane(w, h), mt, 0, 0, 0, by[an]); pl.renderOrder = 2; if (ry) pl.rotation.y = ry; pl.translateZ(0.012); return pl; };
       put('ancla_num_tras', 0.62, 0.36, label(n, null, L.rf, 256, 150, 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif')); put('ancla_cartel_tras', 0.34, 0.15, label(n, null, '#ffb020', 256, 110));
       put('ancla_num_izq', 0.8, 0.4, label(n, null, L.sf, 256, 128, 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif'), -Math.PI / 2); put('ancla_num_der', 0.8, 0.4, label(n, null, L.sf, 256, 128, 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif'), Math.PI / 2); put('ancla_cartel', 0.5, 0.17, label(n, null, '#ffb020', 256, 90), Math.PI);
       [-1, 1].forEach(sd => { const an = by[sd < 0 ? 'ancla_giro_izq' : 'ancla_giro_der']; if (an) { const bl = M(box(0.11, 0.13, 0.04), glow(0xffd040), 0, 0, 0.01, an); bl.visible = false; g.userData['bl' + sd] = bl; } });
@@ -64,6 +64,11 @@ GS.Delivery3D = (() => {
       [4.0, -4.0].forEach((z, i) => { const c = model('subte'); c.rotation.y = Math.PI; c.position.z = z; g.add(c); if (!i && c.userData.by.ancla_cartel) M(plane(0.42, 0.13), glow(0xffffff, { map: label('J. M. de Rosas', null, '#222', 256, 80), transparent: true }), 0, 0, 0, c.userData.by.ancla_cartel); });
       blob(g, 1.5, 17); return g;
     }
+    if ((k === 'car' || k === 'taxi' || k === 'van') && GS.MODELS && GS.MODELS.autos) {      /* autos de Blender: auto chico, sedán (y taxi negro con techo amarillo) y camioneta */
+      const all = model('autos'), by = all.userData.by, taxi = k === 'taxi', van = k === 'van', ci = o._ci != null ? o._ci : (o._ci = Math.floor(Math.random() * CARS.length)), node = by[van ? 'camioneta' : taxi || ci % 2 ? 'sedan' : 'auto'];
+      if (node) { const c = taxi ? 0x1c1c20 : van ? [0xf0f0f2, 0xd8dce4, 0x4a78c8, 0xc84a4a, 0xf0f0f2][ci] : CARS[ci], C = { auto_carro: c, auto_techo: taxi ? 0xf5c518 : c };
+        node.traverse(x => { if (x.isMesh && C[x.material.name] != null) x.material = mat(C[x.material.name]); }); node.position.set(0, 0, 0); g.add(node); if (taxi && by.taxi_cartel) { by.taxi_cartel.position.set(0, 0, 0); g.add(by.taxi_cartel); }
+        blob(g, van ? 1.2 : 1.08, van ? 3.4 : 2.5); g.scale.set(1.18, 1.25, 1.12); return g; } }
     if (k === 'bus' || k === 'tren') {
       const tren = k === 'tren', L = tren ? 16 : 5.2, hw = 0.45, H0 = tren ? 1.75 : 1.5, c1 = tren ? 0xe6c020 : hexN(o.line.c1), c2 = tren ? 0x2a2a30 : hexN(o.line.c2), y0 = tren ? 0.22 : 0.2;
       M(box(hw * 2, H0, L), mat(c1), 0, y0 + H0 / 2, 0, g); M(box(hw * 2 + 0.02, H0 * (tren ? 0.06 : 0.3), L + 0.02), mat(c2), 0, y0 + H0 * (tren ? 0.5 : 0.15), 0, g);

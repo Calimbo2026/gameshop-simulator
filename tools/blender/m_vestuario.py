@@ -23,19 +23,33 @@ def franja(m, x=0.0, ancho=2.3, r=0.238, cortada=True):
 
 def visor_banda(m, r=0.272, alto=0.4, z=0.955, y=0.05):
     v = D.esfera("visor", r, (0, y, z), m, (1.0, 1.08, alto), 16, 8); D.cortar(v, (0, y + 0.07, z), (0, -1, 0)); return v
+def gajo(nombre, m, ancho=0.16, x=0.0, r=0.266, esc=(1.04, 1.0), corte=True):
+    """Franja limpia sobre el casco: una rebanada apenas más grande que la cáscara, de adelante hacia atrás."""
+    f = D.esfera(nombre, r, (x, CC[1], CC[2]), m, (ancho, esc[0], esc[1]), 16, 10)
+    if corte: D.cortar(f, (0, 0.06, 0.875), (0, 0.55, -1))
+    return f
+def visera(nombre, m, y0, z, largo, ancho, caida=-10, grosor=0.022):
+    """Visera curva de verdad: medio disco redondeado que nace del casco y cae un poco hacia adelante."""
+    o = D.esfera(nombre, 1.0, (0, y0, z), m, (ancho / 2, largo, grosor), 14, 6); o.rotation_euler = (math.radians(caida), 0, 0); D.cortar(o, (0, y0, z), (0, -1, 0)); return o
+def banda_atras(nombre, m, z, alto=0.1, r=0.268):
+    o = D.esfera(nombre, r, (0, CC[1], z), m, (1.0, 1.04, alto), 16, 6); D.cortar(o, (0, 0.12, z), (0, 1, 0)); return o
+def pecho(nombre, ancho, alto, x, z, m, grosor=0.012, bisel=0.004):
+    """Detalle chato apoyado sobre el frente del torso (que está inclinado 9 grados)."""
+    return D.caja(nombre, (ancho, grosor, alto), (x, 0.170 + 0.156 * (z - 0.408), z), m, bisel, rot=(-9, 0, 0))
+
 def casco_integral():
     a = M("int_rojo", "#e10600", 0.3); b = M("int_blanco", "#f4f4f2", 0.35); n = M("negro", "#141418", 0.45); vis = M("int_visor", "#39c8ff", 0.08, 0.5, 0.85)
     p = [D.esfera("casco", 0.262, CC, a, (1, 1.08, 1.02), 16, 10), D.esfera("menton", 0.2, (0, 0.14, 0.8), a, (1.06, 1.0, 0.6), 14, 8)]
-    p.append(visor_banda(vis, 0.272, 0.4)); p.append(visor_banda(n, 0.268, 0.5))
-    p.append(franja(b, 0, 2.3, 0.246, False))
-    p.append(D.caja("aleron", (0.22, 0.16, 0.03), (0, -0.2, 1.13), b, 0.012, rot=(22, 0, 0))); p.append(D.caja("aleron_pie", (0.08, 0.1, 0.06), (0, -0.17, 1.1), a, 0.02, rot=(22, 0, 0)))
-    for s in (-1, 1): p.append(D.caja("toma_m", (0.07, 0.03, 0.045), (s * 0.1, 0.325, 0.8), n, 0.012)); p.append(D.caja("raya", (0.02, 0.3, 0.05), (s * 0.262, 0.0, 0.84), b, 0.008))
+    p.append(visor_banda(n, 0.268, 0.62)); p.append(visor_banda(vis, 0.273, 0.5))
+    fr = gajo("franja", b, 0.24, 0, 0.27, (1.08, 1.02), False); D.cortar(fr, (0, 0.2, 1.05), (0, 0.6, -1)); p.append(fr)
+    al = D.esfera("aleron", 1.0, (0, -0.15, 1.12), b, (0.13, 0.17, 0.02), 12, 6); al.rotation_euler = (math.radians(20), 0, 0); D.cortar(al, (0, -0.15, 1.12), (0, 1, 0)); p.append(al)
+    for s in (-1, 1): p.append(D.cilindro("pivote", 0.045, 0.03, (s * 0.268, 0.09, 0.955), n, "X", 12)); p.append(D.esfera("toma", 0.035, (s * 0.09, 0.318, 0.8), n, (1, 0.4, 0.5), 8, 5))
     p.append(D.toro("cuello", 0.17, 0.05, (0, 0.05, 0.71), n, seg=14, seg2=6))
     return D.unir("casco_integral", p, (0, 0.05, 0.7))
 
 def casco_gamer():
     a = M("gam_negro", "#1c1c24", 0.3); rosa = M("gam_rosa", "#ff3fb4", 0.3, 1.6); cel = M("gam_celeste", "#37e0ff", 0.3, 1.6); verde = M("gam_hud", "#5dff9b", 0.15, 1.1); n = M("negro", "#141418", 0.45)
-    p = cara() + [cascara(a), franja(rosa, 0, 0.8)]
+    p = cara() + [cascara(a), gajo("franja", rosa, 0.07, 0, 0.262)]
     p.append(D.esfera("hud", 0.215, (0, 0.105, 0.935), verde, (1.04, 1.0, 0.36), 14, 6))
     arco = D.toro("vincha", 0.275, 0.03, CC, n, rot=(90, 0, 0), seg=18, seg2=5); D.cortar(arco, (0, 0, CC[2] - 0.02), (0, 0, -1)); p.append(arco)
     for s, luz in ((-1, rosa), (1, cel)):
@@ -46,34 +60,31 @@ def casco_gamer():
 
 def casco_cross():
     a = M("cro_naranja", "#f07020", 0.35); b = M("cro_negro", "#17171c", 0.4); bl = M("cro_blanco", "#f4f4f2", 0.4); lente = M("cro_lente", "#ffc23a", 0.06, 0.4, 0.9)
-    p = [D.esfera("cara", 0.2, (0, 0.06, 0.885), b, seg=10, anillos=6), cascara(a, 0.26), franja(bl, 0, 1.6), franja(b, 0, 0.5, 0.243)]
-    p.append(D.esfera("mentonera", 0.19, (0, 0.17, 0.79), a, (1.0, 1.05, 0.5), 14, 8)); p.append(D.caja("mentonera_punta", (0.13, 0.08, 0.08), (0, 0.36, 0.79), bl, 0.03))
-    for s in (-1, 1): p.append(D.caja("rejilla", (0.045, 0.03, 0.035), (s * 0.1, 0.345, 0.8), b, 0.008, rot=(0, 0, s * -18)))
-    p.append(D.caja("visera", (0.34, 0.26, 0.03), (0, 0.3, 1.13), a, 0.014, rot=(-12, 0, 0))); p.append(D.caja("visera_filo", (0.3, 0.05, 0.034), (0, 0.41, 1.105), b, 0.012, rot=(-12, 0, 0))); p.append(D.caja("visera_raya", (0.06, 0.2, 0.034), (0, 0.29, 1.134), bl, 0.01, rot=(-12, 0, 0)))
-    p.append(visor_banda(b, 0.268, 0.34, 0.945)); p.append(visor_banda(lente, 0.275, 0.22, 0.945))
-    el = D.toro("elastico", 0.262, 0.02, (0, 0.05, 0.945), bl, seg=18, seg2=5, escala=(1, 1.04, 2.0)); D.cortar(el, (0, 0.1, 0.945), (0, 1, 0)); p.append(el)
+    p = [D.esfera("cara", 0.2, (0, 0.06, 0.885), b, seg=12, anillos=8), cascara(a, 0.26), gajo("franja", bl, 0.22, 0, 0.271), gajo("franja2", b, 0.07, 0, 0.275)]
+    p.append(D.esfera("mentonera", 0.2, (0, 0.15, 0.79), a, (1.0, 1.2, 0.5), 14, 8)); p.append(D.esfera("rejilla", 0.05, (0, 0.385, 0.79), b, (1.6, 0.4, 0.7), 8, 5))
+    p.append(visor_banda(b, 0.268, 0.36, 0.945)); p.append(visor_banda(lente, 0.274, 0.24, 0.945)); p.append(banda_atras("elastico", bl, 0.945, 0.1, 0.266))
+    p.append(visera("visera", a, 0.16, 1.1, 0.36, 0.4, -6)); p.append(visera("visera_filo", b, 0.16, 1.092, 0.365, 0.405, -6, 0.012))
     return D.unir("casco_cross", p, (0, 0.05, 0.7))
 
 def casco_retro():
     a = M("ret_crema", "#efe6cf", 0.35); r = M("ret_rojo", "#c8281e", 0.4); az = M("ret_azul", "#1f4fa0", 0.4); cu = M("ret_cuero", "#6a4428", 0.6); lente = M("ret_lente", "#ffb347", 0.05, 0.3, 0.7); cr = M("cromo", "#d8dce4", 0.15, 0, 0.9)
-    p = cara() + [cascara(a), franja(r, -0.045, 1.0), franja(az, 0.045, 1.0)]
-    p.append(D.caja("visera", (0.3, 0.1, 0.03), (0, 0.3, 1.06), cu, 0.012, rot=(-12, 0, 0)))
+    p = cara() + [cascara(a), gajo("franja", r, 0.08, -0.05, 0.263), gajo("franja2", az, 0.08, 0.05, 0.263)]
+    p.append(visera("visera", cu, 0.2, 1.035, 0.2, 0.36, -12))
     for s in (-1, 1):      # antiparras de aviador sobre los ojos
         p.append(D.cilindro("aro", 0.082, 0.05, (s * 0.088, 0.245, 0.94), cr, "Y", 14, 0.01)); p.append(D.cilindro("lente", 0.066, 0.056, (s * 0.088, 0.248, 0.94), lente, "Y", 14))
-        p.append(D.caja("orejera", (0.05, 0.16, 0.2), (s * 0.235, 0.05, 0.84), cu, 0.03)); p.append(D.cilindro("broche", 0.028, 0.03, (s * 0.262, 0.05, 0.86), cr, "X", 8))
-    p.append(D.caja("puente", (0.05, 0.03, 0.03), (0, 0.262, 0.945), cu, 0.01))
-    el = D.toro("correa", 0.258, 0.018, (0, 0.05, 0.94), cu, seg=18, seg2=5, escala=(1, 1.04, 1.8)); D.cortar(el, (0, 0.16, 0.94), (0, 1, 0)); p.append(el)
+        p.append(D.esfera("orejera", 0.13, (s * 0.225, 0.05, 0.84), cu, (0.35, 0.8, 1.0), 10, 6)); p.append(D.cilindro("broche", 0.028, 0.03, (s * 0.262, 0.05, 0.86), cr, "X", 8))
+    p.append(D.caja("puente", (0.05, 0.03, 0.03), (0, 0.262, 0.945), cu, 0.01)); p.append(banda_atras("correa", cu, 0.94, 0.08, 0.262))
     return D.unir("casco_retro", p, (0, 0.05, 0.7))
 
 def casco_robot():
-    a = M("rob_metal", "#2c303c", 0.3, 0, 0.6); b = M("rob_claro", "#8a93a6", 0.3, 0, 0.6); luz = M("rob_luz", "#ff2bd6", 0.2, 2.2); cel = M("rob_celeste", "#37e0ff", 0.2, 2.0); n = M("negro", "#141418", 0.45)
-    p = [D.esfera("casco", 0.262, CC, a, (1.02, 1.07, 1.0), 12, 8), D.caja("mandibula", (0.26, 0.2, 0.13), (0, 0.2, 0.775), b, 0.04)]
-    p.append(visor_banda(n, 0.274, 0.34, 0.95)); p.append(visor_banda(luz, 0.28, 0.13, 0.95))
-    for s in (-1, 1):
-        p.append(D.caja("aleta", (0.025, 0.2, 0.1), (s * 0.275, -0.06, 1.03), cel, 0.01, rot=(28, 0, 0))); p.append(D.cilindro("oido", 0.075, 0.05, (s * 0.262, 0.05, 0.88), b, "X", 8)); p.append(D.cilindro("oido_luz", 0.035, 0.056, (s * 0.262, 0.05, 0.88), cel, "X", 8))
-    for i in range(3): p.append(D.caja("rejilla", (0.14, 0.02, 0.014), (0, 0.302, 0.75 + i * 0.026), n, 0.004))
-    p.append(D.caja("cresta", (0.045, 0.34, 0.04), (0, 0.0, 1.195), cel, 0.014)); p.append(D.tubo("antena", (0.2, -0.05, 1.08), (0.24, -0.1, 1.36), 0.012, b, 6)); p.append(D.esfera("antena_p", 0.032, (0.24, -0.1, 1.36), luz, seg=8, anillos=6))
-    p.append(D.toro("cuello", 0.17, 0.05, (0, 0.05, 0.71), n, seg=12, seg2=6))
+    a = M("rob_plata", "#aeb6c8", 0.3, 0, 0.5); n = M("rob_negro", "#101016", 0.15); luz = M("rob_luz", "#ff2bd6", 0.2, 2.2); cel = M("rob_celeste", "#37e0ff", 0.2, 2.0)
+    p = [D.esfera("casco", 0.262, CC, a, (1.02, 1.07, 1.0), 16, 10), D.esfera("menton", 0.2, (0, 0.13, 0.8), a, (1.02, 1.0, 0.6), 14, 8)]
+    p.append(visor_banda(n, 0.27, 0.95, 0.93)); p.append(visor_banda(luz, 0.276, 0.1, 0.965))
+    for x in (-0.07, 0, 0.07): p.append(D.esfera("boca", 0.02, (x, 0.312 - abs(x) * 0.12, 0.82), cel, seg=8, anillos=5))
+    cr = gajo("cresta", cel, 0.06, 0, 0.274, (1.07, 1.0), False); D.cortar(cr, (0, 0.12, 1.12), (0, 0.6, -1)); p.append(cr)
+    for s in (-1, 1): p.append(D.cilindro("oido", 0.085, 0.05, (s * 0.262, 0.05, 0.9), n, "X", 12, 0.012)); p.append(D.toro("oido_luz", 0.06, 0.012, (s * 0.29, 0.05, 0.9), cel, rot=(0, 90, 0), seg=14, seg2=5))
+    p.append(D.tubo("antena", (0.275, 0.05, 0.95), (0.3, 0.0, 1.32), 0.012, a, 6)); p.append(D.esfera("antena_p", 0.032, (0.3, 0.0, 1.32), luz, seg=8, anillos=6))
+    p.append(D.toro("cuello", 0.17, 0.05, (0, 0.05, 0.71), n, seg=14, seg2=6))
     return D.unir("casco_robot", p, (0, 0.05, 0.7))
 
 def casco_cresta():
@@ -111,23 +122,17 @@ def cuerpo(m, cintura=None, ancho=0.42):
 def cierre(m, x=0.0, giro=0): return D.caja("cierre", (0.018, 0.02, 0.42), (x, 0.172, 0.44), m, 0.004, rot=(-9, 0, giro))
 
 def arriba_cuero():
-    n = M("cue_negro", "#1b1b20", 0.3); g = M("cue_gris", "#33333c", 0.35); cr = M("cromo", "#d8dce4", 0.15, 0, 0.9); r = M("cue_rojo", "#e10600", 0.4); piel = M("piel", "#e0ac7e", 0.7)
-    p = cuerpo(n, g) + [cierre(cr, 0.04, 14), D.cilindro("cuello", 0.095, 0.1, (0, 0.06, 0.69), piel, "Z", 14, 0.02), D.toro("cuello_alto", 0.115, 0.04, (0, 0.05, 0.7), g, rot=(8, 0, 0), seg=14, seg2=6)]
-    for s in (-1, 1):
-        p.append(D.caja("solapa", (0.15, 0.035, 0.2), (s * 0.085, 0.165, 0.6), g, 0.014, rot=(-9, 0, s * 24))); pass
-        p.append(D.esfera("hombrera", 0.115, (s * 0.25, 0.05, 0.63), g, (1, 1.05, 0.62), 12, 8)); p.append(D.caja("bolsillo", (0.1, 0.02, 0.018), (s * 0.11, 0.165, 0.36), cr, 0.004, rot=(-9, 0, s * -12)))
-    p.append(D.caja("hebilla", (0.07, 0.03, 0.06), (0, 0.14, 0.225), cr, 0.01)); p.append(D.caja("pin", (0.045, 0.02, 0.045), (-0.12, 0.166, 0.56), r, 0.012))
-    p += brazos(n, g, n, codera=g, franjas=[(0.3, g)])
-    return D.unir("arriba_cuero", p, (0, 0, 0.2))
+    n = M("cue_negro", "#1b1b20", 0.3); g = M("cue_gris", "#3a3a44", 0.4); cr = M("cromo", "#d8dce4", 0.15, 0, 0.9); piel = M("piel", "#e0ac7e", 0.7)
+    p = cuerpo(n, g) + [D.cilindro("cuello", 0.095, 0.1, (0, 0.06, 0.69), piel, "Z", 14, 0.02), D.toro("cuello_alto", 0.105, 0.04, (0, 0.055, 0.7), g, seg=14, seg2=6)]
+    p.append(pecho("cierre", 0.02, 0.4, 0, 0.44, cr)); p.append(D.caja("hebilla", (0.07, 0.03, 0.06), (0, 0.14, 0.225), cr, 0.01))
+    for s in (-1, 1): p.append(pecho("bolsillo", 0.1, 0.014, s * 0.115, 0.5, cr)); p.append(D.esfera("hombrera", 0.112, (s * 0.25, 0.05, 0.64), g, (1, 1.05, 0.55), 10, 6))
+    return D.unir("arriba_cuero", p + brazos(n, g, n), (0, 0, 0.2))
 
 def arriba_bomber():
-    v = M("bom_verde", "#5d6e3c", 0.7); o = M("bom_oscuro", "#3a4626", 0.8); na = M("bom_naranja", "#f07020", 0.6); cr = M("cromo", "#d8dce4", 0.15, 0, 0.9); am = M("bom_parche", "#f5c518", 0.5); n = M("negro", "#141418", 0.45)
-    p = cuerpo(v, o) + [cierre(cr), D.toro("cuello", 0.11, 0.045, (0, 0.06, 0.69), o, seg=18, seg2=8), D.cilindro("forro", 0.085, 0.06, (0, 0.06, 0.7), na, "Z", 12)]
-    p.append(D.cilindro("parche", 0.05, 0.012, (0.11, 0.176, 0.55), am, "Y", 14, rot=(81, 0, 0))); p.append(D.caja("parche2", (0.1, 0.012, 0.045), (-0.11, 0.176, 0.55), na, 0.006, rot=(-9, 0, 0)))
-    for s in (-1, 1): p.append(D.caja("bolsillo", (0.11, 0.02, 0.03), (s * 0.12, 0.16, 0.33), o, 0.008, rot=(-9, 0, s * -20)))
-    p.append(D.caja("bolsillo_manga", (0.03, 0.1, 0.09), (-0.345, 0.16, 0.56), o, 0.01, rot=(0, 0, -20)))
-    p += brazos(v, o, n, gordo=0.008)
-    return D.unir("arriba_bomber", p, (0, 0, 0.2))
+    v = M("bom_verde", "#5d6e3c", 0.7); o = M("bom_oscuro", "#3a4626", 0.8); na = M("bom_naranja", "#f07020", 0.6); cr = M("cromo", "#d8dce4", 0.15, 0, 0.9); n = M("negro", "#141418", 0.45); piel = M("piel", "#e0ac7e", 0.7)
+    p = cuerpo(v, o) + [D.cilindro("cuello", 0.09, 0.1, (0, 0.06, 0.69), piel, "Z", 14, 0.02), D.toro("cuello_ropa", 0.1, 0.036, (0, 0.055, 0.695), o, seg=14, seg2=6), pecho("cierre", 0.02, 0.4, 0, 0.44, cr)]
+    for s in (-1, 1): p.append(pecho("bolsillo", 0.1, 0.022, s * 0.115, 0.34, o))
+    return D.unir("arriba_bomber", p + brazos(v, o, n, gordo=0.008, franjas=[(0.3, na)]), (0, 0, 0.2))
 
 def arriba_hoodie():
     v = M("hoo_violeta", "#7a3fc0", 0.8); o = M("hoo_oscuro", "#5a2c92", 0.8); bl = M("hoo_blanco", "#f4f4f2", 0.6); piel = M("piel", "#e0ac7e", 0.7); am = M("hoo_amarillo", "#f5c518", 0.5)
@@ -139,20 +144,17 @@ def arriba_hoodie():
 
 def arriba_remera():
     bl = M("rem_blanco", "#f4f4f2", 0.8); r = M("rem_rojo", "#e10600", 0.7); piel = M("piel", "#e0ac7e", 0.7); n = M("negro", "#141418", 0.45); cel = M("rem_reloj", "#37e0ff", 0.3, 0.8)
-    p = cuerpo(bl) + [D.cilindro("cuello", 0.095, 0.1, (0, 0.06, 0.69), piel, "Z", 14, 0.02), D.toro("ribete", 0.105, 0.022, (0, 0.06, 0.665), r, rot=(10, 0, 0), seg=18, seg2=6)]
-    p.append(D.caja("banda", (0.428, 0.288, 0.06), (0, 0.04, 0.5), r, 0.025, rot=(-9, 0, 0))); p.append(D.caja("banda2", (0.428, 0.288, 0.025), (0, 0.047, 0.435), n, 0.01, rot=(-9, 0, 0)))
+    p = cuerpo(bl, bl) + [D.cilindro("cuello", 0.095, 0.1, (0, 0.06, 0.69), piel, "Z", 14, 0.02), D.toro("ribete", 0.105, 0.022, (0, 0.06, 0.665), r, rot=(10, 0, 0), seg=14, seg2=5)]
+    p.append(D.caja("banda", (0.428, 0.288, 0.07), (0, 0.04, 0.5), r, 0.028, rot=(-9, 0, 0)))
     p += brazos(bl, r, piel, corta=True)
     p.append(D.tubo("reloj", (-0.293, 0.475, 0.394), (-0.287, 0.51, 0.389), 0.075, n, 8)); p.append(D.caja("reloj_p", (0.06, 0.05, 0.02), (-0.29, 0.49, 0.462), cel, 0.008))
     return D.unir("arriba_remera", p, (0, 0, 0.2))
 
 def arriba_racing():
-    bl = M("rac_blanco", "#f4f4f2", 0.35); az = M("rac_azul", "#1b55d8", 0.35); r = M("rac_rojo", "#e10600", 0.35); n = M("negro", "#141418", 0.45); cr = M("cromo", "#d8dce4", 0.15, 0, 0.9)
-    p = cuerpo(bl, n) + [D.cilindro("cuello", 0.105, 0.12, (0, 0.06, 0.7), az, "Z", 14, 0.03), cierre(n), D.caja("banda", (0.428, 0.288, 0.07), (0, 0.045, 0.55), r, 0.028, rot=(-9, 0, 0))]
-    for s in (-1, 1):
-        p.append(D.caja("lateral", (0.09, 0.285, 0.44), (s * 0.172, 0.03, 0.43), az, 0.04, rot=(-9, 0, 0))); pass
-        p.append(D.esfera("hombrera", 0.085, (s * 0.26, 0.05, 0.665), cr, (1, 1.1, 0.5), 10, 6)); p.append(D.caja("raya", (0.05, 0.014, 0.2), (s * 0.07, 0.172, 0.36), az, 0.006, rot=(-9, 0, 0)))
-    p += brazos(az, n, r, codera=cr, franjas=[(0.3, bl), (0.5, r)])
-    return D.unir("arriba_racing", p, (0, 0, 0.2))
+    bl = M("rac_blanco", "#f4f4f2", 0.35); az = M("rac_azul", "#1b55d8", 0.35); r = M("rac_rojo", "#e10600", 0.35); n = M("negro", "#141418", 0.45)
+    p = cuerpo(bl, n) + [D.cilindro("cuello", 0.105, 0.12, (0, 0.06, 0.7), az, "Z", 14, 0.03), pecho("cierre", 0.02, 0.4, 0, 0.44, n)]
+    p.append(D.caja("banda", (0.428, 0.288, 0.075), (0, 0.045, 0.55), r, 0.028, rot=(-9, 0, 0))); p.append(D.caja("banda2", (0.428, 0.288, 0.035), (0, 0.04, 0.485), az, 0.014, rot=(-9, 0, 0)))
+    return D.unir("arriba_racing", p + brazos(az, n, n, franjas=[(0.32, bl)]), (0, 0, 0.2))
 
 def arriba_puffer():
     am = M("puf_amarillo", "#f5c518", 0.55); o = M("puf_oscuro", "#d49c0a", 0.6); n = M("negro", "#141418", 0.45); cr = M("cromo", "#d8dce4", 0.15, 0, 0.9)
@@ -164,8 +166,8 @@ def arriba_puffer():
     return D.unir("arriba_puffer", p, (0, 0, 0.2))
 
 # ---------- pantalones ----------
-def piernas(nombre, tela, zapa, suela, corto=False, raya=None, rodillera=None, bolsillo=None, bota=None, media=None, puntera=None, ancho=0.0):
-    piel = M("piel", "#e0ac7e", 0.7); p = [D.caja("cadera", (0.33 + ancho, 0.28, 0.21), (0, 0, 0.105), tela, 0.08)]
+def piernas(nombre, tela, zapa, suela, corto=False, raya=None, rodillera=None, parche=None, bota=None, media=None, puntera=None, anillos=None, puno=None):
+    piel = M("piel", "#e0ac7e", 0.7); p = [D.caja("cadera", (0.33, 0.28, 0.21), (0, 0, 0.105), tela, 0.08)]
     for s in (-1, 1):
         cad, rod, tob = (s * 0.1, 0.04, 0.11), (s * 0.115, 0.41, 0.115), (s * 0.115, 0.4, -0.27)
         if corto:
@@ -174,29 +176,29 @@ def piernas(nombre, tela, zapa, suela, corto=False, raya=None, rodillera=None, b
                 p.append(D.tubo("media", mix(rod, tob, 0.5), tob, 0.072, media[0], 8, r2=0.068))
                 for k in (0.54, 0.62): p.append(D.tubo("media_r", mix(rod, tob, k), mix(rod, tob, k + 0.04), 0.075, media[1], 8))
         else:
-            p.append(D.tubo("muslo", cad, rod, 0.088 + ancho, tela, 8)); p.append(D.esfera("rodilla", 0.09 + ancho, rod, tela, seg=10, anillos=6)); p.append(D.tubo("pantorrilla", rod, tob, 0.078 + ancho, tela, 8, r2=0.07 + ancho * 0.5))
-            if raya:
-                c2 = (cad[0] + s * 0.05, cad[1], cad[2] + 0.02); r2 = (rod[0] + s * 0.05, rod[1], rod[2] + 0.02); p.append(D.tubo("raya", c2, r2, 0.05 + ancho, raya, 8)); p.append(D.tubo("raya2", (rod[0] + s * 0.045, rod[1] + 0.02, rod[2]), (tob[0] + s * 0.04, tob[1] + 0.02, tob[2] + 0.06), 0.045, raya, 8))
+            p.append(D.tubo("muslo", cad, rod, 0.088, tela, 8)); p.append(D.esfera("rodilla", 0.09, rod, tela, seg=10, anillos=6)); p.append(D.tubo("pantorrilla", rod, tob, 0.078, tela, 8, r2=0.07))
+            for k, mm in (anillos or []): p.append(D.tubo("anillo", mix(cad, rod, k), mix(cad, rod, k + 0.07), 0.092, mm, 8))
+            if puno and not bota: p.append(D.tubo("puno", mix(rod, tob, 0.82), mix(rod, tob, 0.97), 0.08, puno, 8))
         if rodillera: p.append(D.esfera("rodillera", 0.078, (rod[0], rod[1] + 0.04, rod[2] + 0.02), rodillera, (1, 0.7, 1), 10, 6))
-        if bolsillo: p.append(D.caja("bolsillo", (0.05, 0.17, 0.14), (s * 0.2, 0.22, 0.1), bolsillo[0], 0.016)); p.append(D.caja("tapa", (0.056, 0.18, 0.05), (s * 0.202, 0.22, 0.155), bolsillo[1], 0.012))
+        if parche: p.append(D.esfera("bolsillo", 0.09, (s * 0.185, 0.23, 0.115), parche, (0.3, 1.0, 0.85), 10, 6)); p.append(D.esfera("boton", 0.016, (s * 0.214, 0.23, 0.15), suela, seg=6, anillos=4))
         if bota:
             p.append(D.tubo("cana", mix(rod, tob, 0.45), tob, 0.09, bota, 8)); p.append(D.caja("bota", (0.16, 0.32, 0.15), (s * 0.115, 0.45, -0.3), bota, 0.05))
         else:
             p.append(D.caja("zapa", (0.15, 0.3, 0.12), (s * 0.115, 0.45, -0.31), zapa, 0.05)); p.append(D.caja("lengueta", (0.09, 0.06, 0.07), (s * 0.115, 0.4, -0.245), suela, 0.02))
-            if not corto and not bota and ancho: p.append(D.tubo("elastico", mix(rod, tob, 0.86), tob, 0.082, puntera or tela, 8))
         p.append(D.caja("suela", (0.158, 0.31, 0.04), (s * 0.115, 0.45, -0.362), suela, 0.014)); p.append(D.caja("puntera", (0.13, 0.08, 0.07), (s * 0.115, 0.575, -0.325), puntera or suela, 0.03))
     return D.unir(nombre, p, (0, 0, 0))
 
-def pant_cargo(): return piernas("pant_cargo", M("car_beige", "#b59a6a", 0.85), None, M("car_suela", "#2a2018", 0.8), bolsillo=(M("car_beige", "#b59a6a", 0.85), M("car_oscuro", "#8c7448", 0.85)), bota=M("car_bota", "#6a4428", 0.6), rodillera=M("car_oscuro", "#8c7448", 0.85), ancho=0.012)
-def pant_jogger(): return piernas("pant_jogger", M("jog_gris", "#8a8e98", 0.85), M("jog_blanco", "#f4f4f2", 0.5), M("jog_celeste", "#37e0ff", 0.4, 0.5), raya=M("jog_blanco", "#f4f4f2", 0.5), puntera=M("jog_oscuro", "#5a5e68", 0.8), ancho=0.01)
+def pant_cargo(): return piernas("pant_cargo", M("car_beige", "#b59a6a", 0.85), None, M("car_suela", "#2a2018", 0.8), parche=M("car_oscuro", "#977d4f", 0.85), bota=M("car_bota", "#6a4428", 0.6))
+def pant_jogger(): return piernas("pant_jogger", M("jog_gris", "#8a8e98", 0.85), M("jog_blanco", "#f4f4f2", 0.5), M("jog_celeste", "#37e0ff", 0.4, 0.5), anillos=[(0.38, M("jog_blanco", "#f4f4f2", 0.5)), (0.52, M("jog_blanco", "#f4f4f2", 0.5))], puno=M("jog_oscuro", "#5a5e68", 0.8), puntera=M("jog_blanco", "#f4f4f2", 0.5))
 def pant_short(): return piernas("pant_short", M("sho_azul", "#1b55d8", 0.8), M("sho_rojo", "#e10600", 0.5), M("sho_blanco", "#f4f4f2", 0.5), corto=True, raya=M("sho_blanco", "#f4f4f2", 0.5), media=(M("sho_blanco", "#f4f4f2", 0.5), M("sho_rojo", "#e10600", 0.5)))
-def pant_racing(): return piernas("pant_racing", M("prc_negro", "#1b1b20", 0.3), None, M("prc_suela", "#141418", 0.6), raya=M("prc_blanco", "#f4f4f2", 0.4), rodillera=M("prc_rojo", "#e10600", 0.35), bota=M("prc_bota", "#26262e", 0.35), puntera=M("prc_rojo", "#e10600", 0.35))
+def pant_racing(): return piernas("pant_racing", M("prc_negro", "#1b1b20", 0.3), None, M("prc_suela", "#141418", 0.6), rodillera=M("prc_rojo", "#e10600", 0.35), bota=M("prc_bota", "#26262e", 0.35), puntera=M("prc_rojo", "#e10600", 0.35), anillos=[(0.3, M("prc_blanco", "#f4f4f2", 0.4))])
 
 def c0():
     bl = M("cl_blanco", "#f4f4f2", 0.4); r = M("cl_rojo", "#e10600", 0.5); vis = M("cl_visor", "#101826", 0.12)
-    p = cara() + [cascara(bl), franja(r), D.esfera("antifaz", 0.215, (0, 0.105, 0.935), vis, (1.04, 1.0, 0.44), 14, 6), D.caja("visera", (0.36, 0.17, 0.035), (0, 0.33, 1.035), r, 0.016, rot=(-10, 0, 0))]
+    p = cara() + [cascara(bl), gajo("franja", r, 0.17), D.esfera("antifaz", 0.215, (0, 0.105, 0.935), vis, (1.04, 1.0, 0.44), 14, 6), visera("visera", r, 0.2, 1.035, 0.24, 0.38, -10)]
     for s in (-1, 1): p.append(D.cilindro("oreja", 0.07, 0.05, (s * 0.25, 0.04, 0.9), r, "X", 12, 0.012))
     return D.unir("c0", p, (0, 0.05, 0.7))
+
 def a0():
     n = M("cl_campera", "#23232b", 0.7); r = M("cl_rojo", "#e10600", 0.5); r2 = M("cl_rojo_osc", "#a80400", 0.55); bl = M("cl_blanco", "#f4f4f2", 0.4); ng = M("negro", "#141418", 0.45)
     p = cuerpo(n, r2) + [D.caja("banda", (0.428, 0.288, 0.075), (0, 0.045, 0.53), bl, 0.03, rot=(-9, 0, 0)), D.caja("banda_roja", (0.43, 0.29, 0.035), (0, 0.04, 0.475), r, 0.014, rot=(-9, 0, 0)), D.cilindro("cuello", 0.1, 0.1, (0, 0.06, 0.69), r, "Z", 14, 0.02)]

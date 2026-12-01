@@ -2,7 +2,7 @@
 # Casco con visera y antifaz: de la cara solo se ve la boca. Campera con mangas rojas y franjas, pañuelo, rodilleras y zapatillas grandes.
 # El origen del modelo es el asiento (se apoya en "ancla_asiento" de la moto). Mira hacia +Y.
 # Piezas: rep_piernas (fijas) y, colgando de "rep_arriba" (gira para agacharse): rep_torso, rep_cabeza, rep_brazos y rep_mochila.
-import bpy, os, sys, traceback
+import bpy, os, sys, math, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _dgba as D
 
@@ -41,9 +41,9 @@ def repartidor():
     cara = D.esfera("cara", 0.205, (0, 0.06, 0.885), piel, seg=16, anillos=10)
     casco = D.esfera("casco", 0.255, cc, blanco, (1, 1.04, 1), 22, 14); D.cortar(casco, (0, 0.06, 0.875), (0, 0.55, -1))      # se abre adelante y abajo: queda libre la boca
     antifaz = D.esfera("antifaz", 0.215, (0, 0.105, 0.935), visor, (1.04, 1.0, 0.44), 20, 8)
-    franja = D.toro("casco_franja", 0.238, 0.026, cc, rojo, rot=(0, 90, 0), seg=28, seg2=8, escala=(1, 1.04, 2.3)); D.cortar(franja, (0, 0.06, 0.9), (0, 0.5, -1))
+    franja = D.esfera("casco_franja", 0.266, cc, rojo, (0.17, 1.04, 1.0), 22, 14); D.cortar(franja, (0, 0.06, 0.875), (0, 0.55, -1))
     c = [cara, casco, antifaz, franja]
-    c.append(D.caja("visera", (0.36, 0.17, 0.035), (0, 0.33, 1.035), rojo, 0.016, rot=(-10, 0, 0)))
+    vz = D.esfera("visera", 1.0, (0, 0.2, 1.035), rojo, (0.19, 0.24, 0.022), 14, 6); vz.rotation_euler = (math.radians(-10), 0, 0); D.cortar(vz, (0, 0.2, 1.035), (0, -1, 0)); c.append(vz)      # visera curva, no una chapa
     c.append(D.caja("boca", (0.1, 0.03, 0.022), (0, 0.262, 0.795), boca, 0.01)); c.append(D.caja("boca_l", (0.03, 0.03, 0.022), (-0.058, 0.255, 0.805), boca, 0.01, rot=(0, -25, 0))); c.append(D.caja("boca_r", (0.03, 0.03, 0.022), (0.058, 0.255, 0.805), boca, 0.01, rot=(0, 25, 0)))
     c.append(D.esfera("nariz", 0.03, (0, 0.268, 0.845), piel, seg=8, anillos=5))
     for s in (-1, 1): c.append(D.cilindro("oreja", 0.07, 0.05, (s * 0.25, 0.04, 0.9), rojo, "X", 12, 0.012))
