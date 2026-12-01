@@ -123,7 +123,16 @@ GS.Delivery = (() => {
   /* ---------- obstáculos y coleccionables ---------- */
   const FULL = { car: 1, taxi: 1, bus: 1, van: 1, tren: 1, bici: 1, camionr: 1, tope: 1 };
   function mk(k, lane, z, o) { const b = { k, lane, x: LANES[lane], z, len: 2.3, v: 0, hit: false, passed: false }; if (k === 'bus') { b.len = BUS_LEN; b.line = pick(BUS_LINES); } if (k === 'van') b.len = 3; if (k === 'camionr') { b.len = 4.2; b._ci = Math.floor(Math.random() * 4); } if (k === 'bici') { b.len = 1.3; b._ci = Math.floor(Math.random() * 4); } if (k === 'perrox') { b.len = 0.7; b.dir = lane === 0 ? 1 : lane === 2 ? -1 : pick([-1, 1]); b.x = -b.dir * 1.9; b.cross = true; } if (k === 'rampa') b.len = RAMP_LEN; if (k === 'rama') { b.len = 0.9; b.sd = lane === 0 ? -1 : lane === 2 ? 1 : (Math.random() < 0.5 ? -1 : 1); } if (k === 'cono' || k === 'pozo' || k === 'valla' || k === 'barrera' || k === 'paloma' || k === 'perro') { b.len = 0.7; b.v = 0; } if (k === 'paloma') b.v = -2; return Object.assign(b, o || {}); }
+  function roofRun(z) {      /* un camión-rampa y una fila de colectivos; en el carril de al lado, otra fila desfasada, para pasar de techo en techo */
+    const a = pick([0, 1, 2]), b = a === 0 ? 1 : a === 2 ? 1 : pick([0, 2]), n = 3 + Math.floor(Math.random() * 2), step = BUS_LEN + 0.3, la = BUS_LINES[Math.floor(Math.random() * BUS_LINES.length)], lb = pick(BUS_LINES);
+    S.obs.push(mk('rampa', a, z - BUS_LEN / 2 - RAMP_LEN / 2)); for (let i = 0; i < n; i++) S.obs.push(mk('bus', a, z + i * step, { line: la }));
+    const off = step * 1.5, nb = n - 1; for (let i = 0; i < nb; i++) S.obs.push(mk('bus', b, z + off + i * step, { line: lb }));
+    const coin = (l, zz, big) => S.items.push({ k: 'part', part: big ? COIN10 : COIN, lane: l, x: LANES[l], z: zz, yh: BUS_TOP + 0.5 }), zEnd = z + (n - 1) * step + BUS_LEN / 2;
+    for (let zz = z - 2.2; zz < z + step * 1.4; zz += 1.3) coin(a, zz); for (let zz = z + step * 1.7; zz < z + off + (nb - 1) * step + 1.5; zz += 1.3) coin(b, zz); if (n > 3) for (let zz = zEnd - 5; zz < zEnd - 1; zz += 1.3) coin(a, zz); coin(b, z + off + (nb - 1) * step + 2.2, true);
+    S.extra = n * step + 6;
+  }
   function spawnRow(z) {
+    if (S.dist > 50 && !S.extra && Math.random() < 0.17) return roofRun(z);
     S.rowN++; const hard = clamp((S.sp - 9.5) / 11, 0, 1), free = Math.floor(Math.random() * 3), r = Math.random(), lanes = [0, 1, 2];
     const veh = () => { const q = Math.random(); return q < 0.26 ? 'bus' : q < 0.44 ? 'taxi' : q < 0.54 ? 'van' : q < 0.64 ? 'camionr' : q < 0.76 ? 'bici' : 'car'; }, low = () => pick(['cono', 'pozo', 'valla', 'perro']), high = () => pick(['rama', 'paloma']);
     if (r < 0.2 + hard * 0.1) {            /* fila de obra: saltar o agacharse, un carril libre */
@@ -190,7 +199,8 @@ GS.Delivery = (() => {
     /* jugador */
     const tx = LX(S.lane); S.lean = lerp(S.lean, clamp((tx - S.px) * 1.6, -1, 1), dt * 12); S.px = lerp(S.px, tx, 1 - Math.pow(0.0006, dt));
     /* altura del piso bajo el repartidor: la calle, una rampa o el techo de un colectivo (se puede andar por arriba) */
-    let gnd = 0; for (const o of S.obs) { if (Math.abs(o.x - S.px) > 0.5) continue; if (o.k === 'rampa') { const t = (o.len / 2 - o.z) / o.len; if (t >= 0 && t <= 1.04) gnd = Math.max(gnd, Math.min(1, t) * BUS_TOP); } else if (o.k === 'bus' && o.z - o.len / 2 <= 0.3 && o.z + o.len / 2 >= -0.3 && S.y >= BUS_TOP - 0.5) gnd = Math.max(gnd, BUS_TOP); }
+    let gnd = 0; for (const o of S.obs) { if (Math.abs(o.x - S.px) > (o.k === 'bus' && S.y > 1.2 ? 0.66 : 0.5)) continue;      /* entre dos techos vecinos no hay hueco: se pasa de uno a otro sin caerse */
+      if (o.k === 'rampa') { const t = (o.len / 2 - o.z) / o.len; if (t >= 0 && t <= 1.04) gnd = Math.max(gnd, Math.min(1, t) * BUS_TOP); } else if (o.k === 'bus' && o.z - o.len / 2 <= 0.3 && o.z + o.len / 2 >= -0.3 && S.y >= BUS_TOP - 0.5) gnd = Math.max(gnd, BUS_TOP); }
     if (S.y > gnd || S.vy > 0) { S.vy -= 21 * dt; S.y += S.vy * dt; if (S.y <= gnd) { S.y = gnd; S.vy = 0; } } else { S.y = gnd; S.vy = 0; } S.gnd = gnd; S.onG = S.y <= gnd + 0.02 && S.vy <= 0; if (S.onG && S.wasG === false) GS.Audio.play('land'); S.wasG = S.onG;
     S.slide = Math.max(0, S.slide - dt); S.stumble = Math.max(0, S.stumble - dt); S.swT += dt; if (gnd >= BUS_TOP - 0.1 && S.onG) mis('techo', dz); if ((S.snd -= dt) <= 0) { S.snd = 0.12; GS.Audio.motor(true, clamp((S.sp - 9) / 19, 0, 1)); } S.inv = Math.max(0, S.inv - dt); S.shake = Math.max(0, S.shake - dt * 3); S.flash = Math.max(0, S.flash - dt);
     ['iman', 'turbo', 'x2'].forEach(k => { S.pow[k] = Math.max(0, S.pow[k] - dt); });
@@ -203,10 +213,10 @@ GS.Delivery = (() => {
     { const gt = S.scen.find(o => o.acc && o.z <= 1.6 && o.z > -3), side = S.lane < 0 || S.lane > 2;      /* llegaste a la boca (o a la salida) por la vereda: escalera y cambio de mundo */
       if (gt && !S.tr && side && (gt.sd < 0) === (S.lane < 0)) { gt.acc = 0; S.tr = { k: S.sub ? 'out' : 'in', t: 0, sw: false }; S.inv = 3; GS.Audio.play('whoosh'); }
       else if (side && !S.tr && !gate() && !gt) { S.lane = S.lane < 0 ? 0 : 2; }
-      if (!S.sub && !S.tut && !S.tr && S.dist + FAR - 12 >= S.nextBoca) { S.nextBoca = S.dist + FAR + rnd(560, 760); const sd = pick([-1, 1]); S.scen = S.scen.filter(o => !(o.sd === sd && o.z > FAR - 50 && o.k !== 'b')); S.noSide = { sd, d: S.dist + FAR };
+      if (!S.sub && !S.tut && !S.tr && S.dist + FAR - 12 >= S.nextBoca) { S.nextBoca = S.dist + FAR + rnd(560, 760); const sd = pick([-1, 1]); S.scen = S.scen.filter(o => !(o.sd === sd && o.z > FAR - 50 && o.k !== 'b')); S.noSide = { sd, d: S.dist + FAR }; { const e = sd < 0 ? 0 : 2; S.obs = S.obs.filter(o => !(o.lane === e && o.z > FAR - 50)); S.items = S.items.filter(o => !(o.lane === e && o.z > FAR - 50)); }      /* el carril que lleva a la boca queda libre */
         { const z0 = FAR - 12, e = sd < 0 ? 0 : 2; for (let i = 0; i < 12; i++) { const zz = z0 - 34 + i * 3, k = clamp((zz - (z0 - 24)) / 8, 0, 1); S.items.push({ k: 'part', part: COIN, lane: e, x: lerp(LANES[e], sd * SIDE, k), z: zz, yh: 0.55 }); } }
         S.scen.push({ k: 'boca', sd, z: FAR - 12, acc: 1, dep: 6, off: SIDE, name: STATIONS[(S.stN = (S.stN || 0) + 1) % STATIONS.length] }); } }
-    if (S.sub) stepSub(dt, dz); else { S.nextRow -= dz; if (S.nextRow <= 0) { spawnRow(FAR - 12); S.nextRow = clamp(17 - S.sp * 0.22, 11.5, 15) + rnd(0, 3); S.nextRow += 5 * Math.min(2, S.obs.filter(o => o.z > FAR - 14 && (o.k === 'bus' || o.k === 'van')).length); }      /* detrás de un vehículo alto, la fila siguiente viene más lejos: así se llega a ver */ }
+    if (S.sub) stepSub(dt, dz); else { S.nextRow -= dz; if (S.nextRow <= 0) { spawnRow(FAR - 12); S.nextRow = clamp(17 - S.sp * 0.22, 11.5, 15) + rnd(0, 3) + (S.extra || 0); S.extra = 0; S.nextRow += 5 * Math.min(2, S.obs.filter(o => o.z > FAR - 14 && (o.k === 'bus' || o.k === 'van')).length); }      /* detrás de un vehículo alto, la fila siguiente viene más lejos: así se llega a ver */ }
     S.nextScen -= dz; if (S.nextScen <= 0) { if (!S.sub) addScen(FAR); S.nextScen = 5.5; }
     S.scen.forEach(o => { o.z -= dz - (o.v || 0) * dt; }); S.scen = S.scen.filter(o => o.z + (o.dep || 0) > NEAR);
     for (const o of S.obs) {
@@ -272,7 +282,7 @@ GS.Delivery = (() => {
     const cs = [0, 1, 2].map(cost); let bestL = S.lane; [0, 1, 2].forEach(l => { if (cs[l] < cs[bestL] - 1) bestL = l; });
     if (bestL !== S.lane) act(bestL > S.lane ? 'r' : 'l');
     const o = near(S.lane); if (o && !FULL[o.k] && o.z < 2.2 + S.sp * 0.16) { if (o.k === 'barrera' || o.k === 'paloma' || o.k === 'rama' || o.k === 'viga') { if (S.slide <= 0.25) act('d'); } else if (S.onG) act('u'); }
-    { const gt = S.scen.find(o => o.acc && o.z > 1.5 && o.z < (S.sub ? 30 : 22)); if (S.lane < 0 || S.lane > 2) return; if (gt && S.y < 0.3) { act(gt.sd < 0 ? 'l' : 'r'); return; } }
+    { const gt = S.scen.find(o => o.acc && o.z > 1.5 && o.z < (S.sub ? 30 : 22)); if (S.lane < 0 || S.lane > 2) return; if (gt && S.y < 0.3 && (S.sub || S.autoSub)) { act(gt.sd < 0 ? 'l' : 'r'); return; } }
     const dg = S.obs.find(o => o.cross && !o.hit && o.z < 2.4 + S.sp * 0.16 && o.z > -0.3 && Math.abs(o.x - S.px) < 0.8); if (dg && S.onG) act('u');
     const want = S.items.filter(i => i.k === 'entrega' || i.want || i.k === 'pow' || i.k === 'subte').sort((a, b) => a.z - b.z)[0]; if (want && want.z < 16 && want.z > 1 && cs[want.lane] < 8 && Math.abs(want.lane - S.lane) === 1 && cs[S.lane] < 8) act(want.lane > S.lane ? 'r' : 'l');
   }
@@ -481,8 +491,8 @@ GS.Delivery = (() => {
     const sc = Math.floor(S.score), X = TX.fin; el('dlvOver').hidden = false;
     el('dlvOver').innerHTML = '<div class="dlv-card"><small>' + (S.isRec ? X.etiquetaRecord : X.etiqueta) + '</small><h2>' + overLine() + '</h2><div class="dlv-score">' + nf(sc) + '</div><p class="dlv-best">' + fill(X.record, { n: '<b>' + nf(Math.max(S.best, sc)) + '</b>' }) + '</p>' +
       '<div class="dlv-stats"><span>📏<b>' + Math.round(S.dist) + ' m</b></span><span><i class="gsc">GS</i><b>' + S.coins + '</b></span><span>📦<b>' + S.deliveries + '</b></span><span>🚌<b>' + S.buses + '</b></span></div><p class="dlv-tot">' + fill(X.acumulado, { n: '<i class="gsc">GS</i> ' + (S.totalCoins || 0) }) + '</p>' +
-      misHtml(S.mis) + '<button class="btn" id="dlvAgain">' + X.reintentar + '</button><div class="row"><button class="btn ghost" id="dlvShare">' + X.compartir + '</button><button class="btn ghost" id="dlvOut">' + X.salir + '</button></div></div>';
-    el('dlvAgain').onclick = () => { newGame(); el('dlvOver').hidden = true; S.mode = 'run'; }; el('dlvOut').onclick = close;
+      misHtml(S.mis) + '<button class="btn big" id="dlvAgain">↻ ' + X.reintentar + '</button><p class="dlv-tap">' + X.tocar + '</p><div class="row"><button class="btn ghost" id="dlvShare">' + X.compartir + '</button><button class="btn ghost" id="dlvOut">' + X.salir + '</button></div></div>';
+    const again = () => { newGame(); el('dlvOver').hidden = true; S.mode = 'run'; }, t0 = performance.now(); el('dlvAgain').onclick = again; el('dlvOut').onclick = close; el('dlvOver').onpointerdown = e => { if (e.target.closest('button') || performance.now() - t0 < 450) return; again(); };
     el('dlvShare').onclick = () => { const t = fill(X.compartirTexto, { n: nf(sc) }) + ' ' + location.origin + location.pathname; if (navigator.share) navigator.share({ text: t }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { el('dlvShare').textContent = X.copiado; }); };
   }
   function size() { if (!cv) return; const r = root.getBoundingClientRect(); w = Math.min(r.width, 560); h = r.height; dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'; cx = w / 2; y0 = h * 0.36; yb = h * 0.8; LW = Math.min(w * 0.29, h * 0.2); if (R3) { el('dlvGl').style.width = w + 'px'; el('dlvGl').style.height = h + 'px'; R3.resize(w, h, Math.min(dpr, GS.Store.get('dlvQ') === 'baja' ? 1 : 1.75)); } }
@@ -496,10 +506,10 @@ GS.Delivery = (() => {
     ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => { touch = null; }));
     el('dlvStart').addEventListener('pointerdown', () => { if (S && S.mode === 'ready') act('go'); });
     if (!bound) { bound = true; const MAP = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ' ': 'u', ArrowDown: 'd', s: 'd', S: 'd' };
-      document.addEventListener('keydown', e => { if (!S || root.hidden) return; if (e.target && e.target.tagName === 'INPUT') return; if (e.key === 'Escape') return close(); if (e.key === 'f' || e.key === 'F') { S.showFps = !S.showFps; return; } if (e.key === 'Enter' && S.mode === 'crash' && S.shown) return el('dlvAgain').click(); const k = MAP[e.key]; if (!k || e.repeat) return; e.preventDefault(); act(k); });
+      document.addEventListener('keydown', e => { if (!S || root.hidden) return; if (e.target && e.target.tagName === 'INPUT') return; if (e.key === 'Escape') return close(); if (e.key === 'f' || e.key === 'F') { S.showFps = !S.showFps; return; } if ((e.key === ' ' || e.key.indexOf('Arrow') === 0) && S.mode === 'crash' && S.shown && !el('dlvOver').hidden) { e.preventDefault(); return el('dlvAgain').click(); } if (e.key === 'Enter' && S.mode === 'crash' && S.shown) return el('dlvAgain').click(); const k = MAP[e.key]; if (!k || e.repeat) return; e.preventDefault(); act(k); });
       window.addEventListener('resize', size); document.addEventListener('visibilitychange', () => { if (S) S.paused = document.hidden; if (document.hidden) GS.Audio.motor(false); }); }
   }
   function open() { { const hm = document.getElementById('home'); if (hm) hm.hidden = true; } if (!root) build(); root.hidden = false; size(); newGame(); el('dlvShop').hidden = true; shopSel = {}; applySkin(); prevMood = GS.Audio.mood(); GS.Audio.setMood('reparto'); showStart(); last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); }
   function close() { if (GS.Home) GS.Home.show(); cancelAnimationFrame(raf); raf = 0; S = null; GS.Audio.motor(false); if (prevMood) GS.Audio.setMood(prevMood); if (root) root.hidden = true; }
-  return { open, close, isOpen: () => !!S, debug: () => S, lines: BUS_LINES, fps: () => fpsA, debugSub: () => S && enterSub() };
+  return { open, close, isOpen: () => !!S, debug: () => S, lines: BUS_LINES, fps: () => fpsA, debugSub: () => S && enterSub(), debugRoof: z => S && roofRun(z) };
 })();

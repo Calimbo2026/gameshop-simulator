@@ -55,7 +55,7 @@ GS.Audio = (function () {
     rain:  { bpm: 62, prog: [[45, 64, 67, 72], [41, 64, 69, 72], [48, 64, 67, 71], [43, 62, 67, 71]], mel: [4, null, null, null, 3, null, 2, null, null, null, 0, null, null, null, null, null], melB: [2, null, null, null, 4, null, null, 3, null, null, null, null, 1, null, null, null], kick: 0, hat: 0 },
     party: { bpm: 92, prog: [[48, 64, 67, 72], [43, 62, 67, 71], [45, 64, 69, 72], [41, 65, 69, 72]], mel: [0, null, 2, 3, null, 4, null, 3, 2, null, 3, null, 5, null, 4, null], melB: [4, null, 5, null, 4, 3, null, 2, 3, null, 2, null, 0, null, null, null], kick: 0.13, hat: 0.02 },
     train: { bpm: 126, prog: [[45, 60, 64, 69], [41, 60, 65, 69], [48, 60, 64, 67], [43, 62, 67, 71]], mel: [0, null, 2, 4, null, 4, 5, null, 4, null, 2, 4, 7, null, null, null], melB: [7, null, 5, 4, null, 5, 7, null, 6, null, 7, 5, 7, null, null, null], kick: 0.16, hat: 0.03 },
-    reparto: { bpm: 132, prog: [[45, 60, 64, 69], [48, 60, 64, 67], [41, 60, 65, 69], [43, 62, 67, 71]], mel: [4, null, 4, 5, null, 4, 2, null, 3, null, 2, 0, null, 2, 3, null], melB: [7, null, 5, null, 4, 5, null, 4, 2, null, 4, null, 5, 7, null, null], kick: 0.17, hat: 0.035 },
+    reparto: { fast: 1, bpm: 152, prog: [[45, 60, 64, 69], [48, 60, 64, 67], [41, 60, 65, 69], [43, 62, 67, 71]], mel: [4, null, 4, 5, null, 4, 2, null, 3, null, 2, 0, null, 2, 3, null], melB: [7, null, 5, null, 4, 5, null, 4, 2, null, 4, null, 5, 7, null, null], kick: 0.17, hat: 0.035 },
     subte: { bpm: 118, prog: [[38, 57, 60, 65], [36, 55, 60, 64], [41, 57, 60, 65], [40, 56, 59, 64]], mel: [0, null, null, 2, null, null, 3, null, 2, null, null, 0, null, null, null, null], melB: [4, null, 3, null, 2, null, null, 0, null, null, 2, null, 3, null, null, null], kick: 0.19, hat: 0.02 },
     final: { bpm: 96, prog: [[48, 64, 67, 72], [41, 65, 69, 72], [43, 62, 67, 71], [48, 64, 67, 76]], mel: [2, 3, 4, null, 5, null, 4, 3, 4, null, 5, 6, 7, null, null, null], melB: [7, null, 6, 5, null, 4, 5, null, 6, null, 4, null, 5, null, null, null], kick: 0.13, hat: 0.022 }
   };
@@ -81,8 +81,37 @@ GS.Audio = (function () {
     const sr = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); sr.buffer = hatBuf; f.type = 'highpass'; f.frequency.value = 6500; g.gain.value = vol; sr.connect(f); f.connect(g); g.connect(mGain); sr.start(t);
   }
   // Agenda las notas un rato antes de que suenen (así no se corta si el juego se traba un instante)
+  let snBuf = null;
+  function snare(vol, t, long) { if (!snBuf) { const len = Math.floor(ctx.sampleRate * 0.16); snBuf = ctx.createBuffer(1, len, ctx.sampleRate); const d = snBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2); }
+    const sr = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); sr.buffer = snBuf; f.type = 'bandpass'; f.frequency.value = long ? 2600 : 1900; f.Q.value = 0.7; g.gain.value = vol; sr.connect(f); f.connect(g); g.connect(mGain); sr.start(t); if (!long) voice(190, 0.09, 'triangle', vol * 0.7, t, 0.003, 0.07); }
+  function dry(freq, dur, type, vol, t, f2) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(mGain); o.start(t); o.stop(t + dur + 0.02); }
+  const PENT = [57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84], _ = null, HP = {
+    prog: [[45, [57, 60, 64]], [41, [57, 60, 65]], [48, [55, 60, 64]], [43, [55, 59, 62]]],
+    bass: [1, 0, 0, 1, 0, 2, 0, 1, 0, 0, 1, 0, 2, 0, 1, 0], kick: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+    A: [5, _, 5, 7, _, 5, _, 4, 5, _, _, _, 4, _, 2, _, 5, _, 5, 7, _, 8, _, 7, 5, _, _, _, _, _, 4, 5],
+    B: [8, _, 7, _, 5, _, 7, 8, _, 8, _, 10, 8, _, 7, _, 8, _, 7, _, 5, _, 4, 5, _, 5, _, 7, 5, _, _, _],
+    solo: [5, 7, 8, 7, 5, 4, 5, 7, 8, 10, 8, 7, 8, _, 5, _, 4, 5, 7, 5, 4, 2, 4, 5, 7, 5, 4, 2, 0, _, 2, 4, 5, 7, 8, 10, 8, 7, 5, 7, 8, 7, 5, 4, 5, _, _, 7, 8, _, 10, _, 8, 7, 5, 4, 2, 4, 5, 7, 5, _, _, _],
+    form: ['in', 'A', 'B', 'A2', 'corte', 'solo', 'B', 'A2'] };
+  function pumpFast(m) {
+    const sp = 60 / m.bpm / 4;                                                    // paso = una semicorchea
+    if (mNext < ctx.currentTime) mNext = ctx.currentTime + 0.08;
+    while (mNext < ctx.currentTime + 0.3) {
+      const st = mStep % 16, bar = Math.floor(mStep / 16), sec = HP.form[Math.floor(bar / 8) % HP.form.length], ch = HP.prog[bar % 4], t = mNext + (st % 2 ? sp * 0.14 : 0), last = bar % 8 === 7, corte = sec === 'corte';
+      if (HP.kick[st] || (corte && st % 4 === 0)) dry(150, 0.13, 'sine', 0.3, t, 42);                                            // bombo
+      if ((st === 4 || st === 12) && !(corte && bar % 8 < 4)) snare(0.13, t);                                                   // redoblante en 2 y 4
+      if (last && st >= 12) snare(0.07 + (st - 12) * 0.02, t);                                                                  // redoble al final de cada parte
+      if (corte ? st % 4 === 2 : st % 2 === 0) hat(st % 4 === 2 ? 0.05 : 0.028, t); if (sec === 'solo' && st % 2) hat(0.016, t);
+      if (HP.bass[st] && !(corte && bar % 8 < 2)) voice(N(ch[0] - 12 + (HP.bass[st] === 2 ? 12 : 0)), sp * 1.7, 'triangle', 0.2, t, 0.006, sp * 1.2);   // bajo saltarín
+      if ((st === 2 || st === 6 || st === 10 || st === 14) && !corte && sec !== 'in') ch[1].forEach(nn => voice(N(nn + 12), sp * 0.9, 'square', 0.014, t, 0.004, sp * 0.5));   // acordes a contratiempo
+      if (sec === 'in' && st === 0) ch[1].forEach(nn => voice(N(nn), sp * 14, 'sine', 0.04, t, 0.3, sp * 8));
+      let deg = null, oct = 0; if (sec === 'A' || sec === 'A2') deg = HP.A[(bar % 2) * 16 + st]; else if (sec === 'B') deg = HP.B[(bar % 2) * 16 + st]; else if (sec === 'solo') { deg = HP.solo[(bar % 4) * 16 + st]; oct = bar % 8 >= 4 ? 12 : 0; }
+      if (deg != null) { const fq = N(PENT[deg] + 12 + oct); voice(fq, sp * 2.2, 'square', sec === 'solo' ? 0.042 : 0.05, t, 0.005, sp * 1.5); voice(fq * 2, sp * 1.2, 'sine', 0.018, t, 0.004, sp); if (sec === 'A2') voice(N(PENT[Math.min(11, deg + 2)] + 12), sp * 2, 'triangle', 0.028, t, 0.005, sp * 1.4); }
+      mStep++; mNext += sp;
+    }
+  }
   function pump() {
     if (!ctx || muted || !musicOn || document.hidden || ctx.state !== 'running') { mNext = 0; return; }
+    if (MOODS[mood].fast) return pumpFast(MOODS[mood]);
     const m = MOODS[mood], sp = 60 / m.bpm / 2;                                   // paso = una corchea
     if (mNext < ctx.currentTime) mNext = ctx.currentTime + 0.08;
     while (mNext < ctx.currentTime + 0.35) {

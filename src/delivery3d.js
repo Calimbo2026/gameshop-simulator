@@ -4,11 +4,11 @@
    Unidades: 1 = un carril. El juego mide la distancia hacia adelante en z positivo; en la escena eso es -z. ============ */
 GS.Delivery3D = (() => {
   const T = window.THREE; if (!T) return { ok: false };
-  const FAR = 95, U = { curve: { value: 0.0016 } }, hexN = s => parseInt(s.slice(1), 16);
+  const FAR = 95, U = { curve: { value: 0.0016 }, bend: { value: 0 } }, hexN = s => parseInt(s.slice(1), 16);
   let rd, scene, cam, hemi, sun, W = 1, H = 1, ready = false, frame = 0, live = new Map(), pools = {}, MAT = {}, TEX = {}, GEO = {}, P = {}, bloom = null, useBloom = true, skyTex, skyCv, skyKey = '';
 
   /* ---------- materiales y texturas compartidos ---------- */
-  function curved(m) { m.onBeforeCompile = sh => { sh.uniforms.uCurve = U.curve; sh.vertexShader = 'uniform float uCurve;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  mvPosition.y -= mvPosition.z * mvPosition.z * uCurve; gl_Position = projectionMatrix * mvPosition;'); }; return m; }
+  function curved(m) { m.onBeforeCompile = sh => { sh.uniforms.uCurve = U.curve; sh.uniforms.uBend = U.bend; sh.vertexShader = 'uniform float uCurve;\nuniform float uBend;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  mvPosition.y -= mvPosition.z * mvPosition.z * uCurve; mvPosition.x += mvPosition.z * mvPosition.z * uBend; gl_Position = projectionMatrix * mvPosition;'); }; return m; }
   const kOf = o => o ? Object.keys(o).map(k => k + ':' + ((o[k] && o[k].uuid) || o[k])).join(',') : '';
   const mat = (col, o) => { const k = col + kOf(o); return MAT[k] || (MAT[k] = curved(new T.MeshLambertMaterial(Object.assign({ color: col }, o || {})))); };
   const glow = (col, o) => { const k = 'g' + col + kOf(o); return MAT[k] || (MAT[k] = curved(new T.MeshBasicMaterial(Object.assign({ color: col }, o || {})))); };
@@ -64,7 +64,7 @@ GS.Delivery3D = (() => {
     const g = new T.Group();
     if (k === 'bus' && GS.MODELS && (GS.MODELS.colectivo || GS.MODELS['bus_' + o.line.n])) {      /* colectivo de Blender: un solo modelo, con los colores y las franjas de cada línea; el número lo pone el juego sobre las anclas */
       const uni = !!GS.MODELS.colectivo, m = model(uni ? 'colectivo' : 'bus_' + o.line.n), by = m.userData.by, n = o.line.n, L = o.line; g.add(m);
-      if (uni) { const C = { bus_c1: L.c1, bus_c2: L.c2, bus_c3: L.c3, bus_panel: L.rb, bus_parag: L.pb || L.c2, bus_techo: L.tc || L.c1 }; m.traverse(x => { if (x.isMesh && C[x.material.name]) x.material = mat(hexN(C[x.material.name])); if (x.name && x.name.indexOf('diag_') === 0) x.visible = x.name === 'diag_' + n; }); }
+      if (uni) { const C = { bus_c1: L.c1, bus_c2: L.c2, bus_c3: L.c3, bus_panel: L.rb, bus_parag: L.pb || L.c2, bus_techo: L.tc || L.c1 }; const dim = h => { const v = hexN(h); return (Math.round((v >> 16) * 0.74) << 16) | (Math.round(((v >> 8) & 255) * 0.74) << 8) | Math.round((v & 255) * 0.76); }; m.traverse(x => { if (x.isMesh && C[x.material.name]) x.material = mat(x.material.name === 'bus_techo' ? dim(C[x.material.name]) : hexN(C[x.material.name])); if (x.name && x.name.indexOf('diag_') === 0) x.visible = x.name === 'diag_' + n; }); }
       const put = (an, w, h, tex, ry) => { if (!by[an]) return null; const mt = curved(new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 })), pl = M(plane(w, h), mt, 0, 0, 0, by[an]); pl.renderOrder = 2; if (ry) pl.rotation.y = ry; pl.translateZ(0.012); return pl; };
       put('ancla_num_tras', 0.62, 0.36, label(n, null, L.rf, 256, 150, 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif')); put('ancla_cartel_tras', 0.34, 0.15, label(n, null, '#ffb020', 256, 110));
       put('ancla_num_izq', 0.8, 0.4, label(n, null, L.sf, 256, 128, 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif'), -Math.PI / 2); put('ancla_num_der', 0.8, 0.4, label(n, null, L.sf, 256, 128, 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif'), Math.PI / 2); put('ancla_cartel', 0.5, 0.17, label(n, null, '#ffb020', 256, 90), Math.PI);
@@ -326,7 +326,7 @@ GS.Delivery3D = (() => {
   function sky(p) { const k = p.sky[0] + p.sky[1]; if (k === skyKey) return; skyKey = k; const g = skyCv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, p.sky[0]); gr.addColorStop(0.5, p.sky[1]); gr.addColorStop(1, p.sky[1]); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); skyTex.needsUpdate = true; }
   const C1 = new T.Color(), C2 = new T.Color();
   function render(S, p, zoneId, stations) {
-    frame++; const sub = !!S.sub, n = p.night;
+    frame++; const sub = !!S.sub, n = p.night; { const d = S.dist, tg = S.mode === 'intro' || S.shop || S.mode === 'ready' ? 0 : 0.0021 * Math.sin(d * 0.0095) * (0.55 + 0.45 * Math.sin(d * 0.0037 + 1)) * (sub ? 0.6 : 1); U.bend.value += (tg - U.bend.value) * 0.05; }      /* el camino dobla de a ratos: la curva se ve hacia el horizonte */
     /* ambiente: cielo, niebla y luces según la zona */
     sky(p); C1.setRGB(p.fog[0] / 255, p.fog[1] / 255, p.fog[2] / 255); scene.fog.color.copy(C1); scene.fog.near = sub ? 14 : 18; scene.fog.far = sub ? 80 : 88;
     const wm = p.warm || 0; hemi.intensity = sub ? 1.0 : 0.94 - wm * 0.08 - n * 0.2; hemi.color.setHex(0xffffff).lerp(C2.setHex(0xfff0dc), wm).lerp(C2.setHex(0xa8b4ff), n); sun.intensity = sub ? 0.3 : 0.5 - n * 0.3; sun.color.setHex(0xffffff).lerp(C2.setHex(0xffd0a0), wm).lerp(C2.setHex(0x8090ff), n);

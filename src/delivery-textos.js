@@ -25,7 +25,7 @@ GS.DELIVERY_TXT = {
   mision: { titulo: 'MISIONES', hecha: '¡Misión cumplida! +{n}', monedas: 'Juntá {n} monedas', metros: 'Recorré {n} metros', entregas: 'Hacé {n} entregas', techo: 'Andá {n} m arriba de colectivos', casi: 'Zafá por poco {n} veces', poder: 'Agarrá {n} productos especiales', salto: 'Saltá {n} obstáculos', unaMonedas: 'Juntá {n} monedas en un solo reparto', unaMetros: 'Llegá a {n} m en un solo reparto' },
   repuestos: { cable: 'un cable', pendrive: 'un pendrive', disco: 'un disco', ram: 'una memoria', gpu: 'una placa de video', teclado: 'un teclado', mouse: 'un mouse', auris: 'unos auriculares', joystick: 'un joystick' },
   fin: {
-    etiqueta: 'FIN DEL REPARTO', etiquetaRecord: '🏆 ¡RÉCORD NUEVO!', record: 'Récord: {n}', acumulado: 'Monedas juntadas en total: {n}', reintentar: 'Otra vuelta', compartir: 'Compartir', salir: 'Salir', compartirTexto: 'Hice {n} puntos repartiendo en Delivery Gamer BA. ¿Me pasás?', copiado: '¡Copiado!',
+    etiqueta: 'FIN DEL REPARTO', etiquetaRecord: '🏆 ¡RÉCORD NUEVO!', record: 'Récord: {n}', acumulado: 'Monedas juntadas en total: {n}', reintentar: 'Otra vuelta', tocar: 'o tocá en cualquier lado', compartir: 'Compartir', salir: 'Salir', compartirTexto: 'Hice {n} puntos repartiendo en Delivery Gamer BA. ¿Me pasás?', copiado: '¡Copiado!',
     frases: {
       bus: ['Justo salía el {linea}.', 'El {linea} venía con todo.', 'El {linea} no esperaba a nadie.', 'Te ganó de mano el {linea}.', 'Ese {linea} dobló sin avisar.', 'Había un {linea} donde querías pasar.'],
       auto: ['El taxi frenó a levantar un pasajero.', 'Ese auto estaba en doble fila.', 'La camioneta estaba descargando.', 'Había más tránsito del que parecía.', 'Se armó un embotellamiento.', 'Ese semáforo estaba en rojo hace rato.'],

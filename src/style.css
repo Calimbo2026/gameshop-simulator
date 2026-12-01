@@ -932,3 +932,4 @@ body:has(#mg:not([hidden])) #coach:not(.big) { display: none; }
 .home-web { align-self: center; color: #f5c518; font-weight: 800; text-decoration: none; padding: 6px; font-size: 14px; }
 @media (min-width: 760px) and (min-height: 520px) { .home-in { width: min(100%, 860px); display: grid; grid-template-columns: 1fr 1fr; } .home-in .logo, .home-t, .home-web { grid-column: 1 / -1; justify-self: center; } }
 .dlv-logro { margin: 0; font-weight: 800; font-size: 13.5px; color: #f5c518; }
+.dlv-card .btn.big { font-size: 22px; padding: 16px 14px; } .dlv-tap { margin: -4px 0 0; font-size: 12.5px; color: #9a9aa6; text-align: center; }
