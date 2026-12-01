@@ -49,7 +49,7 @@ def casco_integral():
 
 def casco_gamer():
     a = M("gam_negro", "#1c1c24", 0.3); rosa = M("gam_rosa", "#ff3fb4", 0.3, 1.6); cel = M("gam_celeste", "#37e0ff", 0.3, 1.6); verde = M("gam_hud", "#5dff9b", 0.15, 1.1); n = M("negro", "#141418", 0.45)
-    p = cara() + [cascara(a), gajo("franja", rosa, 0.07, 0, 0.262)]
+    p = cara() + [cascara(a), gajo("franja", rosa, 0.09, 0, 0.268)]
     p.append(D.esfera("hud", 0.215, (0, 0.105, 0.935), verde, (1.04, 1.0, 0.36), 14, 6))
     arco = D.toro("vincha", 0.275, 0.03, CC, n, rot=(90, 0, 0), seg=18, seg2=5); D.cortar(arco, (0, 0, CC[2] - 0.02), (0, 0, -1)); p.append(arco)
     for s, luz in ((-1, rosa), (1, cel)):
@@ -79,8 +79,9 @@ def casco_retro():
 def casco_robot():
     a = M("rob_plata", "#aeb6c8", 0.3, 0, 0.5); n = M("rob_negro", "#101016", 0.15); luz = M("rob_luz", "#ff2bd6", 0.2, 2.2); cel = M("rob_celeste", "#37e0ff", 0.2, 2.0)
     p = [D.esfera("casco", 0.262, CC, a, (1.02, 1.07, 1.0), 16, 10), D.esfera("menton", 0.2, (0, 0.13, 0.8), a, (1.02, 1.0, 0.6), 14, 8)]
-    p.append(visor_banda(n, 0.27, 0.95, 0.93)); p.append(visor_banda(luz, 0.276, 0.1, 0.965))
-    for x in (-0.07, 0, 0.07): p.append(D.esfera("boca", 0.02, (x, 0.312 - abs(x) * 0.12, 0.82), cel, seg=8, anillos=5))
+    cv = D.esfera("cara", 0.272, (0, 0.05, 0.93), n, (1.03, 1.09, 0.97), 16, 10); D.cortar(cv, (0, 0.1, 0.93), (0, -1, 0)); p.append(cv)
+    ln = D.esfera("linea", 0.278, (0, 0.05, 0.965), luz, (1.03, 1.09, 0.1), 16, 6); D.cortar(ln, (0, 0.12, 0.965), (0, -1, 0)); p.append(ln)
+    for x in (-0.07, 0, 0.07): p.append(D.esfera("boca", 0.022, (x, 0.325 - abs(x) * 0.14, 0.82), cel, seg=8, anillos=5))
     cr = gajo("cresta", cel, 0.06, 0, 0.274, (1.07, 1.0), False); D.cortar(cr, (0, 0.12, 1.12), (0, 0.6, -1)); p.append(cr)
     for s in (-1, 1): p.append(D.cilindro("oido", 0.085, 0.05, (s * 0.262, 0.05, 0.9), n, "X", 12, 0.012)); p.append(D.toro("oido_luz", 0.06, 0.012, (s * 0.29, 0.05, 0.9), cel, rot=(0, 90, 0), seg=14, seg2=5))
     p.append(D.tubo("antena", (0.275, 0.05, 0.95), (0.3, 0.0, 1.32), 0.012, a, 6)); p.append(D.esfera("antena_p", 0.032, (0.3, 0.0, 1.32), luz, seg=8, anillos=6))
@@ -144,7 +145,7 @@ def arriba_hoodie():
 
 def arriba_remera():
     bl = M("rem_blanco", "#f4f4f2", 0.8); r = M("rem_rojo", "#e10600", 0.7); piel = M("piel", "#e0ac7e", 0.7); n = M("negro", "#141418", 0.45); cel = M("rem_reloj", "#37e0ff", 0.3, 0.8)
-    p = cuerpo(bl, bl) + [D.cilindro("cuello", 0.095, 0.1, (0, 0.06, 0.69), piel, "Z", 14, 0.02), D.toro("ribete", 0.105, 0.022, (0, 0.06, 0.665), r, rot=(10, 0, 0), seg=14, seg2=5)]
+    p = cuerpo(bl) + [D.cilindro("cuello", 0.095, 0.1, (0, 0.06, 0.69), piel, "Z", 14, 0.02), D.toro("ribete", 0.105, 0.022, (0, 0.06, 0.665), r, rot=(10, 0, 0), seg=14, seg2=5)]
     p.append(D.caja("banda", (0.428, 0.288, 0.07), (0, 0.04, 0.5), r, 0.028, rot=(-9, 0, 0)))
     p += brazos(bl, r, piel, corta=True)
     p.append(D.tubo("reloj", (-0.293, 0.475, 0.394), (-0.287, 0.51, 0.389), 0.075, n, 8)); p.append(D.caja("reloj_p", (0.06, 0.05, 0.02), (-0.29, 0.49, 0.462), cel, 0.008))

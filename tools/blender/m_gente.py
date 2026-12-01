@@ -33,7 +33,7 @@ def persona(k, tipo):
         c.append(D.esfera("ojo", 0.024, (s * 0.065, 0.166, cab + 0.015), m["ojo"], (1, 0.5, 1.25), 8, 6)); c.append(D.esfera("oreja", 0.035, (s * 0.172, 0.01, cab), m["piel"], (0.5, 1, 1), 8, 5))
     c.append(D.caja("boca", (0.06, 0.014, 0.014), (0, 0.172, cab - 0.065), m["boca"], 0.005)); c.append(D.esfera("nariz", 0.022, (0, 0.183, cab - 0.02), m["piel"], seg=8, anillos=5))
     if tipo == "d":      # pelado arriba, con pelo a los costados y atrás
-        pelo = D.toro("pelo", 0.15, 0.052, (0, -0.012, cab - 0.005), m["pelo"], seg=14, seg2=6); D.cortar(pelo, (0, 0.07, cab), (0, 1, 0)); c.append(pelo)
+        pelo = D.esfera("pelo", 0.184, (0, 0.005, cab), m["pelo"], (1, 1, 1), 12, 8); D.cortar(pelo, (0, 0, cab + 0.055), (0, 0, 1)); D.cortar(pelo, (0, 0.035, cab), (0, 1, 0)); c.append(pelo)
     else:
         pelo = D.esfera("pelo", 0.188, (0, -0.005, cab + 0.012), m["pelo"], (1, 1, 1.02), 12, 8); D.cortar(pelo, (0, 0.03, cab + 0.03), (0, 0.75, -1)); c.append(pelo)
     if tipo == "a":      # campera abierta con buzo, flequillo
