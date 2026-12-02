@@ -174,6 +174,8 @@ GS.Audio = (function () {
     bell() { [0, 0.14].forEach(d => { tone(2093, 0.25, 'sine', 0.12, d); tone(2637, 0.2, 'sine', 0.06, d); }); },
     train() { [0.5, 0.85, 1, 0.8, 0.45].forEach((v, i) => { const t = i * 0.3; [[0, 96, 1], [0.1, 124, 0.75]].forEach(q => { tone(q[1], 0.07, 'triangle', 0.2 * v * q[2], t + q[0], q[1] * 0.6); noise(0.045, 0.1 * v * q[2], t + q[0], 420); }); }); },          // tren que pasa: el "tu-tuc, tu-tuc" de las ruedas sobre las vías, que se acerca y se aleja
     bajada() { [523, 659, 784].forEach((f, i) => tone(f, 0.16, 'triangle', 0.12, i * 0.07)); },
+    pedido() { [0, 0.16].forEach(d => { tone(1175, 0.1, 'sine', 0.16, d); tone(1568, 0.14, 'sine', 0.14, d + 0.07); }); },          // llega un pedido: doble "tin-tin" de celular
+    letra() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i === 3 ? 0.4 : 0.08, 'triangle', 0.16, i * 0.06)); tone(3136, 0.3, 'sine', 0.05, 0.2); },
     click() { tone(620, 0.045, 'sine', 0.11, 0, 430); },
     pick()  { tone(400, 0.07, 'sine', 0.15, 0, 660); },                                         // levantar algo con el dedo
     drop()  { tone(280, 0.09, 'sine', 0.22, 0, 140); noise(0.035, 0.07, 0, 1800); },           // apoyarlo

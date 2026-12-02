@@ -4,11 +4,13 @@ GS.DELIVERY_TXT = {
   inicio: { etiqueta: 'GAMESHOP', titulo: 'Hora Pico', bajada: 'Salí a repartir por Buenos Aires. Esquivá el tránsito, juntá monedas y entregá a tiempo.', carril: 'Carril', saltar: 'Saltar', agacharse: 'Agacharse', record: 'Tu récord: {n}', boton: 'Tocá para arrancar' },
   hud: { record: 'récord {n}', combo: 'x{n} seguidos', escudo: 'casco extra', subte: 'Línea B · {n} m', boca: 'SUBTE: subite a la vereda', salida: 'SALIDA: pasate al andén' },
   zona: { barrio: 'Por el barrio', corrientes: 'Av. Corrientes', subte: 'Sobre la Línea B', noche: 'Buenos Aires de noche', bonusEntra: '¡Bajaste al subte!', bonusSale: 'De vuelta a la calle' },
-  poder: { iman: ['Parlante: imán', '🔊 ¡Parlante! Atrae las monedas'], turbo: ['Placa de video: turbo', '⚡ ¡Placa de video! A fondo'], x2: ['Joystick: puntos dobles', '🎮 ¡Joystick! Todo vale doble'], escudo: ['Casco extra', '⛑️ Casco extra puesto'], escudoUsado: 'Uf, te salvó el casco', turboPaso: '¡Permiso!' },
+  poder: { iman: '🧲 Imán: las monedas vienen solas', turbo: '⚡ Turbo: nada te frena', x2: '×2 Puntos dobles', escudo: '🛡️ Escudo: te salva de un choque', escudoUsado: 'Uf, te salvó el escudo', turboPaso: '¡Permiso!' },
+  letras: { completo: '¡Completaste GameShop! Hay regalo al terminar', ayuda: 'Juntá las letras de GameShop y ganate una prenda', titulo: '¡COMPLETASTE GAMESHOP!', abrir: 'Tocá la caja para abrirla', elegi: 'Elegí tu regalo', gratis: '¡Gratis!', todo: 'Ya tenés toda la ropa: te llevás 500 monedas', seguir: 'Seguir' },
   pedido: {
     formas: ['Llevale {repuesto} a {barrio}.', '{Repuesto} para {barrio}.', 'Esperan {repuesto} en {barrio}.', 'Sale {repuesto} para {barrio}.', '{Repuesto} para {barrio}, antes de las 8.', 'En {barrio} piden {repuesto}.'],
     clientes: [['Sin apuro', 50, 1], ['Una abuela que juega', 46, 1.2], ['Está mirando el reloj', 38, 1.5], ['Es regalo de cumpleaños', 34, 1.8], ['Está transmitiendo en vivo', 30, 2], ['Lo quiere ya', 26, 2.4]],
     barrios: { barrio: ['Parque Chas', 'Villa Ortúzar', 'Villa Urquiza', 'Colegiales', 'Belgrano'], corrientes: ['Almagro', 'Once', 'Abasto', 'Balvanera', 'el Centro'], subte: ['Chacarita', 'Villa Crespo', 'Almagro', 'Villa Ortúzar'], noche: ['Palermo', 'Colegiales', 'Belgrano', 'Núñez', 'Caballito'] },
+    nuevo: 'PEDIDO NUEVO', buscalo: 'Buscalo: tiene una luz amarilla', paso1: 'PASO 1 · BUSCALO', paso2: 'PASO 2 · LLEVALO', busca: 'Buscá: {x}', llevalo: 'Llevalo a {barrio}: seguí la luz verde', entregado: '¡Entregado!', racha: '{n} entregas seguidas: más monedas',
     loTenes: '¡Lo tenés! Ahora entregalo', entregalo: 'Entregalo en {barrio}', vencido: 'Se pasó la hora',
     entregaOk: ['¡Entregado!', 'Llegó justo', 'Cliente feliz', '¡Qué rapidez!', 'Entrega perfecta', '¡Gracias, genio!', 'A tiempo', '¡Uno más!']
   },
@@ -22,7 +24,7 @@ GS.DELIVERY_TXT = {
       a0: 'Clásica', arriba_remera: 'Remera', arriba_hoodie: 'Buzo canguro', arriba_bomber: 'Bomber', arriba_puffer: 'Inflable', arriba_cuero: 'De cuero', arriba_racing: 'De carrera',
       p0: 'Jean', pant_short: 'Short', pant_jogger: 'Jogging', pant_cargo: 'Cargo', pant_racing: 'De carrera',
       m0: 'Blanca', m1: 'Negra', m2: 'Celeste', m3: 'Verde', m4: 'Naranja', m5: 'Dorada', mx: 'Roja GameShop' } },
-  mision: { titulo: 'MISIONES', hecha: '¡Misión cumplida! +{n}', monedas: 'Juntá {n} monedas', metros: 'Recorré {n} metros', entregas: 'Hacé {n} entregas', techo: 'Andá {n} m arriba de colectivos', casi: 'Zafá por poco {n} veces', poder: 'Agarrá {n} productos especiales', salto: 'Saltá {n} obstáculos', unaMonedas: 'Juntá {n} monedas en un solo reparto', unaMetros: 'Llegá a {n} m en un solo reparto' },
+  mision: { titulo: 'MISIONES', hecha: '¡Misión cumplida! +{n}', monedas: 'Juntá {n} monedas', metros: 'Recorré {n} metros', entregas: 'Hacé {n} entregas', techo: 'Andá {n} m arriba de colectivos', casi: 'Zafá por poco {n} veces', poder: 'Agarrá {n} poderes', salto: 'Saltá {n} obstáculos', unaMonedas: 'Juntá {n} monedas en un solo reparto', unaMetros: 'Llegá a {n} m en un solo reparto' },
   repuestos: { cable: 'un cable', pendrive: 'un pendrive', disco: 'un disco', ram: 'una memoria', gpu: 'una placa de video', teclado: 'un teclado', mouse: 'un mouse', auris: 'unos auriculares', joystick: 'un joystick' },
   fin: {
     etiqueta: 'FIN DEL REPARTO', etiquetaRecord: '🏆 ¡RÉCORD NUEVO!', record: 'Récord: {n}', acumulado: 'Monedas juntadas en total: {n}', reintentar: 'Otra vuelta', tocar: 'o tocá en cualquier lado', compartir: 'Compartir', salir: 'Salir', compartirTexto: 'Hice {n} puntos repartiendo en Delivery Gamer BA. ¿Me pasás?', copiado: '¡Copiado!',
