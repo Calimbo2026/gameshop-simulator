@@ -39,7 +39,7 @@ GS.Delivery = (() => {
     st.codes.push(h32(code)); let m; if (k === 'x') { st.own = st.own || []; if (st.own.indexOf('mx') < 0) st.own.push('mx'); st.skin = st.skin || {}; st.skin.moto = 'mx'; m = X.codigoSkin; } else { st.coins = (st.coins || 0) + CODE_PRIZE[k]; m = fill(X.codigoOk, { n: '<i class="gsc">GS</i> <b>' + CODE_PRIZE[k] + '</b>' }); }
     GS.Store.set('dlv', st); applySkin(); GS.Audio.play('fanfare'); if (GS.track) GS.track('delivery_codigo', { premio: k }); return m; }
   const MIS = { monedas: [150, 300, 600], metros: [1500, 3000, 6000], entregas: [3, 6, 10], techo: [100, 250, 500], casi: [5, 10, 20], poder: [4, 8, 12], salto: [15, 30, 60], unaMonedas: [60, 100, 150], unaMetros: [600, 1000, 1500] }, MIS_R = [40, 80, 150];
-  const INTRO = 3.2, SIDE = 2.12, LX = l => l < 0 ? -SIDE : l > 2 ? SIDE : LANES[l];      /* la vereda (o el andén) hace de cuarto carril cuando hay una boca de subte */
+  const CAR_TOP = 1.0, INTRO = 3.2, SIDE = 2.12, LX = l => l < 0 ? -SIDE : l > 2 ? SIDE : LANES[l];      /* la vereda (o el andén) hace de cuarto carril cuando hay una boca de subte */
   const store = () => GS.Store.get('dlv') || {};
   function ensureMis(st) { st.mis = (st.mis || []).filter(m => !m.done && MIS[m.id]); st.misLv = st.misLv || {}; let guard = 0; while (st.mis.length < 3 && guard++ < 30) { const id = pick(Object.keys(MIS)); if (st.mis.some(m => m.id === id)) continue; const lv = st.misLv[id] || 0, l2 = Math.min(lv, 2); st.misLv[id] = lv + 1; st.mis.push({ id, g: Math.round(MIS[id][l2] * (1 + Math.max(0, lv - 2) * 0.5)), r: MIS_R[l2], p: 0 }); } return st; }
   function mis(id, n, set) { if (!S || !S.mis) return; S.mis.forEach(m => { if (m.id !== id || m.done) return; m.p = set ? Math.max(m.p, n) : m.p + n; if (m.p >= m.g) { m.p = m.g; m.done = true; S.coins += m.r; S.banner = { t: 2.6, s: '⭐ ' + fill(TX.mision.hecha, { n: m.r }) }; GS.Audio.play('mision'); } }); }
@@ -172,7 +172,7 @@ GS.Delivery = (() => {
     [-1, 1].forEach(sd => { if (b.end && sd === b.sd) return; const n = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) S.scen.push({ k: 'gente', sd, z: z + rnd(0.5, 11.5), off: rnd(2.1, 2.75), y0: 0.3, ci: Math.floor(Math.random() * 6), v: Math.random() < 0.2 ? pick([-1, 1]) * rnd(0.6, 1) : 0, ph: rnd(0, 6) });
       const r = Math.random(); if (r < 0.3) S.scen.push({ k: 'kdiario', sd, z: z + 6, off: 2.72, y0: 0.3 }); else if (r < 0.62) S.scen.push({ k: 'portal', sd, z: z + 6, off: 2.98, y0: 0.3 }); else if (r < 0.85) S.scen.push({ k: 'banco', sd, z: z + 6, off: 2.8, y0: 0.3 }); });
   }
-  function enterSub() { S.sub = { len: SUBLEN, next: 1.0, st: Math.floor(Math.random() * STATIONS.length), end: false, sd: 1 }; S.obs = []; S.items = []; S.scen = []; for (let z = -12; z < 100; z += 12) subPiece(z); S.sub.pz = 0; S.lane = 1; S.from = 1; S.px = 0; S.y = 0; S.vy = 0; S.inv = 1.6; S.banner = { t: 2.4, s: '🚇 ' + TX.zona.bonusEntra }; GS.Audio.play('bajada'); }
+  function enterSub() { S.sub = { len: SUBLEN, next: 1.0, st: Math.floor(Math.random() * STATIONS.length), end: false, sd: 1 }; S.obs = []; S.items = []; S.scen = []; for (let z = -12; z < 100; z += 12) subPiece(z); S.sub.pz = 0; S.lane = 1; S.from = 1; S.px = 0; S.y = 0; S.vy = 0; S.inv = 1.6; S.banner = { t: 2.4, s: '🚇 ' + TX.zona.bonusEntra }; S.banner = null; GS.Audio.play('bajada'); }
   function exitSub() { const sd = S.sub.sd; S.sub = null; S.obs = []; S.items = []; S.scen = []; for (let z = 4; z < FAR; z += 5.5) addScen(z); S.nextScen = 5.5; S.nextRow = 24; S.lane = sd < 0 ? 0 : 2; S.from = S.lane; S.px = sd * SIDE; S.y = 0; S.vy = 0; S.inv = 2; S.nextBoca = S.dist + rnd(560, 760); S.banner = { t: 2.2, s: TX.zona.bonusSale }; }
   function stepSub(dt, dz) {
     const b = S.sub; b.len -= dz; b.next -= dt; b.pz += dz; while (b.pz >= 12) { subPiece(108 - b.pz); b.pz -= 12; }
@@ -209,7 +209,7 @@ GS.Delivery = (() => {
     const tx = LX(S.lane); S.lean = lerp(S.lean, clamp((tx - S.px) * 1.6, -1, 1), dt * 12); S.px = lerp(S.px, tx, 1 - Math.pow(0.0006, dt));
     /* altura del piso bajo el repartidor: la calle, una rampa o el techo de un colectivo (se puede andar por arriba) */
     let gnd = 0; for (const o of S.obs) { if (Math.abs(o.x - S.px) > (o.k === 'bus' && S.y > 1.2 ? 0.66 : 0.5)) continue;      /* entre dos techos vecinos no hay hueco: se pasa de uno a otro sin caerse */
-      if (o.k === 'rampa') { const t = (o.len / 2 - o.z) / o.len; if (t >= 0 && t <= 1.04) gnd = Math.max(gnd, Math.min(1, t) * BUS_TOP); } else if (o.k === 'bus' && o.z - o.len / 2 <= 0.3 && o.z + o.len / 2 >= -0.3 && S.y >= BUS_TOP - 0.5) gnd = Math.max(gnd, BUS_TOP); }
+      if (o.k === 'rampa') { const t = (o.len / 2 - o.z) / o.len; if (t >= 0 && t <= 1.04) gnd = Math.max(gnd, Math.min(1, t) * BUS_TOP); } else if (o.k === 'bus' && o.z - o.len / 2 <= 0.3 && o.z + o.len / 2 >= -0.3 && S.y >= BUS_TOP - 0.5) gnd = Math.max(gnd, BUS_TOP); else if ((o.k === 'car' || o.k === 'taxi') && o.z - o.len / 2 <= 0.3 && o.z + o.len / 2 >= -0.3 && S.y >= CAR_TOP - 0.4) gnd = Math.max(gnd, CAR_TOP); }      /* a los autos se los puede saltar: si caés encima, pasás por el techo */
     if (S.y > gnd || S.vy > 0) { S.vy -= 21 * dt; S.y += S.vy * dt; if (S.y <= gnd) { S.y = gnd; S.vy = 0; } } else { S.y = gnd; S.vy = 0; } S.gnd = gnd; S.onG = S.y <= gnd + 0.02 && S.vy <= 0; if (S.onG && S.wasG === false) GS.Audio.play('land'); S.wasG = S.onG;
     S.slide = Math.max(0, S.slide - dt); S.stumble = Math.max(0, S.stumble - dt); S.swT += dt; if (gnd >= BUS_TOP - 0.1 && S.onG) mis('techo', dz); if ((S.snd -= dt) <= 0) { S.snd = 0.12; GS.Audio.motor(true, clamp((S.sp - 9) / 19, 0, 1)); } S.inv = Math.max(0, S.inv - dt); S.shake = Math.max(0, S.shake - dt * 3); S.flash = Math.max(0, S.flash - dt);
     ['iman', 'turbo', 'x2'].forEach(k => { S.pow[k] = Math.max(0, S.pow[k] - dt); });
@@ -238,6 +238,7 @@ GS.Delivery = (() => {
       if (!o.passed && o.z + o.len / 2 < -0.6) { o.passed = true; if (!o.hit) { S.dodged++; if (o.k === 'bus') S.buses++; } }
       if (o.hit || o.graze || o.z - o.len / 2 > 0.32 || o.z + o.len / 2 < -0.15 || (o.wide ? Math.abs(S.px) > 1.62 : Math.abs(o.x - S.px) > 0.5)) continue;
       const lowK = o.k === 'cono' || o.k === 'pozo' || o.k === 'valla' || o.k === 'perro' || o.k === 'perrox', highK = o.k === 'barrera' || o.k === 'paloma' || o.k === 'rama' || o.k === 'viga';
+      if ((o.k === 'car' || o.k === 'taxi') && S.y >= CAR_TOP - 0.4) { if (!o.jumped) { o.jumped = true; mis('salto', 1); S.score += 30; pop('+30', 0, 1.4, '#7fd4ff'); } continue; }
       if (lowK && S.y > 0.5) { if (!o.jumped) { o.jumped = true; mis('salto', 1); } continue; }
       if ((highK && (S.slide > 0 || S.y > 1.9)) || (o.k === 'bus' && S.y >= BUS_TOP - 0.5)) continue;
       if (!turbo && S.inv <= 0) {      /* choques justos: si ya te estabas yendo de ese carril, zafás; si lo rozás de costado, rebotás una vez */
