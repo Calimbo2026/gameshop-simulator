@@ -25,10 +25,11 @@ GS.DELIVERY_TXT = {
       p0: 'Jean', pant_short: 'Short', pant_jogger: 'Jogging', pant_cargo: 'Cargo', pant_racing: 'De carrera',
       a0: 'Buzo GameShop', tor_Casual_2: 'Remera', tor_Casual_Hoodie: 'Buzo violeta', tor_Farmer: 'Jardinero', tor_Worker: 'Chaleco reflectivo', tor_Punk: 'Chaleco punk', tor_Suit: 'Traje', tor_Swat: 'Táctico', tor_Spacesuit: 'Espacial',
       p0: 'Jean', pie_Casual_Hoodie: 'Short', pie_Farmer: 'Jardinero', pie_Worker: 'Cargo', pie_Punk: 'Jean roto', pie_Suit: 'De vestir', pie_Swat: 'Táctico', pie_Spacesuit: 'Espacial',
+      c0: 'Casco GameShop', cab_Casual_2: 'Sin casco', cab_Casual_Hoodie: 'Sin casco II', cab_Suit: 'Peinado',
       cab_Farmer: 'Sombrero', cab_Worker: 'Casco de obra', cab_Punk: 'Cresta roja', cab_Swat: 'Casco táctico', cab_Spacesuit: 'Casco espacial',
       k_scooter: 'Scooter', k_vespa: 'Motoneta clásica', k_motoneta: 'Motoneta celeste', k_toon: 'Mini', k_calle: 'De calle', k_cruiser: 'Cruiser', k_chopper: 'Chopper', k_sport: 'Deportiva', moto_trineo: 'Trineo de Papá Noel', casco_navidad: 'Gorro navideño' },
     devuelto: 'Cambiamos la Tienda: te devolvimos {n} monedas',
-    creditos: 'Modelos 3D libres. Personajes: Quaternius, RG Poly (CC0). Autos y árboles: Kenney (CC0). Animales: Quaternius (CC0). Motos, vía Poly Pizza: «Scooter» y «Motorcycle» de Poly by Google (CC-BY), «Vespa» de Jasmine Roberts (CC-BY), «Motorcycle» de jeremy (CC-BY), «Cartoony Purple Motorcycle» de AliceCassie (CC0).' },
+    creditos: 'Modelos 3D libres. Personajes: Quaternius, RG Poly (CC0). Autos y trineo: Kenney (CC0). Animales y árboles: Quaternius (CC0). Motos, vía Poly Pizza: «Scooter» y «Motorcycle» de Poly by Google (CC-BY), «Vespa» de Jasmine Roberts (CC-BY), «Motorcycle» de jeremy (CC-BY), «Cartoony Purple Motorcycle» de AliceCassie (CC0).' },
   mision: { titulo: 'MISIONES', hecha: '¡Misión cumplida! +{n}', monedas: 'Juntá {n} monedas', metros: 'Recorré {n} metros', entregas: 'Hacé {n} entregas', techo: 'Andá {n} m arriba de colectivos', casi: 'Zafá por poco {n} veces', poder: 'Agarrá {n} poderes', salto: 'Saltá {n} obstáculos', unaMonedas: 'Juntá {n} monedas en un solo reparto', unaMetros: 'Llegá a {n} m en un solo reparto' },
   repuestos: { cable: 'un cable', pendrive: 'un pendrive', disco: 'un disco', ram: 'una memoria', gpu: 'una placa de video', teclado: 'un teclado', mouse: 'un mouse', auris: 'unos auriculares', joystick: 'un joystick' },
   fin: {

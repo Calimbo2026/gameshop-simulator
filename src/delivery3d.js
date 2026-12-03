@@ -120,6 +120,10 @@ GS.Delivery3D = (() => {
       const cm = GS.MODELS && GS.MODELS.camion ? model('camion') : null; if (cm) { g.add(cm); blob(g, 1.5, 4.6); return g; }
       const hh = 2.3, LL = 4.2, an = Math.atan2(hh, LL), ln = Math.hypot(hh, LL), pk = M(box(0.94, 0.07, ln), mat(0x8a8e98), 0, hh / 2, 0, g); pk.rotation.x = an; [-0.47, 0.47].forEach(x => { const ed = M(box(0.06, 0.1, ln), glow(0xf5c518), x, hh / 2 + 0.02, 0, g); ed.rotation.x = an; });
       [[-0.9, 1.5], [-1.8, 1.98]].forEach(q => [-0.4, 0.4].forEach(x => M(box(0.07, q[1], 0.07), mat(0x55555c), x, q[1] / 2 - 0.04, q[0], g))); blob(g, 1.2, 4.4); return g; }
+    if (k === 'rama' && GS.MODELS && GS.MODELS.kbichos) {      /* el mismo árbol de la vereda, más grande, con una rama que cruza y una copa baja sobre el carril: hay que agacharse */
+      const sd = o.sd, far = sd * (1.95 - sd * o.x), wood = mat(0x74563c), t = kb('arbol' + (o.lane % 3)); t.position.set(far, 0, 0); t.scale.set(1.15, 1.2, 1.15); g.add(t);
+      const ln = Math.hypot(far, 0.5), br = M(cyl(0.06, ln, 6), wood, far / 2, 2.2, 0, g); br.rotation.z = Math.PI / 2 - (far > 0 ? 1 : -1) * Math.atan2(0.5, Math.abs(far));
+      const c = kb('copa'); c.position.set(0, 1.28, 0); c.scale.set(0.82, 0.9, 0.62); g.add(c); blob(g, 1.3, 1.2); return g; }
     if (k === 'rama') { const sd = o.sd, far = sd * (1.95 - sd * o.x), wood = mat(0x6a5038);      /* far = dónde queda el tronco respecto del carril */
       M(cyl(0.11, 3.0, 10), wood, far, 1.5, 0, g); const dx = far, ln = Math.hypot(dx, 0.75), br = M(box(ln, 0.13, 0.13), wood, dx / 2, 2.3, 0, g); br.rotation.z = Math.atan2(0.75 * (dx > 0 ? 1 : -1), Math.abs(dx)) * (dx > 0 ? 1 : 1) * (dx > 0 ? 1 : -1) * -1 + 0; br.rotation.z = (dx > 0 ? 1 : -1) * Math.atan2(0.75, Math.abs(dx));
       M(sph(0.62), P.leaf, far, 3.1, 0, g); M(sph(0.5), P.leaf, far * 0.55, 2.75, 0.1, g); const c = P.leaf; M(sph(0.5), c, 0, 1.62, 0, g).scale.set(1.05, 0.8, 1.2); M(sph(0.36), c, -0.3, 1.5, 0.12, g); M(sph(0.36), c, 0.3, 1.52, -0.1, g); M(sph(0.3), c, 0.05, 1.32, 0.25, g); blob(g, 1.3, 1.2); return g; }
@@ -203,7 +207,7 @@ GS.Delivery3D = (() => {
       const det = new T.Group(); g.add(det); u.det = det; u.balc = [0, 1, 2, 3].map(() => { const b = new T.Group(); b.userData.slab = M(box(0.34, 0.06, 1), mat(0xdcd6c8), 0, 0, 0, b); b.userData.rail = M(box(0.03, 0.2, 1), mat(0x30303a), 0, 0.13, 0, b); b.userData.top = M(box(0.05, 0.03, 1), mat(0x8a8e98), 0, 0.24, 0, b); det.add(b); return b; });
       const tk = new T.Group(); M(cyl(0.24, 0.42, 10), mat(0xcfc8b4), 0, 0.5, 0, tk); M(box(0.34, 0.3, 0.34), mat(0x55555c), 0, 0.15, 0, tk); det.add(tk); u.tank = tk;
       const ac = new T.Group(); M(box(0.5, 0.3, 0.36), mat(0xd8dce4), 0, 0.15, 0, ac); det.add(ac); u.ac = ac; u.ant = M(cyl(0.012, 0.9, 5), mat(0x30303a), 0, 0, 0, det); det.add(u.knob); det.add(u.vid); det.add(u.door); u.pil.forEach(q => det.add(q)); }
-    else if (k === 'arbol' && GS.MODELS && GS.MODELS.kbichos) { const t = kb('arbol' + (o._tv != null ? o._tv : (o._tv = Math.random() * 3 | 0))); t.rotation.y = (o._tv + 1) * 1.7; g.add(t); blob(g, 1.4, 1.4); }
+    else if (k === 'arbol' && GS.MODELS && GS.MODELS.kbichos) { const t = kb('arbol' + (o._tv != null ? o._tv : (o._tv = Math.random() * 3 | 0))); const e = 0.9 + ((o._tv * 7 + (o.z | 0)) % 5) * 0.05; t.scale.set(e, e, e); g.add(t); blob(g, 1.2, 1.6); }      /* la copa va angosta y a lo largo de la vereda: no se mete en los edificios */
     else if (k === 'arbol') { M(cyl(0.07, 1.5, 8), mat(0x6a5038), 0, 0.75, 0, g); const c = P.leaf; M(sph(0.5), c, 0, 1.85, 0, g); M(sph(0.36), c, -0.3, 1.62, 0.1, g); M(sph(0.37), c, 0.32, 1.64, -0.08, g); blob(g, 1.4, 1.4); }
     else if (k === 'farol') { M(cyl(0.03, 2.5, 8), mat(0x2a2a30), 0, 1.25, 0, g); const arm = M(box(0.5, 0.05, 0.05), mat(0x2a2a30), 0, 2.5, 0, g); g.userData.arm = arm; g.userData.bulb = M(sph(0.08), glow(0xfff0c0), 0, 2.44, 0, g); g.userData.halo = M(plane(1.6, 1.6), P.halo, 0, 2.44, 0, g); }
     else if (k === 'gente' && person(0, 0)) { const pg = person(o.ci + (o.ph * 10 | 0), o.ci); pg.scale.set(0.84, 0.84, 0.84); g.add(pg); g.userData = pg.userData; blob(g, 0.42, 0.42); }
@@ -400,6 +404,7 @@ GS.Delivery3D = (() => {
     live.forEach((m, o) => { if (m.userData.f !== frame) { m.visible = false; (pools[m.userData.key] || (pools[m.userData.key] = [])).push(m); live.delete(o); } });
     /* repartidor */
     const pl = P.pl, crash = S.mode === 'crash' ? 1 - Math.max(0, S.crashT) / 0.9 : 0, wob = S.stumble > 2.3 ? Math.sin(S.t * 34) * 0.3 * (S.stumble - 2.3) / 0.7 : 0; pl.position.set(S.px, S.y + (S.dip || 0) * (S.dip > 0 ? 2.0 : 1.5) + Math.min(1, Math.max(0, (Math.abs(S.px) - 1.5) / 0.3)) * (sub ? 0.3 : 0.07), 0); P.body.rotation.z = -S.lean * 0.34 - crash * 1.3 + wob; P.body.rotation.y = -S.lean * 0.18; P.body.rotation.x = S.onG ? (S.gnd > 0.05 && S.gnd < 1.7 ? 0.5 : 0) : -Math.max(-0.25, Math.min(0.25, S.vy * 0.03));
+    if (P.kr) krAnim(S);
     if (P.rider) { P.rider.scale.y = S.slide > 0 ? 0.55 : 1; P.rider.position.z = P.riderZ + (S.slide > 0 ? -0.12 : 0); } if (P.up) P.up.rotation.x += ((S.slide > 0 ? -0.95 : S.y > 0 ? 0.12 : 0) - P.up.rotation.x) * 0.3; P.wh.forEach(w => { w.rotation.x -= S.sp * 0.08; }); if (P.bar) P.bar.rotation.y = -S.lean * 0.35;
     pl.visible = !(S.inv > 0 && !S.tut && !S.tr && Math.floor(S.t * 14) % 2); P.shadow.position.set(S.px, (S.gnd || 0) + 0.03, 0); const sh = 1 - Math.min(0.6, (S.y - (S.gnd || 0)) * 0.5); P.shadow.scale.set(0.6 * sh, 1.0 * sh, 1);
     P.aura.visible = !!S.pow.escudo; P.turbo.visible = S.pow.turbo > 0; P.beam.position.x = S.px; P.beam.material.opacity = sub ? 0.5 : Math.max(0, n - 0.3) * 0.8;
@@ -429,39 +434,41 @@ GS.Delivery3D = (() => {
   }
   const SKM = {}, WORN = {};
   /* ---------- repartidor nuevo: personaje por piezas (cabeza, torso, piernas) ya posado para cada moto, sobre motos de la librería libre ---------- */
-  const KR = { head: null, tor: null, pie: null, helm: null, idx: 0, tint: null, ids: {} };
+  const KR = { head: null, tor: null, pie: null, idx: 0, tint: null, ids: {}, duck: 0, air: 0 };
   function krBuild(body) {
     P.wh = []; P.bar = null; P.rep = null; P.up = null; P.moto0 = null; P.kr = KR; body.scale.set(0.82, 0.82, 0.82); KR.moto = new T.Group(); body.add(KR.moto);
-    const rider = new T.Group(), inner = new T.Group(); rider.add(inner); body.add(rider); P.rider = rider; KR.inner = inner;
-    /* mochila térmica con el logo: va pegada a la espalda y acompaña la inclinación de cada pose */
-    const bag = new T.Group(); inner.add(bag); KR.bag = bag; M(box(0.42, 0.44, 0.3), mat(0xe10600), 0, -0.1, 0.25, bag); M(box(0.44, 0.07, 0.32), mat(0xb00500), 0, 0.13, 0.25, bag); M(box(0.3, 0.14, 0.012), mat(0x141418), 0, -0.08, 0.403, bag);
-    [-0.13, 0.13].forEach(x => M(box(0.05, 0.34, 0.12), mat(0x23232b), x, 0, 0.05, bag));
-    if (GS.LOGO) { const img = new Image(), tx = new T.Texture(img); img.onload = () => { tx.needsUpdate = true; }; img.src = GS.LOGO; tx.anisotropy = 4; P.logo = M(plane(0.27, 0.0675), curved(new T.MeshBasicMaterial({ map: tx, transparent: true })), 0, -0.08, 0.412, bag); }
+    /* rider gira sobre el asiento; "arriba" (torso, cabeza y mochila) se mueve aparte de las piernas para el salto */
+    const rider = new T.Group(), inner = new T.Group(), up = new T.Group(); rider.add(inner); inner.add(up); body.add(rider); P.rider = null; KR.rider = rider; KR.inner = inner; KR.up = up;
+    const bag = new T.Group(); up.add(bag); KR.bag = bag; const mo = sub('krider', 'kr_mochila');
+    if (mo) { bag.add(mo); mo.updateMatrixWorld(true); const bx = new T.Box3().setFromObject(mo);
+      if (GS.LOGO) { const img = new Image(), tx = new T.Texture(img); img.onload = () => { tx.needsUpdate = true; }; img.src = GS.LOGO; tx.anisotropy = 4; const w = (bx.max.x - bx.min.x) * 0.62; M(box(w * 1.12, w * 0.34, 0.012), mat(0x141418), 0, (bx.min.y + bx.max.y) / 2 - 0.05, bx.max.z + 0.002, bag); P.logo = M(plane(w, w * 0.25), curved(new T.MeshBasicMaterial({ map: tx, transparent: true })), 0, (bx.min.y + bx.max.y) / 2 - 0.05, bx.max.z + 0.012, bag); } }
     krMoto('k_scooter'); krWear({});
   }
-  function krPose() {      /* acomoda todo a la moto elegida: cuadro de cada pieza, cabeza, mochila y punto de giro al agacharse */
-    const d = GS.KRIDER.motos[GS.KRIDER.orden[KR.idx]], sy = d.seat[0], sz = d.seat[1]; P.rider.position.set(0, sy, sz); P.riderZ = sz; KR.inner.position.set(0, -sy, -sz);
-    [KR.tor, KR.pie].forEach(r => { if (r) kframe(r.userData.frames, KR.idx); });
-    const m4 = new T.Matrix4().fromArray(d.cab).transpose(); [KR.head, KR.helm].forEach(h => { if (h) { h.matrixAutoUpdate = false; h.matrix.copy(m4); } });
-    KR.bag.position.set(d.pecho[0], d.pecho[1], d.pecho[2]); KR.bag.rotation.x = -d.lean * Math.PI / 180;
+  function krPose() {      /* acomoda todo a la moto elegida y a si va agachado: cuadro de cada pieza, cabeza, mochila */
+    const O = GS.KRIDER.orden, d = GS.KRIDER.motos[O[KR.idx]], dk = KR.duck > 0.5, sy = d.seat[0], sz = d.seat[1]; KR.rider.position.set(0, sy, sz); KR.inner.position.set(0, -sy, -sz);
+    if (KR.tor) kframe(KR.tor.userData.frames, KR.idx + (dk ? O.length : 0)); if (KR.pie) kframe(KR.pie.userData.frames, KR.idx);
+    if (KR.head) { KR.head.matrixAutoUpdate = false; KR.head.matrix.fromArray(dk ? d.cab2 : d.cab).transpose(); }
+    const pc = dk ? d.pecho2 : d.pecho; KR.bag.position.set(pc[0], pc[1], pc[2]); KR.bag.rotation.x = -(dk ? d.lean2 : d.lean) * Math.PI / 180;
+  }
+  function krAnim(S) {      /* agacharse: pose propia (pecho al tanque, codos afuera). Salto: se para en los apoyos, el cuerpo sube y se echa atrás, las piernas se estiran */
+    const dk = S.slide > 0 ? 1 : 0, air = S.y > (S.gnd || 0) + 0.06 && !dk ? 1 : 0; if (dk !== (KR.duck > 0.5 ? 1 : 0)) { KR.duck = dk; krPose(); }
+    KR.air += (air - KR.air) * 0.25; const a = KR.air, d = GS.KRIDER.motos[GS.KRIDER.orden[KR.idx]], up = KR.up, sy = d.seat[0], sz = d.seat[1];
+    up.position.set(0, a * 0.17, a * 0.05); up.rotation.x = 0; if (a > 0.01) { /* gira un poco hacia atrás alrededor del asiento */ const r = a * 0.16; up.rotation.x = r; up.position.y += sy - (sy * Math.cos(r) - sz * Math.sin(r)); up.position.z += sz - (sy * Math.sin(r) + sz * Math.cos(r)); }
+    if (KR.pie) { const k = 1 + a * 0.2, fy = d.pie || 0.3; KR.pie.scale.y = k; KR.pie.position.y = fy * (1 - k); }
   }
   function krMoto(id) {
     const O = GS.KRIDER.orden, idx = Math.max(0, O.indexOf(id)); id = O[idx]; if (KR.motoId === id) return; KR.motoId = id; KR.idx = idx; while (KR.moto.children.length) KR.moto.remove(KR.moto.children[0]); P.wh = []; P.reno = null; P.patas = []; KR.pint = null;
-    if (id === 'moto_trineo') { const ms = model('motos'), node = ms && ms.userData.by.moto_trineo; if (node) { ms.updateMatrixWorld(true); node.position.set(0, 0, 0); KR.moto.add(node); const by = ms.userData.by, rn = by.moto_trineo_reno, st = kb('reno'); [0, 1, 2, 3].forEach(i => { if (by['moto_trineo_pata_' + i]) by['moto_trineo_pata_' + i].visible = false; }); if (rn && st) { rn.visible = false; st.position.set(0, 0, -1.5); rn.parent.add(st); P.reno = st; P.renoY = 0; } } }
-    else { const a = sub('krider', id), b = sub('krider', id + '_pint'); if (a) KR.moto.add(a); if (b) { KR.moto.add(b); b.traverse(x => { if (x.isMesh) { x.material = curved(new T.MeshLambertMaterial({ vertexColors: true })); KR.pint = x.material; } }); }
-      (GS.KRIDER.motos[id].ru || []).forEach((q, i) => { const w = sub('krider', id + (i ? '_rt' : '_rd')); if (w) { w.position.set(0, q[0], q[1]); KR.moto.add(w); P.wh.push(w); } }); }      /* ruedas redondas, sueltas: giran con la velocidad */
+    const a = sub('krider', id), b = sub('krider', id + '_pint'); if (a) KR.moto.add(a); if (b) { KR.moto.add(b); b.traverse(x => { if (x.isMesh) { x.material = curved(new T.MeshLambertMaterial({ vertexColors: true })); KR.pint = x.material; } }); }
+    (GS.KRIDER.motos[id].ru || []).forEach((q, i) => { const w = sub('krider', id + (i ? '_rt' : '_rd')); if (w) { w.position.set(0, q[0], q[1]); KR.moto.add(w); P.wh.push(w); } });      /* ruedas redondas, sueltas: giran con la velocidad */
+    if (id === 'moto_trineo') { const st = kb('reno'); if (st) { st.position.set(0, 0, -1.75); KR.moto.add(st); P.reno = st; P.renoY = 0; } }
     krTint(KR.tint); krPose();
   }
   function krTint(hex) { KR.tint = hex || null; if (KR.pint) KR.pint.color.set(hexN(hex || GS.KRIDER.motos[KR.motoId].col || '#ffffff')); }
-  function krWear(w) {      /* casco: los nuestros (c0, casco_*) o una cabeza de la librería (cab_*); torso (a0 = buzo rojo, tor_*) y piernas (p0, pie_*) */
-    const want = { head: w.casco && w.casco.indexOf('cab_') === 0 ? w.casco.slice(4) : null, helm: w.casco && w.casco.indexOf('cab_') === 0 ? null : (w.casco || 'c0'), tor: w.arriba && w.arriba.indexOf('tor_') === 0 ? w.arriba.slice(4) : 'Rojo', pie: w.pant && w.pant.indexOf('pie_') === 0 ? w.pant.slice(4) : 'Casual_2' };
-    ['tor', 'pie'].forEach(k => { if (KR.ids[k] === want[k]) return; if (KR[k]) KR.inner.remove(KR[k]); const r = sub('krider', 'kr_' + k + '_' + want[k]); KR[k] = r; KR.ids[k] = want[k]; if (r) { r.userData.frames = r.children.slice(); KR.inner.add(r); } });
-    if (KR.ids.head !== want.head) { if (KR.head) KR.inner.remove(KR.head); KR.head = want.head ? sub('krider', 'kr_cab_' + want.head) : null; KR.ids.head = want.head; if (KR.head) KR.inner.add(KR.head); }
-    if (KR.ids.helm !== want.helm) { if (KR.helm) KR.inner.remove(KR.helm); KR.helm = null; KR.ids.helm = want.helm; P.flop = [];
-      if (want.helm) { const pc = want.helm === 'c0' ? sub('repartidor', 'rep_cabeza') : sub('vestuario', want.helm);
-        if (pc) { /* el casco se centra sobre la cabeza nueva y se lleva a su tamaño */ const hold = new T.Group(), fit = new T.Group(); pc.position.set(0, 0, 0); pc.rotation.set(0, 0, 0); pc.scale.set(1, 1, 1); pc.updateMatrixWorld(true); const bx = new T.Box3().setFromObject(pc), c = bx.getCenter(new T.Vector3()), sz = bx.getSize(new T.Vector3()), k = 0.5 / Math.max(sz.x, 0.01), h0 = GS.KRIDER.motos[GS.KRIDER.orden[0]].cabeza;
-          fit.scale.set(k, k, k); fit.position.set(h0[0] - c.x * k, h0[1] + 0.2 - (bx.min.y + sz.x * 0.5) * k, h0[2] - 0.02 - c.z * k); fit.add(pc); hold.add(fit); KR.helm = hold; KR.inner.add(hold); pc.traverse(x => { if (/^nav_[abc]$/.test(x.name)) { x.userData.r0 = x.userData.r0 || x.rotation.clone(); P.flop.push(x); } }); } } }
-    krPose();
+  function krWear(w) {      /* cabeza (c0 = casco GameShop, cab_*), torso (a0 = buzo rojo, tor_*) y piernas (p0, pie_*) */
+    const want = { head: w.casco && w.casco.indexOf('cab_') === 0 ? w.casco.slice(4) : 'GS', tor: w.arriba && w.arriba.indexOf('tor_') === 0 ? w.arriba.slice(4) : 'Rojo', pie: w.pant && w.pant.indexOf('pie_') === 0 ? w.pant.slice(4) : 'Casual_2' };
+    ['tor', 'pie'].forEach(k => { if (KR.ids[k] === want[k]) return; if (KR[k]) KR[k].parent.remove(KR[k]); const r = sub('krider', 'kr_' + k + '_' + want[k]); KR[k] = r; KR.ids[k] = want[k]; if (r) { r.userData.frames = r.children.slice(); (k === 'tor' ? KR.up : KR.inner).add(r); } });
+    if (KR.ids.head !== want.head) { if (KR.head) KR.up.remove(KR.head); KR.head = sub('krider', 'kr_cab_' + want.head); KR.ids.head = want.head; if (KR.head) KR.up.add(KR.head); }
+    P.flop = []; krPose();
   }
   function setMoto(id) {      /* cambia el modelo de moto: el scooter clásico o uno de los de motos.glb (todos comparten asiento y manubrio, así el repartidor no se mueve) */
     if (P.kr) return krMoto(id);
