@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const r = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const logo = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'src/logo.png')).toString('base64');
-const js = ['data.js', 'icons.js', 'audio.js', 'world.js', 'minigames.js', 'arcade.js', 'delivery-textos.js', 'delivery-krider.js', 'delivery-kedif.js', 'delivery3d.js', 'delivery.js', 'map3d.js', 'game.js'].map(f => r('src/' + f)).join('\n');
+const js = ['data.js', 'icons.js', 'audio.js', 'world.js', 'minigames.js', 'arcade.js', 'delivery-textos.js', 'delivery-krider.js', 'delivery3d.js', 'delivery.js', 'map3d.js', 'game.js'].map(f => r('src/' + f)).join('\n');
 // Modelos 3D (.glb hechos con los scripts de tools/blender): van adentro del HTML, en base64
 const mdir = path.join(__dirname, 'assets/models'), models = {};
 if (fs.existsSync(mdir)) fs.readdirSync(mdir).filter(f => f.endsWith('.glb')).forEach(f => { models[f.replace('.glb', '')] = fs.readFileSync(path.join(mdir, f)).toString('base64'); });

@@ -4,7 +4,7 @@ Con licencia CC0 (dominio público):
 - Personajes del repartidor: *Ultimate Modular Men Pack*, Quaternius — https://quaternius.com
 - Perros y ciervo: *Ultimate Animated Animal Pack*, Quaternius
 - Peatones: *Cartoon City Massive Pack – Characters* (versión gratuita), RG Poly — https://rg-poly.itch.io
-- Autos, trineo y edificios: *Car Kit*, *Holiday Kit* y *City Kit (Commercial)*, Kenney — https://kenney.nl
+- Autos y trineo: *Car Kit* y *Holiday Kit*, Kenney — https://kenney.nl
 - Árboles: *Ultimate Nature Pack*, Quaternius
 - Moto «Mini»: *Cartoony Purple Motorcycle*, AliceCassie (vía Poly Pizza)
 
@@ -14,4 +14,4 @@ Con licencia Creative Commons Atribución (CC-BY), vía https://poly.pizza:
 - «Motorcycle», jeremy
 
 Los modelos se simplificaron, se repintaron y se posaron para el juego (herramientas en `tools/kenney/`).
-El resto (colectivos, local, Obelisco, carteles y toldos de los comercios) es propio.
+El resto (colectivos, local, Obelisco, edificios) es propio.
