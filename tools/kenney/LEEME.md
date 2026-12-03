@@ -9,3 +9,10 @@ desde el juego, y escribe `assets/models/kautos.glb` (posiciones en enteros de 1
 
 Packs descargados y revisados (todos CC0): Car Kit 3.1, City Kit Commercial 2.1, Mini Characters 2.0, Nature Kit 2.1.
 Por ahora solo se usa el Car Kit.
+
+## Gente (RG Poly)
+
+Los peatones salen de la versión gratuita de **Cartoon City Massive Pack – Characters**, de RG Poly
+(https://rg-poly.itch.io/cartoon-city-massive-pack-characters), con licencia CC0.
+`mk_gente.py` posa cada personaje con el esqueleto y las animaciones del pack (una pose quieta y tres del paso),
+pasa la textura a color por vértice y escribe `assets/models/kgente.glb`.
