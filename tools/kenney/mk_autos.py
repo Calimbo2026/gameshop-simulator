@@ -1,5 +1,5 @@
 import sys; sys.path.insert(0,'tools/kenney')
-import k2,glbio,numpy as np,colorsys,json,struct
+import dec,k2,glbio,numpy as np,colorsys,json,struct
 base='descargas/kenney_car-kit/Models/GLB format/'
 CARS=['sedan','taxi','van','truck','delivery','suv','suv-luxury','hatchback-sports','sedan-sports']
 mats=[];mi={}
@@ -22,6 +22,8 @@ for m in CARS:
     g=k2.group(parts,namer); prims=[]
     for k,(pos,idx,col) in g.items():
         c=[int(k[1:3],16),int(k[3:5],16),int(k[5:7],16)] if k[0]=='c' else [140,172,200] if k=='auto_vidrio' else [200,60,50]
+        VF,idx,_=dec.cluster([pos],idx,np.zeros(len(idx),np.int64),0.07); u,inv=np.unique(idx,return_inverse=True); pos=VF[0][u]; idx=inv.reshape(-1,3)
+        if len(idx)==0: continue
         prims.append((pos,idx,M(k,c)))
     nodes.append(('k_'+m,prims)); print(m,[k for k in g if k[0]!='c'],len(g),sum(len(p[0]) for p in prims))
 glbio.write('/home/claude/gameshop-simulator/assets/models/kautos.glb',nodes,mats,q=0.002)

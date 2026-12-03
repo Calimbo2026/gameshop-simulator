@@ -27,6 +27,8 @@ GS.Delivery3D = (() => {
   const toS = v => (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
   const TPL = {};
   function model(name) { if (!(name in TPL)) TPL[name] = loadGLB(name); const t = TPL[name]; if (!t) return null; const c = t.clone(true), by = {}; c.traverse(n => { if (n.name) by[n.name] = n; }); c.userData.by = by; return c; }
+  /* copia de una sola pieza de un archivo (no del archivo entero): es lo que se usa para la gente, los autos y los bichos, que aparecen todo el tiempo */
+  function sub(file, name) { if (!(file in TPL)) TPL[file] = loadGLB(file); const t = TPL[file], n = t && t.userData.by[name]; return n ? n.clone(true) : null; }
   function loadGLB(name) {
     const b64 = GS.MODELS && GS.MODELS[name]; if (!b64) return null;
     const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
@@ -41,6 +43,7 @@ GS.Delivery3D = (() => {
   }
 
   /* ---------- fábricas por tipo de objeto ---------- */
+  const KCAR = {};
   const KCARS = [0x4a78c8, 0xc84a4a, 0x8a94a2, 0xeeeeee, 0x3f9a84, 0x2f3542, 0xe07a2a, 0x7a1f2a, 0xd8c8a0];
   const CARS = [0x4a78c8, 0xc84a4a, 0x8a94a2, 0xeeeeee, 0x3f9a84], TRUCKS = [0xf2f2f2, 0x2e90d8, 0xf0a020, 0x3bb54a], SHIRT = [0xe10600, 0x2e90d8, 0xf5c518, 0x3bb54a, 0xf2f2f2, 0x8a3fc0], SKINC = [0xe0ac7e, 0xc68a5c, 0xf0c8a0], HAIR = [0x2a1c12, 0x4a3424, 0x15151a, 0xb08040];
   const NPC_ROPA = [0xe10600, 0x2e90d8, 0xf5c518, 0x3bb54a, 0xf2f2f2, 0x8a3fc0, 0xf07020, 0x23232b], NPC_PANT = [0x2f3d5c, 0x3a3a42, 0x6a5a48, 0x1f2a44, 0x8a8e98], NPC_PELO = [0x2a1c12, 0x4a3424, 0x15151a, 0xb08040, 0xc8c8cc, 0x7a3a1c];
@@ -56,11 +59,11 @@ GS.Delivery3D = (() => {
     node.add(new T.Mesh(g, P.vc || (P.vc = curved(new T.MeshLambertMaterial({ vertexColors: true })))));
   }
   /* pieza de la librería libre (perros, reno, árboles): nodo con sus poses en userData.frames; queda visible la primera */
-  function kb(name) { if (!(GS.MODELS && GS.MODELS.kbichos)) return null; const all = model('kbichos'), root = all.userData.by[name]; if (!root) return null; const fr = root.children.slice(); fr.forEach((m, i) => { m.visible = !i; }); root.position.set(0, 0, 0); root.userData.frames = fr; return root; }
+  function kb(name) { if (!(GS.MODELS && GS.MODELS.kbichos)) return null; const root = sub('kbichos', name); if (!root) return null; const fr = root.children.slice(); fr.forEach((m, i) => { m.visible = !i; }); root.position.set(0, 0, 0); root.userData.frames = fr; return root; }
   const kframe = (fr, f) => { for (let i = 0; i < fr.length; i++) fr[i].visible = i === f; };
   function person(v, ci) {      /* peatón de Blender (gente_a..d) con la ropa, el pantalón, el pelo y la piel de color según ci; null si todavía no está el modelo */
     if (GS.MODELS && GS.MODELS.kgente) {      /* gente de la librería libre de RG Poly (CC0): 8 vecinos, cada uno con una pose quieta y tres del paso, que se van alternando */
-      const all = model('kgente'), i = (((v | 0) + (ci | 0) * 3) % 8 + 8) % 8, root = all.userData.by['kg' + i], fr = [0, 1, 2, 3].map(f => all.userData.by['kg' + i + '_f' + f]);
+      const i = (((v | 0) + (ci | 0) * 3) % 8 + 8) % 8, root = sub('kgente', 'kg' + i), fr = root ? root.children.slice() : [];
       if (root && fr[3]) { fr.forEach((m, f) => { m.visible = !f; }); root.position.set(0, 0, 0); const g = new T.Group(); g.add(root); g.userData = { legs: [], arms: [new T.Object3D()], frames: fr, rot: true }; return g; } }
     if (!(GS.MODELS && GS.MODELS.gente)) return null; const all = model('gente'), k = 'abcd'[v % 4], root = all.userData.by['gente_' + k]; if (!root) return null;
     const C = { npc_ropa: NPC_ROPA[ci % 8], npc_pant: NPC_PANT[(ci * 3 + v) % 5], npc_pelo: k === 'd' ? 0xc8c8cc : NPC_PELO[(ci + v) % 6], npc_piel: SKINC[ci % 3], npc_detalle: NPC_ROPA[(ci + 3) % 8] };
@@ -71,7 +74,7 @@ GS.Delivery3D = (() => {
     const g = new T.Group();
     if (k === 'bus' && GS.MODELS && (GS.MODELS.colectivo || GS.MODELS['bus_' + o.line.n])) {      /* colectivo de Blender: un solo modelo, con los colores y las franjas de cada línea; el número lo pone el juego sobre las anclas */
       const uni = !!GS.MODELS.colectivo, m = model(uni ? 'colectivo' : 'bus_' + o.line.n), by = m.userData.by, n = o.line.n, L = o.line; g.add(m);
-      if (uni) { const C = { bus_c1: L.c1, bus_c2: L.c2, bus_c3: L.c3, bus_panel: L.rb, bus_parag: L.pb || L.c2, bus_techo: L.tc || L.c1 }; const dim = h => { const v = hexN(h); return (Math.round((v >> 16) * 0.74) << 16) | (Math.round(((v >> 8) & 255) * 0.74) << 8) | Math.round((v & 255) * 0.76); }; m.traverse(x => { if (x.isMesh && C[x.material.name]) x.material = mat(x.material.name === 'bus_techo' ? dim(C[x.material.name]) : hexN(C[x.material.name])); if (x.name && x.name.indexOf('diag_') === 0) x.visible = x.name === 'diag_' + n; }); }
+      if (uni) { const C = { bus_c1: L.c1, bus_c2: L.c2, bus_c3: L.c3, bus_panel: L.rb, bus_parag: L.pb || L.c2, bus_techo: L.tc || L.c1 }; const dim = h => { const v = hexN(h); return (Math.round((v >> 16) * 0.74) << 16) | (Math.round(((v >> 8) & 255) * 0.74) << 8) | Math.round((v & 255) * 0.76); }; m.traverse(x => { if (x.isMesh && C[x.material.name]) x.material = mat(x.material.name === 'bus_techo' ? dim(C[x.material.name]) : hexN(C[x.material.name])); if (x.name && x.name.indexOf('diag_') === 0) x.visible = x.name === 'diag_' + n; }); m.updateMatrixWorld(true); bake(m); }      /* toda la carrocería en una sola malla */
       const put = (an, w, h, tex, ry) => { if (!by[an]) return null; const mt = curved(new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 })), pl = M(plane(w, h), mt, 0, 0, 0, by[an]); pl.renderOrder = 2; if (ry) pl.rotation.y = ry; pl.translateZ(0.012); return pl; };
       put('ancla_num_tras', 0.62, 0.36, label(n, null, L.rf, 256, 150, 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif')); put('ancla_cartel_tras', 0.34, 0.15, label(n, null, '#ffb020', 256, 110));
       put('ancla_num_izq', 0.8, 0.4, label(n, null, L.sf, 256, 128, 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif'), -Math.PI / 2); put('ancla_num_der', 0.8, 0.4, label(n, null, L.sf, 256, 128, 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif'), Math.PI / 2); put('ancla_cartel', 0.5, 0.17, label(n, null, '#ffb020', 256, 90), Math.PI);
@@ -83,16 +86,11 @@ GS.Delivery3D = (() => {
       blob(g, 1.5, 17); return g;
     }
     if ((k === 'car' || k === 'taxi' || k === 'van') && GS.MODELS && GS.MODELS.kautos) {      /* autos de la librería libre de Kenney (CC0), repintados: taxi negro y amarillo, utilitarios y autos de varios modelos */
-      const all = model('kautos'), by = all.userData.by, taxi = k === 'taxi', van = k === 'van', ci = o._ci != null ? o._ci : (o._ci = Math.floor(Math.random() * CARS.length)), vi = o._vi != null ? o._vi : (o._vi = Math.floor(Math.random() * 6)),
-        node = by['k_' + (taxi ? 'taxi' : van ? (ci % 2 ? 'delivery' : 'van') : ['sedan', 'suv', 'hatchback-sports', 'suv-luxury', 'sedan-sports', 'truck'][vi])];
-      if (node) { const c = taxi ? 0x1c1c20 : van ? [0xf0f0f2, 0xd8dce4, 0x4a78c8, 0xc84a4a, 0xf0f0f2][ci] : KCARS[(ci + vi * 2) % KCARS.length], C = { auto_carro: c, auto_techo: taxi ? 0xf5c518 : c };
-        node.traverse(x => { if (x.isMesh && C[x.material.name] != null) x.material = mat(C[x.material.name]); }); all.updateMatrixWorld(true); const h = new T.Group(); h.add(node); h.updateMatrixWorld(true); bake(h); h.rotation.y = Math.PI; g.add(h);
-        const big = van && ci % 2; blob(g, 1.12, big ? 3.0 : 2.5); g.scale.set(0.7, big ? 0.9 : van ? 1.1 : 0.8, 0.86); return g; } }
-    if ((k === 'car' || k === 'taxi' || k === 'van') && GS.MODELS && GS.MODELS.autos) {      /* autos de Blender: auto chico, sedán (y taxi negro con techo amarillo) y camioneta */
-      const all = model('autos'), by = all.userData.by, taxi = k === 'taxi', van = k === 'van', ci = o._ci != null ? o._ci : (o._ci = Math.floor(Math.random() * CARS.length)), node = by[van ? 'camioneta' : taxi || ci % 2 ? 'sedan' : 'auto'];
-      if (node) { const c = taxi ? 0x1c1c20 : van ? [0xf0f0f2, 0xd8dce4, 0x4a78c8, 0xc84a4a, 0xf0f0f2][ci] : CARS[ci], C = { auto_carro: c, auto_techo: taxi ? 0xf5c518 : c };
-        node.traverse(x => { if (x.isMesh && C[x.material.name] != null) x.material = mat(C[x.material.name]); }); all.updateMatrixWorld(true); bake(node); node.position.set(0, 0, 0); g.add(node); if (taxi && by.taxi_cartel) { by.taxi_cartel.position.set(0, 0, 0); g.add(by.taxi_cartel); }
-        blob(g, van ? 1.2 : 1.08, van ? 3.4 : 2.5); g.scale.set(1.18, 1.25, 1.12); return g; } }
+      const taxi = k === 'taxi', van = k === 'van', ci = o._ci != null ? o._ci : (o._ci = Math.floor(Math.random() * CARS.length)), vi = o._vi != null ? o._vi : (o._vi = Math.floor(Math.random() * 6)),
+        nm = 'k_' + (taxi ? 'taxi' : van ? (ci % 2 ? 'delivery' : 'van') : ['sedan', 'suv', 'hatchback-sports', 'suv-luxury', 'sedan-sports', 'truck'][vi]), c = taxi ? 0x1c1c20 : van ? [0xf0f0f2, 0xd8dce4, 0x4a78c8, 0xc84a4a, 0xf0f0f2][ci] : KCARS[(ci + vi * 2) % KCARS.length], key = nm + c;
+      let h = KCAR[key];      /* cada combinación de modelo y color se arma una sola vez (una malla, un solo dibujo) y después se copia */
+      if (!h) { const node = sub('kautos', nm); if (node) { const C = { auto_carro: c, auto_techo: taxi ? 0xf5c518 : c }; node.traverse(x => { if (x.isMesh && C[x.material.name] != null) x.material = mat(C[x.material.name]); }); h = new T.Group(); h.add(node); h.updateMatrixWorld(true); bake(h); h.rotation.y = Math.PI; KCAR[key] = h; } }
+      if (h) { g.add(h.clone(true)); const big = van && ci % 2; blob(g, 1.12, big ? 3.0 : 2.5); g.scale.set(0.7, big ? 0.9 : van ? 1.1 : 0.8, 0.86); return g; } }
     if (k === 'bus' || k === 'tren') {
       const tren = k === 'tren', L = tren ? 16 : 5.2, hw = 0.45, H0 = tren ? 1.75 : 1.5, c1 = tren ? 0xe6c020 : hexN(o.line.c1), c2 = tren ? 0x2a2a30 : hexN(o.line.c2), y0 = tren ? 0.22 : 0.2;
       M(box(hw * 2, H0, L), mat(c1), 0, y0 + H0 / 2, 0, g); M(box(hw * 2 + 0.02, H0 * (tren ? 0.06 : 0.3), L + 0.02), mat(c2), 0, y0 + H0 * (tren ? 0.5 : 0.15), 0, g);
@@ -445,6 +443,6 @@ GS.Delivery3D = (() => {
       list.forEach(sk => { if (!sk.c[nm]) return; if (sk.scope) { let a = x, ok = false; while (a) { if (sk.scope.indexOf(a.name) >= 0) ok = true; a = a.parent; } if (!ok) return; } col = sk.c[nm]; });
       x.material = col ? (SKM[col] || (SKM[col] = mat(hexN(col)))) : x.userData.m0; });
   }
-  function init(canvas) { if (!ready) build(canvas); return true; }
+  function init(canvas) { if (!ready) { build(canvas); ['kautos', 'kgente', 'kbichos'].forEach(n => { if (GS.MODELS && GS.MODELS[n] && !(n in TPL)) TPL[n] = loadGLB(n); }); } return true; }      /* los modelos que más aparecen se leen al abrir, no en medio de la partida */
   return { ok: true, init, resize, render, setSkin, setMoto, wear, setBloom: v => { useBloom = v; }, info: () => rd ? rd.info.render : null, stats: () => { const c = {}; scene.children.forEach(ch => { if (!ch.visible) return; let n = 0, t = 0; ch.traverseVisible(x => { if (x.isMesh) { n++; t += (x.geometry.index ? x.geometry.index.count : x.geometry.attributes.position.count) / 3; } }); const k = (ch.userData.key || 'fijo').replace(/[0-9_]+$/, ''); c[k] = c[k] || [0, 0, 0]; c[k][0]++; c[k][1] += n; c[k][2] += Math.round(t); }); return c; } };
 })();
