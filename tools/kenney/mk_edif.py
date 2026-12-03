@@ -16,7 +16,7 @@ for n,flip in N:
         P=xf(v)[ix]; nrm=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]); nrm/=np.linalg.norm(nrm,axis=1)[:,None]+1e-12; m=(nrm[:,2]>-0.25)&(nrm[:,1]>-0.6); return v,ix[m],cc[m]
     walls=[used(*vis(*T[m])) for m in T if m!='DarkGrey']; glass=[used(*vis(v,ix,np.full((len(ix),3),255,np.uint8))) for v,ix,_ in [T['DarkGrey']]]
     k=n.replace('Building','e').replace('_','').lower()
-    O.model('ke_%s_a'%k,[walls],xf,cell=0.15/d.max(),cq=0); O.model('ke_%s_b'%k,[walls],xf,cell=0.4/d.max(),cq=0); O.model('ke_%s_v'%k,[glass],lambda V: xf(V)+np.array([0,0,0.02]),cell=0.05/d.max(),cq=0)      # el vidrio se adelanta un poco: si no, queda tapado por los marcos simplificados
+    O.model('ke_%s_a'%k,[walls],xf,cell=0.38/d.max(),cq=0); O.model('ke_%s_b'%k,[walls],xf,cell=0.7/d.max(),cq=0); O.model('ke_%s_v'%k,[glass],lambda V: xf(V)+np.array([0,0,0.02]),cell=0.12/d.max(),cq=0)      # el vidrio se adelanta un poco: si no, queda tapado por los marcos simplificados
     info.append([k]+[round(float(x),2) for x in d])
 out=sys.argv[1] if len(sys.argv)>1 else '/home/claude/gameshop-simulator/'
 O.save(out+'assets/models/kedif.glb','mk_edif: Buildings Pack de Quaternius (CC0)'); print(json.dumps(info))
