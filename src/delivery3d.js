@@ -224,10 +224,14 @@ GS.Delivery3D = (() => {
       M(box(1.0, 0.42, 0.07), glow(0xffffff, { map: subTex(o.name) }), 0, 2.66, 0, g); M(cyl(0.05, 1.4, 8), fe, 0, 3.6, 0, g); const dc = M(cyl(0.42, 0.08, 24), glow(0xf5c518), 0, 4.5, 0, g); dc.rotation.x = Math.PI / 2; M(plane(0.5, 0.5), glow(0xffffff, { map: label('B', null, '#1b2240', 128, 128), transparent: true }), 0, 4.5, 0.05, g);
       M(box(0.9, 0.012, 24), mat(0xe9dcc0), 0, 0.008, 12.5, g); for (let i2 = 0; i2 < 8; i2++) M(box(0.5, 0.014, 0.22), glow(0xf5c518), 0, 0.012, 2 + i2 * 3, g);
       const ar = M(plane(0.5, 0.5), glow(0xffffff, { map: label('⬇', null, '#f5c518', 128, 128), transparent: true }), 0, 1.75, 0.02, g); g.userData.arrow = ar; }
-    else if (k === 'salida') {      /* salida del subte, sobre el andén: puerta iluminada con escalera y cartel verde */
-      const y0 = 0.23; M(box(1.2, 2.5, 0.12), mat(0x5a5666), 0, y0 + 1.25, -4.6, g); M(plane(0.86, 1.9), glow(0xfff2c8), 0, y0 + 0.95, -4.53, g); [0, 1, 2, 3].forEach(i2 => M(box(0.86, 0.12, 0.3), mat(0x8a8494 - i2 * 0x0a0a0a), 0, y0 + 0.06 + i2 * 0.12, -3.5 - i2 * 0.28, g));
-      [-1, 1].forEach(sx => { M(box(0.06, 0.8, 4.3), mat(0x3a8a4a), sx * 0.5, y0 + 0.4, -2.3, g); M(cyl(0.05, 2.9, 8), mat(0x3a3a44), sx * 0.52, y0 + 1.45, 0, g); });
-      M(box(1.0, 0.4, 0.07), glow(0xffffff, { map: label('SALIDA', '#1f8a3a', '#fff', 320, 128) }), 0, y0 + 2.6, 0, g); g.userData.arrow = M(plane(0.5, 0.5), glow(0xffffff, { map: label('⬆', null, '#5dff9b', 128, 128), transparent: true }), 0, y0 + 1.8, 0.02, g); }
+    else if (k === 'salida') {      /* salida del subte: un hueco de escalera cerrado (paredes, techo y fondo) que sube hacia la luz de la calle; el andén termina ahí */
+      const y0 = 0.3, tile = mat(0xd9d4c8), dark = mat(0x4a4654), N2 = 12, LN = 7.2, HT = 2.6;
+      for (let i2 = 0; i2 < N2; i2++) M(box(1.0, 0.2, LN / N2 + 0.02), mat(i2 % 2 ? 0x9a9484 : 0xb0a998), 0, y0 + (i2 + 0.5) * HT / N2, -0.6 - (i2 + 0.5) * LN / N2, g);      /* escalones */
+      for (let i2 = 0; i2 < N2; i2++) M(box(1.0, 0.03, 0.05), glow(0xf2c230), 0, y0 + (i2 + 1) * HT / N2 + 0.005, -0.6 - (i2 + 0.05) * LN / N2, g);
+      [-1, 1].forEach(sx => { M(box(0.14, 5.4, LN + 0.8), tile, sx * 0.6, y0 + 2.7, -0.4 - LN / 2, g); M(box(0.15, 0.3, LN + 0.8), glow(0x2f9a6a), sx * 0.595, y0 + 2.0, -0.4 - LN / 2, g); const hr = M(box(0.05, 0.05, LN + 0.4), mat(0x37a0c8), sx * 0.5, y0 + 2.1, -0.6 - LN / 2, g); hr.rotation.x = Math.atan2(HT, LN); M(box(0.2, 5.4, 0.2), dark, sx * 0.62, y0 + 2.7, 0, g); });
+      M(box(1.4, 0.2, LN + 0.8), dark, 0, y0 + 5.4, -0.4 - LN / 2, g); M(box(1.4, 2.6, 0.2), dark, 0, y0 + 4.2, 0, g);                                                  /* techo y dintel */
+      M(box(1.34, 3.2, 0.1), glow(0xfff6dc), 0, y0 + HT + 1.5, -0.7 - LN, g); M(box(1.6, 6, 0.3), dark, 0, 3, -1.0 - LN, g);
+      M(box(1.0, 0.4, 0.07), glow(0xffffff, { map: label('SALIDA', '#1f8a3a', '#fff', 320, 128) }), 0, y0 + 2.62, 0.12, g); g.userData.arrow = M(plane(0.5, 0.5), glow(0xffffff, { map: label('⬆', null, '#5dff9b', 128, 128), transparent: true }), 0, y0 + 1.8, 0.02, g); }
     return g;
   }
   function keyOf(o, grp) { if (grp === 'obs') return o.k === 'rama' ? 'rama' + o.lane + o.sd : o.k === 'bici' || o.k === 'camionr' ? o.k + o._ci : o.k === 'bus' ? 'bus' + o.line.n : o.k === 'car' ? 'car' + (o._ci != null ? o._ci : (o._ci = Math.floor(Math.random() * CARS.length))) : o.k; if (grp === 'item') return o.k === 'part' ? 'part_' + o.part.id : o.k === 'pow' ? 'pow_' + o.pw : o.k === 'letra' ? 'letra' + o.i : o.k; return o.k === 'parada' ? 'parada' + o.n : o.k === 'boca' ? 'boca' + o.name : o.k === 'gente' ? 'gente' + o.ci + '_' + ((o.ph * 10 | 0) % 4) : o.k === 'kiosco' ? o.k + o.ci : o.k === 'anden' ? 'anden' + o.name : o.k; }
@@ -360,7 +364,7 @@ GS.Delivery3D = (() => {
     sync(S.obs, 'obs', S); sync(S.items, 'item', S); sync(S.scen, 'scen', S);
     live.forEach((m, o) => { if (m.userData.f !== frame) { m.visible = false; (pools[m.userData.key] || (pools[m.userData.key] = [])).push(m); live.delete(o); } });
     /* repartidor */
-    const pl = P.pl, crash = S.mode === 'crash' ? 1 - Math.max(0, S.crashT) / 0.9 : 0, wob = S.stumble > 2.3 ? Math.sin(S.t * 34) * 0.3 * (S.stumble - 2.3) / 0.7 : 0; pl.position.set(S.px, S.y + (S.dip || 0) * 1.5 + Math.min(1, Math.max(0, (Math.abs(S.px) - 1.5) / 0.3)) * (sub ? 0.3 : 0.07), 0); P.body.rotation.z = -S.lean * 0.34 - crash * 1.3 + wob; P.body.rotation.y = -S.lean * 0.18; P.body.rotation.x = S.onG ? (S.gnd > 0.05 && S.gnd < 1.7 ? 0.5 : 0) : -Math.max(-0.25, Math.min(0.25, S.vy * 0.03));
+    const pl = P.pl, crash = S.mode === 'crash' ? 1 - Math.max(0, S.crashT) / 0.9 : 0, wob = S.stumble > 2.3 ? Math.sin(S.t * 34) * 0.3 * (S.stumble - 2.3) / 0.7 : 0; pl.position.set(S.px, S.y + (S.dip || 0) * (S.dip > 0 ? 2.0 : 1.5) + Math.min(1, Math.max(0, (Math.abs(S.px) - 1.5) / 0.3)) * (sub ? 0.3 : 0.07), 0); P.body.rotation.z = -S.lean * 0.34 - crash * 1.3 + wob; P.body.rotation.y = -S.lean * 0.18; P.body.rotation.x = S.onG ? (S.gnd > 0.05 && S.gnd < 1.7 ? 0.5 : 0) : -Math.max(-0.25, Math.min(0.25, S.vy * 0.03));
     if (P.rider) { P.rider.scale.y = S.slide > 0 ? 0.55 : 1; P.rider.position.z = P.riderZ + (S.slide > 0 ? -0.12 : 0); } if (P.up) P.up.rotation.x += ((S.slide > 0 ? -0.95 : S.y > 0 ? 0.12 : 0) - P.up.rotation.x) * 0.3; P.wh.forEach(w => { w.rotation.x -= S.sp * 0.08; }); if (P.bar) P.bar.rotation.y = -S.lean * 0.35;
     pl.visible = !(S.inv > 0 && !S.tut && !S.tr && Math.floor(S.t * 14) % 2); P.shadow.position.set(S.px, (S.gnd || 0) + 0.03, 0); const sh = 1 - Math.min(0.6, (S.y - (S.gnd || 0)) * 0.5); P.shadow.scale.set(0.6 * sh, 1.0 * sh, 1);
     P.aura.visible = !!S.pow.escudo; P.turbo.visible = S.pow.turbo > 0; P.beam.position.x = S.px; P.beam.material.opacity = sub ? 0.5 : Math.max(0, n - 0.3) * 0.8;
@@ -383,7 +387,7 @@ GS.Delivery3D = (() => {
         P.carry.visible = ag < 1.15; P.carryR.visible = ag < 0.7; P.carry.scale.set(sc, sc, sc); P.carryR.scale.set(sc, sc, sc); P.carry.position.set(0, 1.9 + (0.98 - 1.9) * go, 0.1 + 0.26 * go); P.carryR.position.copy(P.carry.position); P.carryR.position.z -= 0.01;
         const bump = ag > 1.05 && ag < 1.35 ? Math.sin((ag - 1.05) / 0.3 * Math.PI) * 0.08 : 0; P.body.scale.set(0.72 + bump, 0.72 + bump, 0.72 + bump); } }
     pl.rotation.y = S.shop ? S.t * 0.9 + 2.6 : 0; if (S.shop) { cam.position.set(0, 1.25, 4.3); cam.lookAt(0, -1.05, 0); return present(); }
-    P.camY = (P.camY || 0) + ((S.y > 1 ? S.y : S.y * 0.3) + (S.dip || 0) * 1.6 - (P.camY || 0)) * 0.2; cam.position.set(S.px * 0.62 + shx, 2.75 + P.camY * 0.8 + shy, 3.75 + k * 0.5); cam.lookAt(S.px * 0.45, 0.55 + P.camY * 0.75, -7);
+    P.camY = (P.camY || 0) + ((S.y > 1 ? S.y : S.y * 0.3) + (S.dip || 0) * (S.dip > 0 ? 1.1 : 1.6) - (P.camY || 0)) * 0.2; cam.position.set(S.px * 0.62 + shx, 2.75 + P.camY * 0.8 + shy, 3.75 + k * 0.5); cam.lookAt(S.px * 0.45, 0.55 + P.camY * 0.75, -7);
     present();
   }
   const SKM = {}, WORN = {};
