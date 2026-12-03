@@ -99,6 +99,10 @@ if __name__=='__main__':
     Ma=Ms.get('Adventurer') or anim.Model('descargas/qm/Adventurer.gltf'); W0=Ma.world('Idle_Neutral',0); ch=W0[[n.get('name') for n in Ma.j['nodes']].index('Chest')][:3,3]
     mo=Ma.parts(None,0,recolor=lambda n,c: {'LightGreen':(225,6,0),'Green':(150,8,6),'Brown':(34,34,40),'Gold':(240,240,244)}.get(n,c),only='Backpack')
     O.model('kr_mochila',[[((v-ch)*S_R*1.45,ix,c) for v,ix,c in mo]],FLIP,cell=0.012)
+    # cara trasera de la mochila (la que mira hacia atrás, +z en el juego): ahí va estampado el logo
+    Vm=np.vstack([FLIP((v-ch)*S_R*1.45)[ix].reshape(-1,3) for v,ix,c in mo]).reshape(-1,3,3); Nm=np.cross(Vm[:,1]-Vm[:,0],Vm[:,2]-Vm[:,0]); Am=np.linalg.norm(Nm,axis=1); Nm=Nm/(Am[:,None]+1e-12); Nm=Nm*np.sign(Nm[:,2:3]+1e-9)
+    zmax=Vm[:,:,2].max(); mk=(np.abs(Nm[:,2])>0.8)&(Vm[:,:,2].mean(1)>zmax-0.06); cen=(Vm[mk].mean(1)*Am[mk,None]).sum(0)/Am[mk].sum(); nn=(Nm[mk]*Am[mk,None]).sum(0); nn/=np.linalg.norm(nn); pts=Vm[mk].reshape(-1,3)
+    info['_mochila']={'c':[round(float(x),3) for x in cen],'n':[round(float(x),3) for x in nn],'w':round(float(np.ptp(pts[:,0])),3),'h':round(float(np.ptp(pts[:,1])),3),'x':[round(float(pts[:,0].min()),3),round(float(pts[:,0].max()),3)],'y':[round(float(pts[:,1].min()),3),round(float(pts[:,1].max()),3)]}; print('mochila',info['_mochila'])
     O.model('kr_tor_Rojo',[posed(Ms['Casual_Hoodie'],PAR[mid],only='_Body',duck=dk,recolor=lambda n,c: (225,6,0) if n=='Purple' else c)[0] for dk in (False,True) for mid in ORDER],FLIP,cell=cell('Body'))      # el buzo de GameShop, rojo
     O.save(out+'krider.glb','mk_rider: personajes de Quaternius (CC0) y motos de Poly Pizza (ver CREDITOS)')
     open(out+'../../src/delivery-krider.js','w').write('/* generado por tools/kenney/mk_rider.py: orden de las poses y datos de cada moto (color original, asiento, anclas del pecho y la cabeza) */\nGS.KRIDER = '+json.dumps({'orden':ORDER,'motos':info},separators=(',',':'))+';\n'); print(json.dumps(info))
