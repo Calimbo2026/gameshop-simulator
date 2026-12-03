@@ -386,6 +386,7 @@ GS.Delivery3D = (() => {
         const ag = S.t - (S.order.gotT || 0), e = x => x * x * (3 - 2 * x), zin = e(Math.min(1, ag / 0.25)), go = e(Math.min(1, Math.max(0, (ag - 0.7) / 0.45))), sc = (0.3 + zin * 0.9 + Math.sin(Math.min(1, ag / 0.4) * Math.PI) * 0.35) * (1 - go * 0.85);
         P.carry.visible = ag < 1.15; P.carryR.visible = ag < 0.7; P.carry.scale.set(sc, sc, sc); P.carryR.scale.set(sc, sc, sc); P.carry.position.set(0, 1.9 + (0.98 - 1.9) * go, 0.1 + 0.26 * go); P.carryR.position.copy(P.carry.position); P.carryR.position.z -= 0.01;
         const bump = ag > 1.05 && ag < 1.35 ? Math.sin((ag - 1.05) / 0.3 * Math.PI) * 0.08 : 0; P.body.scale.set(0.72 + bump, 0.72 + bump, 0.72 + bump); } }
+    if (P.flop && P.flop.length) { const run = S.mode === 'run' ? Math.min(1, S.sp / 14) : 0.25, air = S.y > (S.gnd || 0) + 0.05 ? -0.35 : 0; P.flop.forEach((x, i) => { const r0 = x.userData.r0, k = (i + 1) * 0.5; x.rotation.x = r0.x + (Math.sin(S.t * 9 - i * 0.9) * 0.16 * run + run * 0.22 + air) * k; x.rotation.z = r0.z + (Math.sin(S.t * 5.3 - i * 0.7) * 0.1 * run - S.lean * 0.45) * k; }); }      /* la punta del gorro flamea con la velocidad, se va para atrás al acelerar, acompaña las curvas y se levanta en los saltos */
     pl.rotation.y = S.shop ? S.t * 0.9 + 2.6 : 0; if (S.shop) { cam.position.set(0, 1.25, 4.3); cam.lookAt(0, -1.05, 0); return present(); }
     P.camY = (P.camY || 0) + ((S.y > 1 ? S.y : S.y * 0.3) + (S.dip || 0) * (S.dip > 0 ? 1.1 : 1.6) - (P.camY || 0)) * 0.2; cam.position.set(S.px * 0.62 + shx, 2.75 + P.camY * 0.8 + shy, 3.75 + k * 0.5); cam.lookAt(S.px * 0.45, 0.55 + P.camY * 0.75, -7);
     present();
@@ -400,6 +401,7 @@ GS.Delivery3D = (() => {
     if (!P.rep) return; const by = P.rep.userData.by, ORIG = { casco: ['rep_cabeza'], arriba: ['rep_torso', 'rep_brazos'], pant: ['rep_piernas'] }, ok = GS.MODELS && GS.MODELS.vestuario;
     Object.keys(ORIG).forEach(sl => { const id = ok ? w[sl] : null; if (WORN[sl] && WORN[sl].name === id) return; if (WORN[sl]) { WORN[sl].parent.remove(WORN[sl]); WORN[sl] = null; }
       let pc = null; if (id) { pc = model('vestuario').userData.by[id] || null; if (pc) { (sl === 'pant' ? P.rep : (by.rep_arriba || P.rep)).add(pc); WORN[sl] = pc; } }
+      if (sl === 'casco') { P.flop = []; if (pc) pc.traverse(x => { if (/^nav_[abc]$/.test(x.name)) { x.userData.r0 = x.userData.r0 || x.rotation.clone(); P.flop.push(x); } }); }
       ORIG[sl].forEach(n => { if (by[n]) by[n].visible = !pc; }); });
   }
   function setSkin(list) {      /* pinta moto, casco y traje según lo elegido en el vestidor; sin nada elegido quedan los colores de Blender */

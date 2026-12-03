@@ -200,14 +200,20 @@ def pant_short(): return piernas("pant_short", M("sho_azul", "#1b55d8", 0.8), M(
 def pant_racing(): return piernas("pant_racing", M("prc_negro", "#1b1b20", 0.3), None, M("prc_suela", "#141418", 0.6), rodillera=M("prc_rojo", "#e10600", 0.35), bota=M("prc_bota", "#26262e", 0.35), puntera=M("prc_rojo", "#e10600", 0.35), anillos=[(0.3, M("prc_blanco", "#f4f4f2", 0.4))])
 
 def casco_navidad():
-    # gorro de Papá Noel: borde de piel blanca, gorro rojo que se dobla hacia un costado y pompón
-    r = M("nav_rojo", "#d8141c", 0.7); bl = M("nav_blanco", "#f8f8f6", 0.9)
+    # gorro de Papá Noel blando: borde de piel esponjoso, y la punta en tres tramos articulados (nav_a, nav_b, nav_c) que caen hacia atrás y al costado; el juego los hace flamear
+    r = M("nav_rojo", "#d8141c", 0.8); bl = M("nav_blanco", "#f8f8f6", 0.95)
     p = cara() + [D.esfera("pelo", 0.208, (0, 0.045, 0.9), M("nav_pelo", "#3a2618", 0.8), (1, 1, 1), 12, 8)]; D.cortar(p[-1], (0, 0.1, 0.93), (0, 0.8, -0.6))
     gorro = D.esfera("gorro", 0.222, (0, 0.045, 0.97), r, (1, 1.02, 1), 14, 8); D.cortar(gorro, (0, 0, 1.0), (0, 0, -1)); p.append(gorro)
-    p.append(D.toro("piel", 0.2, 0.062, (0, 0.045, 1.01), bl, rot=(8, 0, 0), seg=18, seg2=8))
-    p.append(D.tubo("cono1", (0, 0.03, 1.08), (0.1, -0.04, 1.36), 0.19, r, 12, r2=0.1)); p.append(D.esfera("codo", 0.1, (0.1, -0.04, 1.36), r, seg=10, anillos=6)); p.append(D.tubo("cono2", (0.1, -0.04, 1.36), (0.3, -0.1, 1.2), 0.1, r, 10, r2=0.045))
-    p.append(D.esfera("pompon", 0.085, (0.32, -0.105, 1.17), bl, seg=10, anillos=6))
-    return D.unir("casco_navidad", p, (0, 0.05, 0.7))
+    p.append(D.toro("piel", 0.2, 0.055, (0, 0.045, 1.01), bl, rot=(8, 0, 0), seg=16, seg2=6))
+    for i in range(12):      # copos alrededor del borde, para que se vea esponjoso
+        an = i * math.pi / 6; p.append(D.esfera("copo", 0.062 + 0.012 * (i % 2), (math.cos(an) * 0.205, 0.045 + math.sin(an) * 0.21, 1.01 + math.sin(an) * 0.028), bl, (1, 1, 0.85), 8, 5))
+    J = [(0, 0.03, 1.07), (0.03, -0.07, 1.3), (0.12, -0.19, 1.41), (0.25, -0.28, 1.33), (0.33, -0.33, 1.16)]; RR = [0.2, 0.135, 0.095, 0.065, 0.045]
+    p.append(D.tubo("tramo0", J[0], J[1], RR[0], r, 12, r2=RR[1])); base = D.unir("casco_navidad", p, (0, 0.05, 0.7))
+    def tramo(n, i, extra=None):
+        q = [D.esfera("nudo", RR[i] * 1.02, J[i], r, seg=10, anillos=6), D.tubo("tramo", J[i], J[i + 1], RR[i], r, 10, r2=RR[i + 1])] + (extra or []); return D.unir(n, q, J[i])
+    pom = [D.esfera("pompon", 0.085, (0.34, -0.335, 1.1), bl, seg=10, anillos=6)] + [D.esfera("pelusa", 0.045, (0.34 + dx, -0.335 + dy, 1.1 + dz), bl, seg=6, anillos=4) for dx, dy, dz in ((0.06, 0, 0.03), (-0.05, 0.03, -0.04), (0, -0.06, 0.02), (0.02, 0.05, 0.05), (0, 0, -0.07))]
+    ta = tramo("nav_a", 1); tb = tramo("nav_b", 2); tc = tramo("nav_c", 3, [D.esfera("punta", RR[4], J[4], r, seg=8, anillos=5)] + pom)
+    D.emparentar([tc], tb); D.emparentar([tb], ta); D.emparentar([ta], base); return base
 def c0():
     bl = M("cl_blanco", "#f4f4f2", 0.4); r = M("cl_rojo", "#e10600", 0.5); vis = M("cl_visor", "#101826", 0.12)
     p = cara() + [cascara(bl), gajo("franja", r, 0.17), D.esfera("antifaz", 0.215, (0, 0.105, 0.935), vis, (1.04, 1.0, 0.44), 14, 6), visera("visera", r, 0.2, 1.035, 0.24, 0.38, -10)]
