@@ -22,3 +22,9 @@ pasa la textura a color por vértice y escribe `assets/models/kgente.glb`.
 `mk_bichos.py` escribe `assets/models/kbichos.glb`:
 - perros (Husky y Shiba Inu, este pasado a blanco y negro) y ciervo del **Ultimate Animated Animal Pack** de Quaternius (https://quaternius.com/packs/ultimateanimatedanimals.html), CC0, con una pose quieta y varias del galope;
 - árboles del **Nature Kit** de Kenney (CC0), con las hojas repintadas de verde.
+
+## Propuesta de repartidor nuevo (todavía no está en el juego)
+
+`combo.py` arma la prueba: personajes modulares de Quaternius (Ultimate Modular Men, CC0; cabeza, torso, piernas y pies
+intercambiables) sentados en motos de Poly Pizza. Motos: la mayoría son de "Poly by Google" y otros autores con licencia
+CC-BY (hay que nombrarlos en los créditos del juego); la violeta de AliceCassie es CC0.
