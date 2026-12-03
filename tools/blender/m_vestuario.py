@@ -199,6 +199,15 @@ def pant_jogger(): return piernas("pant_jogger", M("jog_gris", "#8a8e98", 0.85),
 def pant_short(): return piernas("pant_short", M("sho_azul", "#1b55d8", 0.8), M("sho_rojo", "#e10600", 0.5), M("sho_blanco", "#f4f4f2", 0.5), corto=True, raya=M("sho_blanco", "#f4f4f2", 0.5), media=(M("sho_blanco", "#f4f4f2", 0.5), M("sho_rojo", "#e10600", 0.5)))
 def pant_racing(): return piernas("pant_racing", M("prc_negro", "#1b1b20", 0.3), None, M("prc_suela", "#141418", 0.6), rodillera=M("prc_rojo", "#e10600", 0.35), bota=M("prc_bota", "#26262e", 0.35), puntera=M("prc_rojo", "#e10600", 0.35), anillos=[(0.3, M("prc_blanco", "#f4f4f2", 0.4))])
 
+def casco_navidad():
+    # gorro de Papá Noel: borde de piel blanca, gorro rojo que se dobla hacia un costado y pompón
+    r = M("nav_rojo", "#d8141c", 0.7); bl = M("nav_blanco", "#f8f8f6", 0.9)
+    p = cara() + [D.esfera("pelo", 0.208, (0, 0.045, 0.9), M("nav_pelo", "#3a2618", 0.8), (1, 1, 1), 12, 8)]; D.cortar(p[-1], (0, 0.1, 0.93), (0, 0.8, -0.6))
+    gorro = D.esfera("gorro", 0.222, (0, 0.045, 0.97), r, (1, 1.02, 1), 14, 8); D.cortar(gorro, (0, 0, 1.0), (0, 0, -1)); p.append(gorro)
+    p.append(D.toro("piel", 0.2, 0.062, (0, 0.045, 1.01), bl, rot=(8, 0, 0), seg=18, seg2=8))
+    p.append(D.tubo("cono1", (0, 0.03, 1.08), (0.1, -0.04, 1.36), 0.19, r, 12, r2=0.1)); p.append(D.esfera("codo", 0.1, (0.1, -0.04, 1.36), r, seg=10, anillos=6)); p.append(D.tubo("cono2", (0.1, -0.04, 1.36), (0.3, -0.1, 1.2), 0.1, r, 10, r2=0.045))
+    p.append(D.esfera("pompon", 0.085, (0.32, -0.105, 1.17), bl, seg=10, anillos=6))
+    return D.unir("casco_navidad", p, (0, 0.05, 0.7))
 def c0():
     bl = M("cl_blanco", "#f4f4f2", 0.4); r = M("cl_rojo", "#e10600", 0.5); vis = M("cl_visor", "#101826", 0.12)
     p = cara() + [cascara(bl), gajo("franja", r, 0.17), D.esfera("antifaz", 0.215, (0, 0.105, 0.935), vis, (1.04, 1.0, 0.44), 14, 6), visera("visera", r, 0.2, 1.035, 0.24, 0.38, -10)]
@@ -217,7 +226,7 @@ def exportar_liviano(nombre):
     except Exception as e:
         D.log("liviano no se pudo:", e); D.exportar(nombre)
 
-CASCOS = [casco_integral, casco_gamer, casco_cross, casco_retro, casco_robot, casco_cresta]
+CASCOS = [casco_integral, casco_gamer, casco_cross, casco_retro, casco_robot, casco_cresta, casco_navidad]
 ARRIBAS = [arriba_cuero, arriba_bomber, arriba_hoodie, arriba_remera, arriba_racing, arriba_puffer]
 PANTS = [pant_cargo, pant_jogger, pant_short, pant_racing]
 

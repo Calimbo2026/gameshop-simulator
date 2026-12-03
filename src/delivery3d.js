@@ -290,7 +290,7 @@ GS.Delivery3D = (() => {
     /* repartidor y moto, con formas simples (se reemplazan por los modelos de Blender en las fases 2 y 4) */
     const pl = new T.Group(), body = new T.Group(); pl.add(body); body.scale.set(0.72, 0.72, 0.72); P.pl = pl; P.body = body; scene.add(pl);
     const moto = model('moto');
-    if (moto) { body.add(moto); const by = moto.userData.by; P.wh = [by.rueda_del, by.rueda_tra].filter(Boolean); P.bar = by.moto_manubrio || null; P.seat = by.ancla_asiento ? by.ancla_asiento.position.clone() : null; }
+    if (moto) { body.add(moto); const by = moto.userData.by; P.wh = [by.rueda_del, by.rueda_tra].filter(Boolean); P.bar = by.moto_manubrio || null; P.moto0 = moto; P.wh0 = P.wh; P.bar0 = P.bar; P.seat = by.ancla_asiento ? by.ancla_asiento.position.clone() : null; }
     else { const w1 = M(cyl(0.2, 0.13, 16), mat(0x141418), 0, 0.2, 0.42, body); w1.rotation.z = Math.PI / 2; const w2 = M(cyl(0.2, 0.13, 16), mat(0x141418), 0, 0.2, -0.5, body); w2.rotation.z = Math.PI / 2; P.wh = [w1, w2]; P.whZ = true;
       M(box(0.3, 0.26, 0.9), mat(0xd8d8de), 0, 0.42, 0, body); M(box(0.34, 0.1, 0.5), mat(0x23232b), 0, 0.6, 0.12, body); M(box(0.08, 0.5, 0.08), mat(0x8a8a92), 0, 0.72, -0.44, body); M(box(0.6, 0.05, 0.05), mat(0x23232b), 0, 0.98, -0.44, body); M(box(0.12, 0.06, 0.03), glow(0xff3a30), 0, 0.46, 0.46, body); }
     const rep = model('repartidor');
@@ -391,6 +391,11 @@ GS.Delivery3D = (() => {
     present();
   }
   const SKM = {}, WORN = {};
+  function setMoto(id) {      /* cambia el modelo de moto: el scooter clásico o uno de los de motos.glb (todos comparten asiento y manubrio, así el repartidor no se mueve) */
+    if (!P.moto0 || P.motoId === id) return; const ok = id !== 'm0' && GS.MODELS && GS.MODELS.motos; if (!P.motos && ok) { P.motos = model('motos'); if (P.motos) P.motos.updateMatrixWorld(true); }
+    const node = ok && P.motos ? P.motos.userData.by[id] : null; if (P.motoX) { P.body.remove(P.motoX); P.motoX = null; } P.moto0.visible = !node; P.motoId = id;
+    if (node) { node.position.set(0, 0, 0); P.body.add(node); P.motoX = node; const by = P.motos.userData.by; P.wh = [by[id + '_rueda_del'], by[id + '_rueda_tra']].filter(Boolean); P.bar = null; } else { P.wh = P.wh0; P.bar = P.bar0; }
+  }
   function wear(w) {      /* cambia el casco, la parte de arriba o el pantalón por una pieza del vestuario (null = la original) */
     if (!P.rep) return; const by = P.rep.userData.by, ORIG = { casco: ['rep_cabeza'], arriba: ['rep_torso', 'rep_brazos'], pant: ['rep_piernas'] }, ok = GS.MODELS && GS.MODELS.vestuario;
     Object.keys(ORIG).forEach(sl => { const id = ok ? w[sl] : null; if (WORN[sl] && WORN[sl].name === id) return; if (WORN[sl]) { WORN[sl].parent.remove(WORN[sl]); WORN[sl] = null; }
@@ -403,5 +408,5 @@ GS.Delivery3D = (() => {
       x.material = col ? (SKM[col] || (SKM[col] = mat(hexN(col)))) : x.userData.m0; });
   }
   function init(canvas) { if (!ready) build(canvas); return true; }
-  return { ok: true, init, resize, render, setSkin, wear, setBloom: v => { useBloom = v; }, info: () => rd ? rd.info.render : null, stats: () => { const c = {}; scene.children.forEach(ch => { if (!ch.visible) return; let n = 0, t = 0; ch.traverseVisible(x => { if (x.isMesh) { n++; t += (x.geometry.index ? x.geometry.index.count : x.geometry.attributes.position.count) / 3; } }); const k = (ch.userData.key || 'fijo').replace(/[0-9_]+$/, ''); c[k] = c[k] || [0, 0, 0]; c[k][0]++; c[k][1] += n; c[k][2] += Math.round(t); }); return c; } };
+  return { ok: true, init, resize, render, setSkin, setMoto, wear, setBloom: v => { useBloom = v; }, info: () => rd ? rd.info.render : null, stats: () => { const c = {}; scene.children.forEach(ch => { if (!ch.visible) return; let n = 0, t = 0; ch.traverseVisible(x => { if (x.isMesh) { n++; t += (x.geometry.index ? x.geometry.index.count : x.geometry.attributes.position.count) / 3; } }); const k = (ch.userData.key || 'fijo').replace(/[0-9_]+$/, ''); c[k] = c[k] || [0, 0, 0]; c[k][0]++; c[k][1] += n; c[k][2] += Math.round(t); }); return c; } };
 })();
