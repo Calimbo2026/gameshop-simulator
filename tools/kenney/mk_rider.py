@@ -1,0 +1,85 @@
+import sys; sys.path.insert(0,'tools/kenney')
+import anim,frames,motos,numpy as np,json
+e=anim.eul; K=0.80; S_R=1.0*0.86; HEAD=1.42
+CHARS=['Casual_2','Casual_Hoodie','Worker','Swat','Spacesuit','Punk','Suit','Farmer']
+# por moto (en las unidades del gráfico, antes de K): asiento (y,z), puño (x,y,z), pie (x,y,z), inclinación del torso, apertura de rodillas
+PAR={'k_scooter':dict(seat=(0.92,-0.45),grip=(0.30,1.47,0.17),foot=(0.10,0.36,-0.02),lean=4,knee=0.0),
+     'k_vespa':dict(seat=(0.87,-0.12),grip=(0.30,1.33,0.42),foot=(0.10,0.34,0.30),lean=4,knee=0.0),
+     'k_motoneta':dict(seat=(0.80,-0.22),grip=(0.33,1.25,0.48),foot=(0.10,0.32,0.12),lean=6,knee=0.0),
+     'k_toon':dict(seat=(0.76,-0.22),grip=(0.19,0.92,0.22),foot=(0.20,0.30,-0.22),lean=22,knee=0.55,flip=True),
+     'k_calle':dict(pint=(22,22,22),seat=(0.90,-0.12),grip=(0.30,1.12,0.40),foot=(0.24,0.42,-0.28),lean=20,knee=0.5),
+     'k_cruiser':dict(seat=(0.84,-0.22),grip=(0.38,1.26,0.36),foot=(0.33,0.36,0.22),lean=-4,knee=0.75),
+     'k_chopper':dict(seat=(0.72,-0.36),grip=(0.30,1.10,0.22),foot=(0.30,0.30,0.30),lean=-8,knee=0.8),
+     'k_sport':dict(seat=(0.86,-0.2),grip=(0.25,0.93,0.48),foot=(0.24,0.42,-0.45),lean=42,knee=0.5),
+     'moto_trineo':dict(seat=(0.71,-0.28),grip=(0.2,1.0,0.12),foot=(0.11,0.40,0.22),lean=2,knee=0.0,raw=True)}
+ORDER=[m[0] for m in motos.MOTOS]+['moto_trineo']
+ARM=1.24; EXTRA={'UpperArm.L':e(0,0,0,ARM),'UpperArm.R':e(0,0,0,ARM)}      # brazos un poco más largos: llegan al manubrio sin encorvarse
+def rot(a,b):
+    a=a/np.linalg.norm(a); b=b/np.linalg.norm(b); v=np.cross(a,b); c=float(a@b); s=np.linalg.norm(v); M=np.eye(4)
+    if s<1e-8: return M
+    k=v/s; Kx=np.array([[0,-k[2],k[1]],[k[2],0,-k[0]],[-k[1],k[0],0]]); M[:3,:3]=np.eye(3)+s*Kx+(1-c)*(Kx@Kx); return M
+def ik(A,Tg,l1,l2,pole):
+    d=Tg-A; L=np.linalg.norm(d); L2=min(L,(l1+l2)*0.995); u=d/L; a=(l1*l1-l2*l2+L2*L2)/(2*L2); h=np.sqrt(max(0,l1*l1-a*a)); p=pole-(pole@u)*u; p/=np.linalg.norm(p)+1e-9
+    return A+a*u+h*p, A+u*L2
+def solve(M,par):
+    """devuelve (wrot, mover) para sentar al personaje en la moto: puños en el manubrio y pies en los apoyos"""
+    nm=[n.get('name') for n in M.j['nodes']]; P=lambda W,b: W[nm.index(b)][:3,3].copy(); k=1.0 if par.get('raw') else K
+    seat=np.array([0,par['seat'][0]*k,par['seat'][1]*k]); W0=M.world('Idle_Neutral',0); hip=P(W0,'Hips'); off=seat-S_R*(hip-np.array([0,0.11,0.02]))
+    rig=lambda p: (np.array(p)*k-off)/S_R      # punto de la moto -> espacio del esqueleto
+    lean=par['lean']
+    for it in range(14):
+        wr={'Abdomen':e(lean),'Head':e(-lean*0.75)}; W=M.world('Idle_Neutral',0,wrot=wr,extra=EXTRA); ok=True
+        for sd,sx in (('L',1),('R',-1)):
+            A=P(W,'UpperArm.'+sd); El=P(W,'LowerArm.'+sd); Wr=P(W,'Wrist.'+sd); l1=np.linalg.norm(El-A); l2=np.linalg.norm(Wr-El); g=par['grip']; Tg=rig((g[0]*np.sign(A[0]),g[1]-0.03,g[2]-0.04))
+            if np.linalg.norm(Tg-A)>(l1+l2)*0.97: ok=False
+        if ok: break
+        lean+=3
+    for sd in ('L','R'):
+        A=P(W,'UpperArm.'+sd); El=P(W,'LowerArm.'+sd); Wr=P(W,'Wrist.'+sd); l1=np.linalg.norm(El-A); l2=np.linalg.norm(Wr-El); g=par['grip']; sx=np.sign(A[0]); Tg=rig((g[0]*sx,g[1]-0.03,g[2]-0.04))
+        E2,T2=ik(A,Tg,l1,l2,np.array([sx*0.9,-1.0,-0.25])); R1=rot(El-A,E2-A); wr['UpperArm.'+sd]=R1; wr['LowerArm.'+sd]=rot(R1[:3,:3]@(Wr-El),T2-E2)
+        A=P(W,'UpperLeg.'+sd); Kn=P(W,'LowerLeg.'+sd); An=P(W0,'Foot.'+sd)+np.array([0,0.06,0]); l1=np.linalg.norm(Kn-A); l2=np.linalg.norm(An-Kn); f=par['foot']; sx=np.sign(A[0]); Tg=rig((f[0]*sx,f[1]+0.07,f[2]))
+        K2,T2=ik(A,Tg,l1,l2,np.array([sx*par['knee'],0.55,1.0])); R1=rot(Kn-A,K2-A); wr['UpperLeg.'+sd]=R1; wr['LowerLeg.'+sd]=rot(R1[:3,:3]@(An-Kn),T2-K2)
+    return wr,off,lean
+def posed(M,par,only=None,recolor=None):
+    wr,off,lean=solve(M,par); W=M.world('Idle_Neutral',0,wrot=wr,extra=EXTRA); nm=[n.get('name') for n in M.j['nodes']]
+    P=M.parts('Idle_Neutral',0,recolor=recolor,extra=dict(EXTRA,Head=e(0,0,0,HEAD)),wrot=wr,only=only,follow={'Foot.L':'LowerLeg.L','Foot.R':'LowerLeg.R','PT.L':'LowerLeg.L','PT.R':'LowerLeg.R'},flat=('Foot.L','Foot.R','PT.L','PT.R'))
+    anc={b:(W[nm.index(b)][:3,3]*S_R+off) for b in ('Chest','Head')}
+    G=np.diag([-1.0,1,-1,1])@np.array([[S_R,0,0,off[0]],[0,S_R,0,off[1]],[0,0,S_R,off[2]],[0,0,0,1]]); anc['G']=G@W[nm.index('Head')]
+    return [(v*S_R+off,ix,c) for v,ix,c in P],anc,lean
+FLIP=lambda V: V*np.array([-1,1,-1])      # en el juego el frente es -z
+if __name__=='__main__':
+    out=sys.argv[1] if len(sys.argv)>1 else '/home/claude/gameshop-simulator/assets/models/'
+    O=frames.Out(); info={}
+    for (id,fid,flip,kind,L) in motos.MOTOS:
+        mp=motos.moto(fid,PAR[id].get('flip',flip),L); mp=[(v*K,ix,c) for v,ix,c in mp]
+        # la pintura (el color dominante que no es negro ni gris oscuro) va en una malla aparte, en blanco, para poder teñirla desde el juego
+        C=np.vstack([p[2] for p in mp]).astype(int); A=np.concatenate([np.linalg.norm(np.cross(v[ix][:,1]-v[ix][:,0],v[ix][:,2]-v[ix][:,0]),axis=1) for v,ix,c in mp]); q=C//24; key=q[:,0]*10000+q[:,1]*100+q[:,2]; val=C.max(1); sat=C.max(1)-C.min(1)
+        cand={}
+        for kk,a,vv,ss in zip(key,A,val,sat):
+            if vv>70 and (ss>40 or vv>170): cand[kk]=cand.get(kk,0)+a
+        best=max(cand,key=cand.get); bc=C[key==best].mean(0); near=(np.abs(C-bc).sum(1)<70)&(val>70)
+        if 'pint' in PAR[id]: bc=np.array(PAR[id]['pint']); near=np.abs(C-bc).sum(1)<40
+        pa=[];re=[];o=0
+        for v,ix,c in mp:
+            m=near[o:o+len(ix)]; o+=len(ix)
+            if m.any(): pa.append((v,ix[m],np.full((m.sum(),3),255,np.uint8)))
+            if (~m).any(): re.append((v,ix[~m],c[~m]))
+        O.model(id,[re],FLIP,cell=0.02); O.model(id+'_pint',[pa],FLIP,cell=0.02,cq=0); info[id]={'col':'#%02x%02x%02x'%tuple(int(x) for x in bc)}
+    Ms={c:anim.Model('descargas/qm/%s.gltf'%c) for c in CHARS}
+    cell=lambda part: (0.013 if part=='Head' else 0.03)
+    H0=None
+    for c in CHARS:
+        for part,tag in (('Head','cab'),('Body','tor'),('Legs','pie')):
+            fr=[]
+            for mid in ORDER:
+                P,anc,lean=posed(Ms[c],PAR[mid],only='_'+part)
+                if part=='Legs': P+=posed(Ms[c],PAR[mid],only='_Feet')[0]
+                if part!='Head' or mid==ORDER[0]: fr.append(P)
+                if c==CHARS[0] and part=='Head':
+                    if H0 is None: H0=np.linalg.inv(anc['G'])
+                    k=1 if PAR[mid].get('raw') else K
+                    info.setdefault(mid,{}).update(pecho=[round(float(x),3) for x in FLIP(anc['Chest'])],cabeza=[round(float(x),3) for x in FLIP(anc['Head'])],lean=lean,seat=[round(PAR[mid]['seat'][0]*k,3),round(-PAR[mid]['seat'][1]*k,3)],cab=[round(float(x),4) for x in (anc['G']@H0).ravel()])
+            O.model('kr_%s_%s'%(tag,c),fr,FLIP,cell=cell(part))
+    O.model('kr_tor_Rojo',[posed(Ms['Casual_Hoodie'],PAR[mid],only='_Body',recolor=lambda n,c: (225,6,0) if n=='Purple' else c)[0] for mid in ORDER],FLIP,cell=cell('Body'))      # el buzo de GameShop, rojo
+    O.save(out+'krider.glb','mk_rider: personajes de Quaternius (CC0) y motos de Poly Pizza (ver CREDITOS)')
+    open(out+'../../src/delivery-krider.js','w').write('/* generado por tools/kenney/mk_rider.py: orden de las poses y datos de cada moto (color original, asiento, anclas del pecho y la cabeza) */\nGS.KRIDER = '+json.dumps({'orden':ORDER,'motos':info},separators=(',',':'))+';\n'); print(json.dumps(info))

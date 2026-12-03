@@ -22,7 +22,7 @@ class Model:
         if i not in s._im:
             im=s.j['images'][i]; bv=s.j['bufferViews'][im['bufferView']]; s._im[i]=np.asarray(Image.open(io.BytesIO(s.raw[bv.get('byteOffset',0):bv.get('byteOffset',0)+bv['byteLength']])).convert('RGB'))
         return s._im[i]
-    def world(s,clip=None,t=0,extra=None,follow=None,wrot=None):
+    def world(s,clip=None,t=0,extra=None,follow=None,wrot=None,flat=()):
         j=s.j; loc={i:[np.array(n.get('translation',[0,0,0]),float),np.array(n.get('rotation',[0,0,0,1]),float),np.array(n.get('scale',[1,1,1]),float)] for i,n in enumerate(j['nodes'])}
         if clip:
             a=s.an[clip]; dur=max(s.acc(sm['input']).max() for sm in a['samplers'])
@@ -39,12 +39,15 @@ class Model:
             return W[i]
         R=[w(i) for i in range(len(j['nodes']))]
         if follow:      # huesos sueltos (pies con IK) que deben acompañar a otro hueso: se mueven como si fueran sus hijos
-            R0=s.world(clip,t); nm=[n.get('name') for n in j['nodes']]
-            for c,p in follow.items(): ci,pi=nm.index(c),nm.index(p); R[ci]=R[pi]@np.linalg.inv(R0[pi])@R0[ci]
+            R0=s.world(clip,t,extra); nm=[n.get('name') for n in j['nodes']]
+            for c,p in follow.items():
+                ci,pi=nm.index(c),nm.index(p); N=R[pi]@np.linalg.inv(R0[pi])@R0[ci]
+                if c in flat: Tm=np.eye(4); Tm[:3,3]=N[:3,3]-R0[ci][:3,3]; N=Tm@R0[ci]      # solo se traslada: el pie queda plano
+                R[ci]=N
         return R
-    def parts(s,clip=None,t=0,recolor=None,extra=None,only=None,follow=None,wrot=None):
+    def parts(s,clip=None,t=0,recolor=None,extra=None,only=None,follow=None,wrot=None,flat=()):
         """lista (pos, idx, color sRGB uint8 por triángulo) con la pose del clip en t (0..1)"""
-        j=s.j; W=s.world(clip,t,extra,follow,wrot); out=[]
+        j=s.j; W=s.world(clip,t,extra,follow,wrot,flat); out=[]
         for ni,n in enumerate(j['nodes']):
             if 'mesh' not in n or (only and only not in n.get('name','')): continue
             JM=None
@@ -62,7 +65,7 @@ class Model:
                     im=s.image(j['textures'][pbt['index']]['source']); uv=s.acc(pr['attributes']['TEXCOORD_0']).astype(float); c=uv[ix].mean(1); H_,W_=im.shape[:2]
                     out.append((v,ix,im[np.clip((c[:,1]%1)*H_,0,H_-1).astype(int),np.clip((c[:,0]%1)*W_,0,W_-1).astype(int)])); continue
                 if 'COLOR_0' in pr['attributes'] and recolor is None:
-                    vc=s.acc(pr['attributes']['COLOR_0']).astype(float)[:,:3]; vc=vc/(65535.0 if vc.max()>255 else 255.0 if vc.max()>1.0 else 1.0); c=vc[ix].mean(1); c=np.where(c<=0.0031308,c*12.92,1.055*c**(1/2.4)-0.055)
+                    vc=s.acc(pr['attributes']['COLOR_0']).astype(float)[:,:3]; vc=vc/(65535.0 if vc.max()>255 else 255.0 if vc.max()>1.0 else 1.0); c=vc[ix].mean(1)*np.array(m.get('pbrMetallicRoughness',{}).get('baseColorFactor',[1,1,1,1])[:3]); c=np.where(c<=0.0031308,c*12.92,1.055*c**(1/2.4)-0.055)
                     out.append((v,ix,(c*255).clip(0,255).astype(np.uint8))); continue
                 f=np.array(m.get('pbrMetallicRoughness',{}).get('baseColorFactor',[1,1,1,1])[:3]); c=(np.where(f<=0.0031308,f*12.92,1.055*f**(1/2.4)-0.055)*255).round()
                 if recolor: c=np.array(recolor(m.get('name'),c))
