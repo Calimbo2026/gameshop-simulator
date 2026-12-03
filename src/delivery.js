@@ -40,7 +40,7 @@ GS.Delivery = (() => {
     st.codes.push(h32(code)); let m; if (k === 'x') { st.own = st.own || []; if (st.own.indexOf('mx') < 0) st.own.push('mx'); st.skin = st.skin || {}; st.skin.col = 'mx'; m = X.codigoSkin; } else { st.coins = (st.coins || 0) + CODE_PRIZE[k]; m = fill(X.codigoOk, { n: '<i class="gsc">GS</i> <b>' + CODE_PRIZE[k] + '</b>' }); }
     GS.Store.set('dlv', st); applySkin(); GS.Audio.play('fanfare'); if (GS.track) GS.track('delivery_codigo', { premio: k }); return m; }
   const MIS = { monedas: [150, 300, 600], metros: [1500, 3000, 6000], entregas: [3, 6, 10], techo: [100, 250, 500], casi: [5, 10, 20], poder: [4, 8, 12], salto: [15, 30, 60], unaMonedas: [60, 100, 150], unaMetros: [600, 1000, 1500] }, MIS_R = [40, 80, 150];
-  const TOPS = { car: 1.0, taxi: 1.0, van: 1.5, camionr: 2.1, tren: 2.0 }, OVER = { bici: 1.5, paloma: 1.62, viga: 1.75, cono: 0.5, pozo: 0.5, valla: 0.5, perro: 0.5, perrox: 0.5 }, topM = k => k === 'car' || k === 'taxi' ? 0.4 : 0.25;
+  const TOPS = { car: 1.0, taxi: 1.0, van: 1.5, camionr: 2.1, tren: 2.0 }, OVER = { cajon: 0.5, bici: 1.5, paloma: 1.62, viga: 1.75, cono: 0.5, pozo: 0.5, valla: 0.5, perro: 0.5, perrox: 0.5 }, topM = k => k === 'car' || k === 'taxi' ? 0.4 : 0.25;
   const CAR_TOP = 1.0, INTRO = 3.2, SIDE = 2.12, LX = l => l < 0 ? -SIDE : l > 2 ? SIDE : LANES[l];      /* la vereda (o el andén) hace de cuarto carril cuando hay una boca de subte */
   const store = () => GS.Store.get('dlv') || {};
   function ensureMis(st) { st.mis = (st.mis || []).filter(m => !m.done && MIS[m.id]); st.misLv = st.misLv || {}; let guard = 0; while (st.mis.length < 3 && guard++ < 30) { const id = pick(Object.keys(MIS)); if (st.mis.some(m => m.id === id)) continue; const lv = st.misLv[id] || 0, l2 = Math.min(lv, 2); st.misLv[id] = lv + 1; st.mis.push({ id, g: Math.round(MIS[id][l2] * (1 + Math.max(0, lv - 2) * 0.5)), r: MIS_R[l2], p: 0 }); } return st; }
@@ -81,12 +81,14 @@ GS.Delivery = (() => {
     const st = ensureMis(store()); st.mis.forEach(m => { if (m.id.indexOf('una') === 0) m.p = 0; }); GS.Store.set('dlv', st);
     S = { mode: 'ready', t: 0, dist: 0, sp: 9.5, lane: 1, px: 0, y: 0, vy: 0, slide: 0, lean: 0, obs: [], items: [], scen: [], fx: [], pops: [], nextRow: 6, nextScen: 0, nextPow: rnd(14, 20), rowN: 0,
       gnd: 0, onG: true, score: 0, coins: 0, combo: 0, comboT: 0, dodged: 0, buses: 0, deliveries: 0, pow: { iman: 0, turbo: 0, x2: 0, escudo: 0 }, inv: 0, shake: 0, zone: 0, zoneT: 0, banner: { t: 2.6, s: ZONES[0].name },
-      order: null, orderWait: 2.5, gate: 0, sub: null, subDone: -1, best: st.best || 0, auto: false, crashT: 0, flash: 0, stumble: 0, swT: 9, from: 1, casi: 0, revived: false, scN: 0, mis: JSON.parse(JSON.stringify(st.mis)), bk: { coins: 0, dist: 0, deliv: 0, buses: 0, runs: 0 }, snd: 0, nextLet: 5, letras: st.letras || 0, streak: 0, nextBoca: 230, tr: null, fade: 0, dip: 0, slow: 1, tut: st.tut && !forceTut ? null : { i: 0, t: 0, n: 0, put: false, ok: false } }; forceTut = false; if (S.tut) { S.obs = []; S.items = []; S.nextRow = 1e9; S.orderWait = 1e9; }
+      order: null, orderWait: 2.5, gate: 0, sub: null, subDone: -1, best: st.best || 0, auto: false, crashT: 0, flash: 0, stumble: 0, swT: 9, from: 1, casi: 0, revived: false, scN: 0, mis: JSON.parse(JSON.stringify(st.mis)), bk: { coins: 0, dist: 0, deliv: 0, buses: 0, runs: 0 }, snd: 0, nextPiq: 420, rain: false, rainK: 0, nextLet: 5, letras: st.letras || 0, streak: 0, nextBoca: 230, tr: null, fade: 0, dip: 0, slow: 1, tut: st.tut && !forceTut ? null : { i: 0, t: 0, n: 0, put: false, ok: false } }; forceTut = false; if (S.tut) { S.obs = []; S.items = []; S.nextRow = 1e9; S.orderWait = 1e9; }
     for (let z = 4; z < FAR; z += 5.5) addScen(z);
     S.scen = S.scen.filter(o => !(o.sd === -1 && o.z < 3 && o.k !== 'cruce')); S.scen.push({ k: 'gslocal', sd: -1, z: -6.6, off: 3.66, dep: 14 });      /* la largada es en la puerta del local */
     for (let z = 30; z < FAR - 12; z += 15) spawnRow(z);      /* la calle ya arranca con tránsito: el primer obstáculo llega a los pocos segundos */
   }
-  ZONES.length = 2;
+  ZONES.length = 2;      /* tramos: cada uno cambia lo que hay en la vereda y lo que aparece en la calle */
+  ZONES.push({ id: 'feria', name: TX.zona.feria, bld: [[226, 196, 160], [214, 170, 130], [200, 180, 150], [190, 150, 120]] }, { id: 'plaza', name: TX.zona.plaza, bld: [[214, 186, 150], [200, 160, 150], [226, 196, 160], [176, 150, 160]] }, { id: 'obra', name: TX.zona.obra, bld: [[176, 170, 168], [190, 180, 170], [160, 156, 160], [204, 190, 176]] });
+  const PIQ = o => o.k === 'piquete' && o.z > -3 && o.z < 46;
   const zoneAt = d => ZONES[Math.floor(d / ZLEN) % ZONES.length], zoneIx = d => Math.floor(d / ZLEN) % ZONES.length;
   const DAY = 1800, TOD0 = 0.1, TOD = [
     { t: 0, sky: ['#3d9df5', '#bfe6ff'], fog: [196, 226, 250], road: [78, 78, 88], walk: [208, 198, 180], n: 0, w: 0 },
@@ -100,7 +102,9 @@ GS.Delivery = (() => {
   function pal() {      /* paleta según la hora: va cambiando sola a medida que avanzás */
     if (S.sub) return { sky: ['#0b0b12', '#1a1016'], fog: [30, 24, 36], road: [56, 54, 62], walk: [70, 66, 76], night: 1, warm: 0 };
     const x = todAt(S.dist); let i = 0; while (i < TOD.length - 2 && x >= TOD[i + 1].t) i++; const a = TOD[i], b = TOD[i + 1], t = clamp((x - a.t) / (b.t - a.t), 0, 1);
-    return { sky: [rgb(mix(hex(a.sky[0]), hex(b.sky[0]), t)), rgb(mix(hex(a.sky[1]), hex(b.sky[1]), t))], fog: mix(a.fog, b.fog, t), road: mix(a.road, b.road, t), walk: mix(a.walk, b.walk, t), night: lerp(a.n, b.n, t), warm: lerp(a.w, b.w, t) };
+    const r0 = { sky: [rgb(mix(hex(a.sky[0]), hex(b.sky[0]), t)), rgb(mix(hex(a.sky[1]), hex(b.sky[1]), t))], fog: mix(a.fog, b.fog, t), road: mix(a.road, b.road, t), walk: mix(a.walk, b.walk, t), night: lerp(a.n, b.n, t), warm: lerp(a.w, b.w, t) };
+    if (S.rainK > 0.01) { const k = S.rainK * 0.55, gr = [128, 138, 156]; r0.sky = r0.sky.map(c => rgb(mix(hex(c), gr, k))); r0.fog = mix(r0.fog, gr, k); r0.road = mix(r0.road, [52, 54, 64], k); r0.walk = mix(r0.walk, [130, 128, 130], k); r0.warm *= 1 - k; }      /* lluvia: todo se agrisa */
+    return r0;
   }
   function addScen(z) {
     const zn = zoneAt(S.dist + z), zi = zoneIx(S.dist + z);
@@ -110,6 +114,9 @@ GS.Delivery = (() => {
       const dep = rnd(4.4, 6.4), hh = zn.id === 'corrientes' ? rnd(3.6, 6.5) : zn.id === 'barrio' ? rnd(2, 4.2) : rnd(3, 5.6);
       const sign = Math.random() < (zn.id === 'corrientes' ? 0.8 : 0.5) ? pick(zn.id === 'corrientes' ? TEATROS : SHOPS) : '';
       S.scen.push({ k: 'b', sd, z, dep, h: hh, col: pick(zn.bld), sign, neon: zn.id === 'corrientes' || zn.id === 'noche', sc: pick(['#e10600', '#1f6fd0', '#0f8a5f', '#c9820a', '#8a3fc0']), lit: Math.random() });
+      if (zn.id === 'plaza' && sd === (zi % 2 ? 1 : -1)) { S.scen.pop(); S.scen.push({ k: 'plazap', sd, z, off: 4.5, dep: 6, ci: S.scN % 3 }); if (!clear && Math.random() < 0.5) S.scen.push({ k: 'banco', sd, z: z + 2.5, off: 2.3 }); if (!clear && Math.random() < 0.6) S.scen.push({ k: 'gente', sd, z: z + rnd(0, 5), off: rnd(1.95, 2.3), ci: Math.floor(Math.random() * 6), v: pick([-1, 1]) * rnd(0.8, 1.4), ph: rnd(0, 6) }); return; }
+      if (zn.id === 'feria' && !clear && Math.random() < 0.8) { S.scen.push({ k: 'puesto', sd, z: z + 2.7, off: 2.3, ci: Math.floor(Math.random() * 5), dep: 3 }); if (Math.random() < 0.7) S.scen.push({ k: 'gente', sd, z: z + rnd(0.5, 5), off: 1.85, ci: Math.floor(Math.random() * 6), v: 0, ph: rnd(0, 6) }); return; }
+      if (zn.id === 'obra' && !clear && Math.random() < 0.55) { S.scen.push(Math.random() < 0.6 ? { k: 'andamio', sd, z: z + 2.7, off: 2.62, dep: 6 } : { k: 'volquete', sd, z: z + 2.5, off: 2.1, dep: 3 }); return; }
       const r = clear ? 1 : Math.random();
       if (r < 0.34) S.scen.push({ k: 'arbol', sd, z: z + rnd(0.5, 4) });
       else if (r < 0.52) S.scen.push({ k: 'farol', sd, z: z + rnd(0.5, 4) });
@@ -124,7 +131,7 @@ GS.Delivery = (() => {
   }
 
   /* ---------- obstáculos y coleccionables ---------- */
-  const FULL = { car: 1, taxi: 1, bus: 1, van: 1, tren: 1, bici: 1, camionr: 1, tope: 1 };
+  const FULL = { car: 1, taxi: 1, bus: 1, van: 1, tren: 1, bici: 1, camionr: 1, tope: 1, piquete: 1 };
   function mk(k, lane, z, o) { const b = { k, lane, x: LANES[lane], z, len: 2.3, v: 0, hit: false, passed: false }; if (k === 'bus') { b.len = BUS_LEN; b.line = pick(BUS_LINES); } if (k === 'van') b.len = 3; if (k === 'camionr') { b.len = 4.2; b._ci = Math.floor(Math.random() * 4); } if (k === 'bici') { b.len = 1.3; b._ci = Math.floor(Math.random() * 4); } if (k === 'perrox') { b.len = 0.7; b.dir = lane === 0 ? 1 : lane === 2 ? -1 : pick([-1, 1]); b.x = -b.dir * 1.9; b.cross = true; } if (k === 'rampa') b.len = RAMP_LEN; if (k === 'rama') { b.len = 0.9; b.sd = lane === 0 ? -1 : lane === 2 ? 1 : (Math.random() < 0.5 ? -1 : 1); } if (k === 'cono' || k === 'pozo' || k === 'valla' || k === 'barrera' || k === 'paloma' || k === 'perro') { b.len = 0.7; b.v = 0; } if (k === 'paloma') b.v = -2; return Object.assign(b, o || {}); }
   function roofRun(z) {      /* un camión-rampa y una fila de colectivos; en el carril de al lado, otra fila desfasada, para pasar de techo en techo */
     const a = pick([0, 1, 2]), b = a === 0 ? 1 : a === 2 ? 1 : pick([0, 2]), n = 3 + Math.floor(Math.random() * 2), step = BUS_LEN + 0.3, la = BUS_LINES[Math.floor(Math.random() * BUS_LINES.length)], lb = pick(BUS_LINES);
@@ -136,8 +143,10 @@ GS.Delivery = (() => {
   }
   function spawnRow(z) {
     if (S.dist > 50 && !S.extra && Math.random() < 0.17) return roofRun(z);
+    const zid = zoneAt(S.dist + z).id;
+    if (zid === 'obra' && Math.random() < 0.22) { const l = pick([0, 2]); for (let i = 0; i < 5; i++) S.obs.push(mk(i % 2 ? 'valla' : 'cono', l, z + i * 2.6)); S.obs.push(mk('pozo', 1, z + 5)); for (let i = 0; i < 6; i++) S.items.push({ k: 'part', part: COIN, lane: 2 - l, x: LANES[2 - l], z: z + i * 2, yh: 0.55 }); S.extra = 10; S.rowN++; return; }      /* carril cerrado por obra */
     S.rowN++; const hard = clamp((S.sp - 9.5) / 11, 0, 1), free = Math.floor(Math.random() * 3), r = Math.random(), lanes = [0, 1, 2];
-    const veh = () => { const q = Math.random(); return q < 0.26 ? 'bus' : q < 0.44 ? 'taxi' : q < 0.54 ? 'van' : q < 0.64 ? 'camionr' : q < 0.76 ? 'bici' : 'car'; }, low = () => pick(['cono', 'pozo', 'valla', 'perro']), high = () => pick(['rama', 'paloma']);
+    const veh = () => { const q = Math.random(); if (zid === 'feria') return q < 0.3 ? 'camionr' : q < 0.55 ? 'van' : q < 0.8 ? 'bici' : 'car'; if (zid === 'plaza') return q < 0.2 ? 'bus' : q < 0.6 ? 'bici' : q < 0.8 ? 'taxi' : 'car'; return q < 0.26 ? 'bus' : q < 0.44 ? 'taxi' : q < 0.54 ? 'van' : q < 0.64 ? 'camionr' : q < 0.76 ? 'bici' : 'car'; }, low = () => pick(zid === 'feria' ? ['cajon', 'cajon', 'cono', 'perro'] : zid === 'plaza' ? ['perro', 'perro', 'cono', 'valla'] : zid === 'obra' ? ['pozo', 'valla', 'cono', 'pozo'] : ['cono', 'pozo', 'valla', 'perro']), high = () => pick(zid === 'plaza' ? ['paloma', 'paloma', 'rama'] : zid === 'obra' ? ['rama'] : ['rama', 'paloma']);
     if (r < 0.2 + hard * 0.1) {            /* fila de obra: saltar o agacharse, un carril libre */
       const k = Math.random() < 0.55 ? low() : high(); lanes.forEach(l => { if (l !== free) S.obs.push(mk(k === 'perro' ? 'cono' : k, l, z)); });
     } else if (r < 0.27 + hard * 0.12) {   /* un perro que cruza la calle corriendo: se salta o se lo deja pasar */
@@ -203,7 +212,7 @@ GS.Delivery = (() => {
   }
   function step(dt) {
     if (S.mode === 'ready') S.t += dt; if (S.mode === 'intro') { const p0 = S.intro; S.t += dt; S.intro += dt; if (p0 < 0.1 && S.intro >= 0.1) GS.Audio.play('arranque'); if (S.intro > 0.3) GS.Audio.motor(true, clamp((S.intro - 0.3) / 2.6, 0.05, 0.55)); if (S.intro >= INTRO) { S.mode = 'run'; S.intro = 0; } return; } if (S.mode !== 'run') { if (S.mode === 'crash') { S.crashT -= dt; S.shake = Math.max(0, S.shake - dt * 3); if (S.crashT <= 0 && !S.shown) { S.shown = true; showOver(); } } return; }
-    if (S.tut) tutStep(dt); dt *= S.slow || 1; if (S.slowT > 0) { S.slowT -= dt; dt *= 0.3; } if (S.boom && (S.boom.t += dt * 2.2) > 1) S.boom = null; if (S.letFx) { S.letFx.t += dt / (S.slowT > 0 ? 0.3 : 1); if (S.letFx.t > 4) S.letFx = null; } if (S.done && (S.done.t -= dt) <= 0) S.done = null;
+    S.rainK += ((S.rain && !S.sub ? 1 : 0) - S.rainK) * Math.min(1, dt * 0.8); if (S.tut) tutStep(dt); dt *= S.slow || 1; if (S.slowT > 0) { S.slowT -= dt; dt *= 0.3; } if (S.boom && (S.boom.t += dt * 2.2) > 1) S.boom = null; if (S.letFx) { S.letFx.t += dt / (S.slowT > 0 ? 0.3 : 1); if (S.letFx.t > 4) S.letFx = null; } if (S.done && (S.done.t -= dt) <= 0) S.done = null;
     if (S.tr) { const r = S.tr; r.t += dt; const D = r.k === 'out' ? 0.5 : 0.6; S.fade = r.t < D ? Math.min(1, r.t / (D - 0.12)) : Math.max(0, 1 - (r.t - 0.6) / 0.5); S.dip = r.sw ? 0 : (r.k === 'in' ? -1 : 1) * Math.min(1, r.t / D); if (!r.sw && r.t >= 0.6) { r.sw = true; if (r.k === 'in') enterSub(); else exitSub(); } if (r.t >= 1.1) { S.tr = null; S.fade = 0; S.dip = 0; } }
     S.t += dt; const turbo = S.pow.turbo > 0, top = 9.5 + Math.min(11.5, S.dist / 190);
     S.sp = lerp(S.sp, top + (turbo ? 7 : 0), dt * 1.4); const dz = S.sp * dt; S.dist += dz;
@@ -217,15 +226,18 @@ GS.Delivery = (() => {
     S.slide = Math.max(0, S.slide - dt); S.stumble = Math.max(0, S.stumble - dt); S.swT += dt; if (gnd >= BUS_TOP - 0.1 && S.onG) mis('techo', dz); if ((S.snd -= dt) <= 0) { S.snd = 0.12; GS.Audio.motor(true, clamp((S.sp - 9) / 19, 0, 1)); } S.inv = Math.max(0, S.inv - dt); S.shake = Math.max(0, S.shake - dt * 3); S.flash = Math.max(0, S.flash - dt);
     ['iman', 'turbo', 'x2'].forEach(k => { S.pow[k] = Math.max(0, S.pow[k] - dt); });
     if ((S.comboT -= dt) <= 0) S.combo = 0; if (S.banner) { S.banner.t -= dt; if (S.banner.t <= 0) S.banner = null; }
-    const zi = zoneIx(S.dist); if (zi !== S.zone) { S.zone = zi; if (!S.sub && !S.tut) S.banner = { t: 2.6, s: ZONES[zi].name }; }
+    const zi = zoneIx(S.dist); if (zi !== S.zone) { S.rain = S.dist > 300 && Math.random() < 0.3; S.zone = zi; if (!S.sub && !S.tut) S.banner = { t: 2.6, s: ZONES[zi].name }; }
     { const tq = todAt(S.dist), ph = tq < 0.4 ? 0 : tq < 0.66 ? 1 : tq < 0.92 ? 2 : 0, dayN = Math.floor(S.dist / DAY + TOD0 + 0.08);      /* aviso corto al cambiar la luz; si diste toda la vuelta al reloj, logro */
       if (ph !== S.ph) { if (S.ph != null && !S.sub) S.banner = { t: 2.4, s: TX.hora[ph] }; S.ph = ph; }
       if (dayN >= 1 && !S.workaholic) { S.workaholic = true; S.coins += 200; S.banner = { t: 3.4, s: TX.logro.workaholic }; GS.Audio.play('fanfare'); const st = store(); st.logros = st.logros || {}; st.logros.workaholic = 1; GS.Store.set('dlv', st); if (GS.track) GS.track('delivery_logro', { logro: 'workaholic' }); } }
     /* mundo */
     { const gt = S.scen.find(o => o.acc && o.z <= 1.6 && o.z > -3), side = S.lane < 0 || S.lane > 2;      /* llegaste a la boca (o a la salida) por la vereda: escalera y cambio de mundo */
       if (gt && !S.tr && side && (gt.sd < 0) === (S.lane < 0)) { gt.acc = 0; S.tr = { k: S.sub ? 'out' : 'in', t: 0, sw: false }; S.inv = 3; GS.Audio.play('whoosh'); }
-      else if (side && !S.tr && !gate() && !gt) { S.lane = S.lane < 0 ? 0 : 2; }
-      if (!S.sub && !S.tut && !S.tr && S.dist + FAR - 12 >= S.nextBoca) { S.nextBoca = S.dist + FAR + rnd(560, 760); const sd = pick([-1, 1]); S.scen = S.scen.filter(o => !(o.sd === sd && o.z > FAR - 50 && o.k !== 'b')); S.noSide = { sd, d: S.dist + FAR }; { const e = sd < 0 ? 0 : 2; S.obs = S.obs.filter(o => !(o.lane === e && o.z > FAR - 50)); S.items = S.items.filter(o => !(o.lane === e && o.z > FAR - 50)); }      /* el carril que lleva a la boca queda libre */
+      else if (side && !S.tr && !gate() && !gt && !S.obs.some(PIQ)) { S.lane = S.lane < 0 ? 0 : 2; S.inv = Math.max(S.inv, 0.9); }
+      if (!S.sub && !S.tut && !S.tr && S.dist > S.nextPiq && !S.scen.some(o => o.acc) && S.nextBoca - S.dist > 190) { S.nextPiq = S.dist + rnd(560, 820); const sd = pick([-1, 1]), z = FAR - 10, e = sd < 0 ? 0 : 2;
+        S.obs = S.obs.filter(o => o.z < z - 30); S.items = S.items.filter(o => o.z < z - 36); S.scen = S.scen.filter(o => !(o.sd === sd && o.z > z - 40 && o.k !== 'b' && o.k !== 'plazap')); S.noSide = { sd, d: S.dist + FAR + 8 }; S.obs.push(mk('piquete', 1, z, { len: 2.4, wide: 1, x: 0, sd })); S.nextRow = Math.max(S.nextRow, 14);
+        for (let i = 0; i < 13; i++) { const zz = z - 32 + i * 3, k = clamp((zz - (z - 24)) / 8, 0, 1); S.items.push({ k: 'part', part: i === 12 ? COIN10 : COIN, lane: e, x: lerp(LANES[e], sd * SIDE, k), z: zz, yh: 0.55 }); } }
+      if (!S.sub && !S.tut && !S.tr && !S.obs.some(PIQ) && S.dist + FAR - 12 >= S.nextBoca) { S.nextBoca = S.dist + FAR + rnd(560, 760); const sd = pick([-1, 1]); S.scen = S.scen.filter(o => !(o.sd === sd && o.z > FAR - 50 && o.k !== 'b')); S.noSide = { sd, d: S.dist + FAR }; { const e = sd < 0 ? 0 : 2; S.obs = S.obs.filter(o => !(o.lane === e && o.z > FAR - 50)); S.items = S.items.filter(o => !(o.lane === e && o.z > FAR - 50)); }      /* el carril que lleva a la boca queda libre */
         { const z0 = FAR - 12, e = sd < 0 ? 0 : 2; for (let i = 0; i < 12; i++) { const zz = z0 - 34 + i * 3, k = clamp((zz - (z0 - 24)) / 8, 0, 1); S.items.push({ k: 'part', part: COIN, lane: e, x: lerp(LANES[e], sd * SIDE, k), z: zz, yh: 0.55 }); } }
         S.scen.push({ k: 'boca', sd, z: FAR - 12, acc: 1, dep: 6, off: SIDE, name: STATIONS[(S.stN = (S.stN || 0) + 1) % STATIONS.length] }); } }
     if (S.sub) stepSub(dt, dz); else { S.nextRow -= dz; if (S.nextRow <= 0) { spawnRow(FAR - 12); S.nextRow = clamp(17 - S.sp * 0.22, 11.5, 15) + rnd(0, 3) + (S.extra || 0); S.extra = 0; S.nextRow += 5 * Math.min(2, S.obs.filter(o => o.z > FAR - 14 && (o.k === 'bus' || o.k === 'van')).length); }      /* detrás de un vehículo alto, la fila siguiente viene más lejos: así se llega a ver */ }
@@ -240,7 +252,7 @@ GS.Delivery = (() => {
       if (o.k === 'rampa') continue;
       if (!o.passed && o.z + o.len / 2 < -0.6) { o.passed = true; if (!o.hit) { S.dodged++; if (o.k === 'bus') S.buses++; } }
       if (o.hit || o.graze || o.z - o.len / 2 > 0.32 || o.z + o.len / 2 < -0.15 || (o.wide ? Math.abs(S.px) > 1.62 : Math.abs(o.x - S.px) > 0.5)) continue;
-      const lowK = o.k === 'cono' || o.k === 'pozo' || o.k === 'valla' || o.k === 'perro' || o.k === 'perrox', highK = o.k === 'barrera' || o.k === 'paloma' || o.k === 'rama' || o.k === 'viga';
+      const lowK = o.k === 'cajon' || o.k === 'cono' || o.k === 'pozo' || o.k === 'valla' || o.k === 'perro' || o.k === 'perrox', highK = o.k === 'barrera' || o.k === 'paloma' || o.k === 'rama' || o.k === 'viga';
       if ((TOPS[o.k] && S.y >= TOPS[o.k] - topM(o.k)) || (OVER[o.k] && S.y >= OVER[o.k])) { if (!o.jumped) { o.jumped = true; mis('salto', 1); if (TOPS[o.k]) { S.score += 30; pop('+30', 0, 1.4, '#7fd4ff'); } } continue; }
       if (lowK && S.y > 0.5) { if (!o.jumped) { o.jumped = true; mis('salto', 1); } continue; }
       if ((highK && (S.slide > 0 || S.y > 1.9)) || (o.k === 'bus' && S.y >= BUS_TOP - 0.5)) continue;
@@ -298,14 +310,14 @@ GS.Delivery = (() => {
     const cs = [0, 1, 2].map(cost); let bestL = S.lane; [0, 1, 2].forEach(l => { if (cs[l] < cs[bestL] - 1) bestL = l; });
     if (bestL !== S.lane) act(bestL > S.lane ? 'r' : 'l');
     const o = near(S.lane); if (o && !FULL[o.k] && o.z < 2.2 + S.sp * 0.16) { if (o.k === 'barrera' || o.k === 'paloma' || o.k === 'rama' || o.k === 'viga') { if (S.slide <= 0.25) act('d'); } else if (S.onG) act('u'); }
-    { const gt = S.scen.find(o => o.acc && o.z > 1.5 && o.z < (S.sub ? 30 : 22)); if (S.lane < 0 || S.lane > 2) return; if (gt && S.y < 0.3 && (S.sub || S.autoSub)) { act(gt.sd < 0 ? 'l' : 'r'); return; } }
+    { const gt = S.scen.find(o => o.acc && o.z > 1.5 && o.z < (S.sub ? 30 : 22)); if (S.lane < 0 || S.lane > 2) return; const pq = S.obs.find(o => PIQ(o) && o.z > 1 && o.z < 26); if (pq && S.y < 0.3) { act(pq.sd < 0 ? 'l' : 'r'); return; } if (gt && S.y < 0.3 && (S.sub || S.autoSub)) { act(gt.sd < 0 ? 'l' : 'r'); return; } }
     const dg = S.obs.find(o => o.cross && !o.hit && o.z < 2.4 + S.sp * 0.16 && o.z > -0.3 && Math.abs(o.x - S.px) < 0.8); if (dg && S.onG) act('u');
     const want = S.items.filter(i => i.k === 'entrega' || i.want || i.k === 'pow' || i.k === 'subte').sort((a, b) => a.z - b.z)[0]; if (want && want.z < 16 && want.z > 1 && cs[want.lane] < 8 && Math.abs(want.lane - S.lane) === 1 && cs[S.lane] < 8) act(want.lane > S.lane ? 'r' : 'l');
   }
   function act(k) {
     if (!S) return; if (S.mode === 'ready') { if (!el('dlvShop').hidden) return; S.mode = navigator.webdriver && !window.__intro ? 'run' : 'intro'; S.intro = 0; el('dlvStart').hidden = true; GS.Audio.play('click'); return; } if (S.mode === 'intro') { if (S.intro > 0.5) S.intro = Math.max(S.intro, INTRO - 0.5); return; } if (S.mode !== 'run') return;
     if (S.tut && (k === 'l' || k === 'r')) S.tut.n++;
-    if ((k === 'l' && S.lane === 0) || (k === 'r' && S.lane === 2)) { const gt = gate(), sd = k === 'l' ? -1 : 1; if (gt && gt.sd === sd && S.y < 0.4) { S.from = S.lane; S.lane = sd < 0 ? -1 : 3; } return; }
+    if ((k === 'l' && S.lane === 0) || (k === 'r' && S.lane === 2)) { const sd = k === 'l' ? -1 : 1, gt = gate() || S.obs.find(o => PIQ(o) && o.sd === sd); if (gt && gt.sd === sd && S.y < 0.4) { S.from = S.lane; S.lane = sd < 0 ? -1 : 3; } return; }
     if ((k === 'l' && S.lane > 0) || (k === 'r' && S.lane < 2)) { const old = S.lane; S.from = old; S.swT = 0; S.lane += k === 'l' ? -1 : 1;
       /* cambiaste de carril con un vehículo casi encima: eso vale */
       if (S.obs.some(o => !o.hit && !o.graze && FULL[o.k] && Math.abs(o.x - LANES[old]) < 0.3 && o.z - o.len / 2 > 0.3 && o.z - o.len / 2 < 1.6 + S.sp * 0.05 && S.y < BUS_TOP - 0.5)) casi(pick(TX.casi.justo)); }
@@ -440,6 +452,7 @@ GS.Delivery = (() => {
     if (fx.full && fx.t > 1) txt('🎁 ' + TX.letras.completo, w / 2, y + 58, 14, '#f5c518', 'center', 900); g.globalAlpha = 1; }
   const wordHtml = n => LET.ok ? '<div class="dlv-word">' + LET.map((l, i) => '<img src="' + (i < n ? l.on : l.off).toDataURL() + '" alt="">').join('') + '</div>' : '';
   function drawHud() {
+    if (S.rainK > 0.02) { g.strokeStyle = 'rgba(205,220,255,' + 0.4 * S.rainK + ')'; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < 80; i++) { const x = ((i * 97.3 + S.t * 240) % (w + 80)) - 40, y = ((i * 53.7 + S.t * (900 + (i % 5) * 70)) % (h + 60)) - 30; g.moveTo(x, y); g.lineTo(x - 6, y + 22); } g.stroke(); }
     const pad = 12, top = 10 + (S.safeT || 0);
     rr(pad, top, w * 0.4, 46, 'rgba(10,10,14,.72)', 12); txt(Math.floor(S.score).toLocaleString('es-AR'), pad + 12, top + 18, 22, '#fff', 'left', 900); txt(fill(TX.hud.record, { n: nf(Math.max(S.best, S.score)) }), pad + 12, top + 36, 11, '#c9c9d2', 'left', 700);
     rr(w - pad - 92 - 46, top, 92, 34, 'rgba(10,10,14,.72)', 12); coinIcon(w - pad - 92 - 46 + 20, top + 17, 10); txt(String(S.coins), w - pad - 46 - 46 + 12, top + 18, 16, '#f5c518', 'center', 900);
