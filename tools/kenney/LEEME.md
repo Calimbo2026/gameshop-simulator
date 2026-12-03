@@ -16,3 +16,9 @@ Los peatones salen de la versión gratuita de **Cartoon City Massive Pack – Ch
 (https://rg-poly.itch.io/cartoon-city-massive-pack-characters), con licencia CC0.
 `mk_gente.py` posa cada personaje con el esqueleto y las animaciones del pack (una pose quieta y tres del paso),
 pasa la textura a color por vértice y escribe `assets/models/kgente.glb`.
+
+## Perros, reno y árboles
+
+`mk_bichos.py` escribe `assets/models/kbichos.glb`:
+- perros (Husky y Shiba Inu, este pasado a blanco y negro) y ciervo del **Ultimate Animated Animal Pack** de Quaternius (https://quaternius.com/packs/ultimateanimatedanimals.html), CC0, con una pose quieta y varias del galope;
+- árboles del **Nature Kit** de Kenney (CC0), con las hojas repintadas de verde.
