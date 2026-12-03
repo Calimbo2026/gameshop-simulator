@@ -446,9 +446,10 @@ GS.Delivery3D = (() => {
     KR.bag.position.set(d.pecho[0], d.pecho[1], d.pecho[2]); KR.bag.rotation.x = -d.lean * Math.PI / 180;
   }
   function krMoto(id) {
-    const O = GS.KRIDER.orden, idx = Math.max(0, O.indexOf(id)); id = O[idx]; if (KR.motoId === id) return; KR.motoId = id; KR.idx = idx; while (KR.moto.children.length) KR.moto.remove(KR.moto.children[0]); P.reno = null; P.patas = []; KR.pint = null;
+    const O = GS.KRIDER.orden, idx = Math.max(0, O.indexOf(id)); id = O[idx]; if (KR.motoId === id) return; KR.motoId = id; KR.idx = idx; while (KR.moto.children.length) KR.moto.remove(KR.moto.children[0]); P.wh = []; P.reno = null; P.patas = []; KR.pint = null;
     if (id === 'moto_trineo') { const ms = model('motos'), node = ms && ms.userData.by.moto_trineo; if (node) { ms.updateMatrixWorld(true); node.position.set(0, 0, 0); KR.moto.add(node); const by = ms.userData.by, rn = by.moto_trineo_reno, st = kb('reno'); [0, 1, 2, 3].forEach(i => { if (by['moto_trineo_pata_' + i]) by['moto_trineo_pata_' + i].visible = false; }); if (rn && st) { rn.visible = false; st.position.set(0, 0, -1.5); rn.parent.add(st); P.reno = st; P.renoY = 0; } } }
-    else { const a = sub('krider', id), b = sub('krider', id + '_pint'); if (a) KR.moto.add(a); if (b) { KR.moto.add(b); b.traverse(x => { if (x.isMesh) { x.material = curved(new T.MeshLambertMaterial({ vertexColors: true })); KR.pint = x.material; } }); } }
+    else { const a = sub('krider', id), b = sub('krider', id + '_pint'); if (a) KR.moto.add(a); if (b) { KR.moto.add(b); b.traverse(x => { if (x.isMesh) { x.material = curved(new T.MeshLambertMaterial({ vertexColors: true })); KR.pint = x.material; } }); }
+      (GS.KRIDER.motos[id].ru || []).forEach((q, i) => { const w = sub('krider', id + (i ? '_rt' : '_rd')); if (w) { w.position.set(0, q[0], q[1]); KR.moto.add(w); P.wh.push(w); } }); }      /* ruedas redondas, sueltas: giran con la velocidad */
     krTint(KR.tint); krPose();
   }
   function krTint(hex) { KR.tint = hex || null; if (KR.pint) KR.pint.color.set(hexN(hex || GS.KRIDER.motos[KR.motoId].col || '#ffffff')); }

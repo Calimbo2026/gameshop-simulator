@@ -26,7 +26,9 @@ def shot(parts,out,yaw=140,pitch=14,W=184,H=160,bg=(236,232,224),SS=3):
 import json,re
 kr=json.loads(re.search(r'GS.KRIDER = (.*);',open('/home/claude/gameshop-simulator/src/delivery-krider.js').read()).group(1))
 hx=lambda s:[int(s[i:i+2],16) for i in (1,3,5)]
-for m in kr['orden'][:-1]: shot([tris(m+'_f0'),tris(m+'_pint_f0',hx(kr['motos'][m]['col']))],OUT+m+'.jpg',yaw=140)
+def wheel(m,i):
+    v,c,ix=tris(m+('_rt' if i else '_rd')+'_f0'); p=kr['motos'][m]['ru'][i]; return v+np.array([0,p[0],p[1]]),c,ix
+for m in kr['orden'][:-1]: shot([tris(m+'_f0'),tris(m+'_pint_f0',hx(kr['motos'][m]['col'])),wheel(m,0),wheel(m,1)],OUT+m+'.jpg',yaw=140)
 for c in ['Casual_2','Casual_Hoodie','Worker','Swat','Spacesuit','Punk','Suit','Farmer']:
     shot([tris('kr_cab_%s_f0'%c)],OUT+'cab_%s.jpg'%c,yaw=150,pitch=8); shot([tris('kr_tor_%s_f0'%c)],OUT+'tor_%s.jpg'%c,yaw=150,pitch=8); shot([tris('kr_pie_%s_f0'%c)],OUT+'pie_%s.jpg'%c,yaw=150,pitch=8)
 shot([tris('kr_tor_Rojo_f0')],OUT+'a0.jpg',yaw=150,pitch=8); shot([tris('kr_pie_Casual_2_f0')],OUT+'p0.jpg',yaw=150,pitch=8)

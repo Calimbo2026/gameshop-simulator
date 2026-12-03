@@ -1,5 +1,5 @@
 import sys; sys.path.insert(0,'tools/kenney')
-import anim,frames,motos,numpy as np,json
+import anim,frames,motos,ruedas,numpy as np,json
 e=anim.eul; K=0.80; S_R=1.0*0.86; HEAD=1.42
 CHARS=['Casual_2','Casual_Hoodie','Worker','Swat','Spacesuit','Punk','Suit','Farmer']
 # por moto (en las unidades del gráfico, antes de K): asiento (y,z), puño (x,y,z), pie (x,y,z), inclinación del torso, apertura de rodillas
@@ -52,6 +52,13 @@ if __name__=='__main__':
     O=frames.Out(); info={}
     for (id,fid,flip,kind,L) in motos.MOTOS:
         mp=motos.moto(fid,PAR[id].get('flip',flip),L); mp=[(v*K,ix,c) for v,ix,c in mp]
+        # ruedas: se detectan, se sacan las originales (muchas son poligonales) y se ponen unas redondas, sueltas, para que giren
+        W,kill=ruedas.detect(mp); o=0; mp2=[]
+        for v,ix,c in mp:
+            m=~kill[o:o+len(ix)]; o+=len(ix)
+            if m.any(): mp2.append((v,ix[m],c[m]))
+        mp=mp2; W=sorted(W,key=lambda w:-w[0]); info.setdefault(id,{})['ru']=[[round(float(w[1]),3),round(float(-w[0]),3)] for w in W]      # delantera, trasera: (y, z) en el juego
+        for w,tag in zip(W,('rd','rt')): O.model(id+'_'+tag,[ruedas.rueda(w[2],min(max(w[3],0.1),0.2))],lambda V:V,cq=0)
         # la pintura (el color dominante que no es negro ni gris oscuro) va en una malla aparte, en blanco, para poder teñirla desde el juego
         C=np.vstack([p[2] for p in mp]).astype(int); A=np.concatenate([np.linalg.norm(np.cross(v[ix][:,1]-v[ix][:,0],v[ix][:,2]-v[ix][:,0]),axis=1) for v,ix,c in mp]); q=C//24; key=q[:,0]*10000+q[:,1]*100+q[:,2]; val=C.max(1); sat=C.max(1)-C.min(1)
         cand={}
@@ -64,7 +71,7 @@ if __name__=='__main__':
             m=near[o:o+len(ix)]; o+=len(ix)
             if m.any(): pa.append((v,ix[m],np.full((m.sum(),3),255,np.uint8)))
             if (~m).any(): re.append((v,ix[~m],c[~m]))
-        O.model(id,[re],FLIP,cell=0.02); O.model(id+'_pint',[pa],FLIP,cell=0.02,cq=0); info[id]={'col':'#%02x%02x%02x'%tuple(int(x) for x in bc)}
+        O.model(id,[re],FLIP,cell=0.02); O.model(id+'_pint',[pa],FLIP,cell=0.02,cq=0); info[id]['col']='#%02x%02x%02x'%tuple(int(x) for x in bc)
     Ms={c:anim.Model('descargas/qm/%s.gltf'%c) for c in CHARS}
     cell=lambda part: (0.013 if part=='Head' else 0.03)
     H0=None
