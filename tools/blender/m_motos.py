@@ -99,7 +99,7 @@ MOTOS = [enduro, chopper, deportiva, neon, trineo]
 try:
     for f in MOTOS:
         try:
-            D.limpiar(); r = f(); D.renders("vest_" + r.name, centro=(0, 0.15 if r.name.endswith("trineo") else 0.05, 0.55), dist=3.9 if r.name.endswith("trineo") else 3.0, alto=1.0, res=(400, 400), solo=("tres_cuartos",))
+            D.limpiar(); r = f(); D.renders("vest_" + r.name, centro=(0, 0.5 if r.name.endswith("trineo") else 0.05, 0.55), dist=5.2 if r.name.endswith("trineo") else 3.0, alto=1.0, res=(400, 400), solo=("tres_cuartos",))
         except Exception:
             D.log("ERROR foto", f.__name__); traceback.print_exc()
     D.limpiar()

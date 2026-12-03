@@ -237,7 +237,7 @@ def foto(f, centro, dist):
         D.log("ERROR foto", f.__name__); traceback.print_exc()
 
 try:
-    for f in [c0] + CASCOS: foto(f, (0, 0.06, 0.95), 1.55)
+    for f in [c0] + CASCOS: foto(f, (0, 0.06, 1.02 if f is casco_navidad else 0.95), 1.95 if f is casco_navidad else 1.55)
     for f in [a0] + ARRIBAS: foto(f, (0, 0.2, 0.45), 2.1)
     for f in [p0] + PANTS: foto(f, (0, 0.25, -0.05), 2.1)
     D.limpiar(); arriba = D.ancla("v_arriba", (0, 0, 0.2)); tops = []
