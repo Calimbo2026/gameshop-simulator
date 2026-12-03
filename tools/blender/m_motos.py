@@ -85,15 +85,17 @@ def trineo():
     p.append(D.caja("asiento", (0.44, 0.46, 0.08), (0, -0.3, 0.66), verde, 0.035))
     p.append(D.esfera("bolsa", 0.24, (0, -0.98, 0.72), D.mat("tri_bolsa", "#8a5a30", 0.9), (1, 0.85, 1.05), 12, 8)); p.append(D.toro("bolsa_soga", 0.09, 0.02, (0, -0.98, 0.95), oro, seg=12, seg2=5))
     for x, y, c in ((-0.12, -0.94, verde), (0.1, -1.0, bl), (0.0, -0.9, oro)): p.append(D.caja("regalo", (0.13, 0.13, 0.13), (x, y, 1.0), c, 0.02, rot=(8, 14, 20))); p.append(D.caja("cinta", (0.135, 0.03, 0.135), (x, y, 1.0), rojo, 0.006, rot=(8, 14, 20)))
-    # reno adelante, tirando
-    Y = 1.3; p.append(D.esfera("reno_cuerpo", 0.19, (0, Y, 0.5), marron, (0.8, 1.5, 0.85), 12, 8)); p.append(D.tubo("reno_cuello", (0, Y + 0.2, 0.56), (0, Y + 0.34, 0.8), 0.085, marron, 8, r2=0.07)); p.append(D.esfera("reno_cabeza", 0.11, (0, Y + 0.38, 0.84), marron, (0.85, 1.3, 0.9), 10, 6)); p.append(D.esfera("reno_nariz", 0.04, (0, Y + 0.53, 0.83), nariz, seg=8, anillos=5)); p.append(D.esfera("reno_cola", 0.045, (0, Y - 0.3, 0.56), bl, seg=6, anillos=4))
+    # reno adelante, tirando: es una pieza aparte (moto_trineo_reno) con las cuatro patas sueltas (moto_trineo_pata_0..3) para que el juego lo haga galopar
+    Y = 1.3; q = [D.esfera("reno_cuerpo", 0.19, (0, Y, 0.5), marron, (0.8, 1.5, 0.85), 12, 8), D.tubo("reno_cuello", (0, Y + 0.2, 0.56), (0, Y + 0.34, 0.8), 0.085, marron, 8, r2=0.07), D.esfera("reno_cabeza", 0.11, (0, Y + 0.38, 0.84), marron, (0.85, 1.3, 0.9), 10, 6), D.esfera("reno_nariz", 0.04, (0, Y + 0.53, 0.83), nariz, seg=8, anillos=5), D.esfera("reno_cola", 0.045, (0, Y - 0.3, 0.56), bl, seg=6, anillos=4)]
+    q.append(D.toro("collar", 0.095, 0.02, (0, Y + 0.24, 0.66), rojo, rot=(60, 0, 0), seg=12, seg2=5)); q.append(D.esfera("cascabel", 0.03, (0, Y + 0.3, 0.58), oro, seg=8, anillos=5)); patas = []
     for s in (-1, 1):
-        p.append(D.esfera("reno_oreja", 0.04, (s * 0.1, Y + 0.33, 0.93), marron, (1.2, 0.5, 0.8), 6, 4)); p.append(D.esfera("reno_ojo", 0.018, (s * 0.07, Y + 0.45, 0.88), osc, seg=6, anillos=4))
-        p.append(D.tubo("asta", (s * 0.05, Y + 0.34, 0.93), (s * 0.14, Y + 0.3, 1.14), 0.016, osc, 6)); p.append(D.tubo("asta2", (s * 0.1, Y + 0.32, 1.04), (s * 0.2, Y + 0.36, 1.1), 0.013, osc, 6)); p.append(D.tubo("asta3", (s * 0.14, Y + 0.3, 1.14), (s * 0.1, Y + 0.22, 1.24), 0.012, osc, 6))
-        for dy in (0.18, -0.2): p.append(D.tubo("reno_pata", (s * 0.08, Y + dy, 0.42), (s * 0.08, Y + dy, 0.04), 0.035, marron, 6, r2=0.028)); p.append(D.caja("pezuna", (0.06, 0.07, 0.05), (s * 0.08, Y + dy + 0.01, 0.025), osc, 0.015))
+        q.append(D.esfera("reno_oreja", 0.04, (s * 0.1, Y + 0.33, 0.93), marron, (1.2, 0.5, 0.8), 6, 4)); q.append(D.esfera("reno_ojo", 0.018, (s * 0.07, Y + 0.45, 0.88), osc, seg=6, anillos=4))
+        q.append(D.tubo("asta", (s * 0.05, Y + 0.34, 0.93), (s * 0.14, Y + 0.3, 1.14), 0.016, osc, 6)); q.append(D.tubo("asta2", (s * 0.1, Y + 0.32, 1.04), (s * 0.2, Y + 0.36, 1.1), 0.013, osc, 6)); q.append(D.tubo("asta3", (s * 0.14, Y + 0.3, 1.14), (s * 0.1, Y + 0.22, 1.24), 0.012, osc, 6))
         p.append(D.tubo("rienda", (s * 0.275, 0.31, 1.08), (s * 0.09, Y + 0.05, 0.64), 0.008, oro, 5))
-    p.append(D.toro("collar", 0.095, 0.02, (0, Y + 0.24, 0.66), rojo, rot=(60, 0, 0), seg=12, seg2=5)); p.append(D.esfera("cascabel", 0.03, (0, Y + 0.3, 0.58), oro, seg=8, anillos=5))
-    return cierre(pre, D.unir(pre + "_cuerpo", p, (0, 0, 0)), [])
+    for i, (s, dy) in enumerate(((-1, 0.18), (1, 0.18), (-1, -0.2), (1, -0.2))):
+        patas.append(D.unir(pre + "_pata_%d" % i, [D.tubo("reno_pata", (s * 0.08, Y + dy, 0.44), (s * 0.08, Y + dy, 0.04), 0.035, marron, 6, r2=0.028), D.caja("pezuna", (0.06, 0.07, 0.05), (s * 0.08, Y + dy + 0.01, 0.025), osc, 0.015)], (s * 0.08, Y + dy, 0.44)))
+    reno = D.unir(pre + "_reno", q, (0, Y, 0.5)); D.emparentar(patas, reno)
+    return cierre(pre, D.unir(pre + "_cuerpo", p, (0, 0, 0)), [], [reno])
 
 MOTOS = [enduro, chopper, deportiva, neon, trineo]
 try:
