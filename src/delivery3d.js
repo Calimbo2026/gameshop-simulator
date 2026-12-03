@@ -31,16 +31,17 @@ GS.Delivery3D = (() => {
     const b64 = GS.MODELS && GS.MODELS[name]; if (!b64) return null;
     const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     const dv = new DataView(u8.buffer); if (dv.getUint32(0, true) !== 0x46546c67) return null;
-    const jl = dv.getUint32(12, true), json = JSON.parse(new TextDecoder().decode(u8.subarray(20, 20 + jl))), b0 = 20 + jl + 8, NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, AT = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array };
+    const jl = dv.getUint32(12, true), json = JSON.parse(new TextDecoder().decode(u8.subarray(20, 20 + jl))), b0 = 20 + jl + 8, NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, AT = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array, 5122: Int16Array };
     const acc = i => { const a = json.accessors[i], bv = json.bufferViews[a.bufferView], n = NC[a.type] * a.count, C = AT[a.componentType]; return { arr: new C(u8.buffer.slice(b0 + (bv.byteOffset || 0) + (a.byteOffset || 0), b0 + (bv.byteOffset || 0) + (a.byteOffset || 0) + n * C.BYTES_PER_ELEMENT)), size: NC[a.type] }; };
     const mats = (json.materials || []).map(m => { const pb = m.pbrMetallicRoughness || {}, c = pb.baseColorFactor || [1, 1, 1, 1], e = m.emissiveFactor, lit = e && (e[0] + e[1] + e[2]) > 0.01, col = new T.Color(toS(c[0]), toS(c[1]), toS(c[2])); const mm = curved(lit ? new T.MeshBasicMaterial({ color: col }) : new T.MeshLambertMaterial({ color: col })); mm.name = m.name || ''; return mm; });
-    const nodes = json.nodes.map(n => { let o; if (n.mesh != null) { const prims = json.meshes[n.mesh].primitives.map(pr => { const g = new T.BufferGeometry(), po = acc(pr.attributes.POSITION); g.setAttribute('position', new T.BufferAttribute(po.arr, 3)); if (pr.attributes.NORMAL != null) g.setAttribute('normal', new T.BufferAttribute(acc(pr.attributes.NORMAL).arr, 3)); else g.computeVertexNormals(); if (pr.indices != null) g.setIndex(new T.BufferAttribute(acc(pr.indices).arr, 1)); return new T.Mesh(g, mats[pr.material] || mat(0xffffff)); }); if (prims.length === 1) o = prims[0]; else { o = new T.Group(); prims.forEach(p => o.add(p)); } } else o = new T.Group();
+    const nodes = json.nodes.map(n => { let o; if (n.mesh != null) { const prims = json.meshes[n.mesh].primitives.map(pr => { const g = new T.BufferGeometry(), po = acc(pr.attributes.POSITION); g.setAttribute('position', new T.BufferAttribute(po.arr, 3)); if (pr.indices != null) g.setIndex(new T.BufferAttribute(acc(pr.indices).arr, 1)); if (pr.attributes.NORMAL != null) g.setAttribute('normal', new T.BufferAttribute(acc(pr.attributes.NORMAL).arr, 3)); else g.computeVertexNormals(); return new T.Mesh(g, mats[pr.material] || mat(0xffffff)); }); if (prims.length === 1) o = prims[0]; else { o = new T.Group(); prims.forEach(p => o.add(p)); } } else o = new T.Group();
       o.name = n.name || ''; if (n.translation) o.position.fromArray(n.translation); if (n.rotation) o.quaternion.fromArray(n.rotation); if (n.scale) o.scale.fromArray(n.scale); return o; });
     json.nodes.forEach((n, i) => (n.children || []).forEach(c => nodes[i].add(nodes[c])));
     const root = new T.Group(), by = {}; ((json.scenes && json.scenes[json.scene || 0]) || { nodes: [] }).nodes.forEach(i => root.add(nodes[i])); nodes.forEach(n => { by[n.name] = n; }); root.userData.by = by; return root;
   }
 
   /* ---------- fábricas por tipo de objeto ---------- */
+  const KCARS = [0x4a78c8, 0xc84a4a, 0x8a94a2, 0xeeeeee, 0x3f9a84, 0x2f3542, 0xe07a2a, 0x7a1f2a, 0xd8c8a0];
   const CARS = [0x4a78c8, 0xc84a4a, 0x8a94a2, 0xeeeeee, 0x3f9a84], TRUCKS = [0xf2f2f2, 0x2e90d8, 0xf0a020, 0x3bb54a], SHIRT = [0xe10600, 0x2e90d8, 0xf5c518, 0x3bb54a, 0xf2f2f2, 0x8a3fc0], SKINC = [0xe0ac7e, 0xc68a5c, 0xf0c8a0], HAIR = [0x2a1c12, 0x4a3424, 0x15151a, 0xb08040];
   const NPC_ROPA = [0xe10600, 0x2e90d8, 0xf5c518, 0x3bb54a, 0xf2f2f2, 0x8a3fc0, 0xf07020, 0x23232b], NPC_PANT = [0x2f3d5c, 0x3a3a42, 0x6a5a48, 0x1f2a44, 0x8a8e98], NPC_PELO = [0x2a1c12, 0x4a3424, 0x15151a, 0xb08040, 0xc8c8cc, 0x7a3a1c];
   /* junta en una sola malla (con el color en cada vértice) todas las partes opacas de una pieza: muchas menos órdenes de dibujo por persona o por auto */
@@ -75,6 +76,12 @@ GS.Delivery3D = (() => {
       [4.0, -4.0].forEach((z, i) => { const c = model('subte'); c.rotation.y = Math.PI; c.position.z = z; g.add(c); if (!i && c.userData.by.ancla_cartel) M(plane(0.42, 0.13), glow(0xffffff, { map: label('J. M. de Rosas', null, '#222', 256, 80), transparent: true }), 0, 0, 0, c.userData.by.ancla_cartel); });
       blob(g, 1.5, 17); return g;
     }
+    if ((k === 'car' || k === 'taxi' || k === 'van') && GS.MODELS && GS.MODELS.kautos) {      /* autos de la librería libre de Kenney (CC0), repintados: taxi negro y amarillo, utilitarios y autos de varios modelos */
+      const all = model('kautos'), by = all.userData.by, taxi = k === 'taxi', van = k === 'van', ci = o._ci != null ? o._ci : (o._ci = Math.floor(Math.random() * CARS.length)), vi = o._vi != null ? o._vi : (o._vi = Math.floor(Math.random() * 6)),
+        node = by['k_' + (taxi ? 'taxi' : van ? (ci % 2 ? 'delivery' : 'van') : ['sedan', 'suv', 'hatchback-sports', 'suv-luxury', 'sedan-sports', 'truck'][vi])];
+      if (node) { const c = taxi ? 0x1c1c20 : van ? [0xf0f0f2, 0xd8dce4, 0x4a78c8, 0xc84a4a, 0xf0f0f2][ci] : KCARS[(ci + vi * 2) % KCARS.length], C = { auto_carro: c, auto_techo: taxi ? 0xf5c518 : c };
+        node.traverse(x => { if (x.isMesh && C[x.material.name] != null) x.material = mat(C[x.material.name]); }); all.updateMatrixWorld(true); const h = new T.Group(); h.add(node); h.updateMatrixWorld(true); bake(h); h.rotation.y = Math.PI; g.add(h);
+        const big = van && ci % 2; blob(g, 1.12, big ? 3.0 : 2.5); g.scale.set(0.7, big ? 0.9 : van ? 1.1 : 0.8, 0.86); return g; } }
     if ((k === 'car' || k === 'taxi' || k === 'van') && GS.MODELS && GS.MODELS.autos) {      /* autos de Blender: auto chico, sedán (y taxi negro con techo amarillo) y camioneta */
       const all = model('autos'), by = all.userData.by, taxi = k === 'taxi', van = k === 'van', ci = o._ci != null ? o._ci : (o._ci = Math.floor(Math.random() * CARS.length)), node = by[van ? 'camioneta' : taxi || ci % 2 ? 'sedan' : 'auto'];
       if (node) { const c = taxi ? 0x1c1c20 : van ? [0xf0f0f2, 0xd8dce4, 0x4a78c8, 0xc84a4a, 0xf0f0f2][ci] : CARS[ci], C = { auto_carro: c, auto_techo: taxi ? 0xf5c518 : c };

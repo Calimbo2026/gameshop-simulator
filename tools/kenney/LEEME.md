@@ -1,0 +1,11 @@
+# Modelos libres de Kenney (CC0)
+
+Los autos del tránsito de Hora Pico salen del **Car Kit** de Kenney (https://kenney.nl/assets/car-kit),
+publicado con licencia Creative Commons Zero (CC0): uso libre, también comercial, sin obligación de dar crédito.
+
+`mk_autos.py` toma los GLB originales, pasa la textura de paleta a colores por material, marca la
+carrocería (`auto_carro`), el techo (`auto_techo`) y los vidrios (`auto_vidrio`) para poder repintarlos
+desde el juego, y escribe `assets/models/kautos.glb` (posiciones en enteros de 16 bits).
+
+Packs descargados y revisados (todos CC0): Car Kit 3.1, City Kit Commercial 2.1, Mini Characters 2.0, Nature Kit 2.1.
+Por ahora solo se usa el Car Kit.
