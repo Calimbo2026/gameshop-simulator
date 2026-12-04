@@ -1,13 +1,21 @@
+"""Peatones: los mismos personajes por piezas del repartidor (Ultimate Modular Men, Quaternius, CC0), de pie y caminando.
+Cada pieza (cabeza, torso, piernas) trae 6 poses: quieto, 4 del paso y saludando; el juego combina piezas de distintos personajes."""
 import sys; sys.path.insert(0,'tools/kenney')
-import chars,k2,numpy as np,json,struct
-CH=['10_4_3','11_3_1','1_2_2','2_1_3','3_2_3','4_1_1','5_3_1','8_3_1']
-POSES=[('Idle_A',0.0),('Walk_A',0.0),('Walk_A',0.25),('Walk_A',0.5)]
-import frames
-A=chars.Anim(); O=frames.Out(); H=1.7
-def cell(y): import numpy as np; return np.where(y>H*0.66,H/CH_HEAD,H/CH_BODY)
-CH_HEAD,CH_BODY=float(sys.argv[2]) if len(sys.argv)>2 else 85.0, float(sys.argv[3]) if len(sys.argv)>3 else 40.0
-for ci,c in enumerate(CH):
-    f=chars.D+'Character_%s.glb'%c; fr=[chars.character(f,A,clip,t) for clip,t in POSES]
-    fit=frames.fit(H); xf=lambda V,fit=fit: (lambda P: np.stack([-P[:,2],P[:,1],P[:,0]],1))(fit(V))      # los modelos miran a -x: se giran para mirar a -z
-    O.model('kg%d'%ci,fr,xf,cell=cell)
-O.save(sys.argv[1] if len(sys.argv)>1 else '/home/claude/gameshop-simulator/assets/models/kgente.glb','mk_gente (personajes CC0 de RG Poly, Cartoon City Massive Pack)')
+import anim,frames,numpy as np
+e=anim.eul; HEAD=1.42; H=1.55
+CH=['Casual_2','Casual_Hoodie','Worker','Punk','Suit','Farmer','Beach','Adventurer']
+POSES=[('Idle',0.0),('Walk',0.0),('Walk',0.25),('Walk',0.5),('Walk',0.75),('Wave',0.5)]
+O=frames.Out(); FOLLOW=None
+for c in CH:
+    M=anim.Model('descargas/qm/%s.gltf'%c)
+    if c==CH[0]: print(sorted(M.an))
+    ref=np.vstack([p[0] for p in M.parts('Idle',0)]); s=H/(ref[:,1].max()-ref[:,1].min()); y0=ref[:,1].min()
+    xf=lambda V,s=s,y0=y0: (V-np.array([0,y0,0]))*s*np.array([-1,1,-1])      # mira a -z, como espera el juego
+    for part,tag in (('Head','cab'),('Body','tor'),('Legs','pie')):
+        fr=[]
+        for clip,t in POSES:
+            P=M.parts(clip,t,extra={'Head':e(0,0,0,HEAD)},only='_'+part)
+            if part=='Legs': P+=M.parts(clip,t,only='_Feet')
+            fr.append(P)
+        O.model('kg_%s_%s'%(tag,c),fr,xf,cell=0.028 if part=='Head' else 0.058)
+O.save(sys.argv[1] if len(sys.argv)>1 else '/home/claude/gameshop-simulator/assets/models/kgente.glb','mk_gente: Ultimate Modular Men de Quaternius (CC0)')
