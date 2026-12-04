@@ -63,8 +63,8 @@ GS.Delivery3D = (() => {
   const kframe = (fr, f) => { for (let i = 0; i < fr.length; i++) fr[i].visible = i === f; };
   function person(v, ci) {      /* peatón de Blender (gente_a..d) con la ropa, el pantalón, el pelo y la piel de color según ci; null si todavía no está el modelo */
     if (GS.MODELS && GS.MODELS.kgente) {      /* peatones armados con las mismas piezas que el repartidor (cabeza, torso y piernas de distintos personajes): misma familia, mucha variedad */
-      const N = ['Casual_2', 'Casual_Hoodie', 'Worker', 'Punk', 'Suit', 'Farmer', 'Beach', 'Adventurer'], h = ((v | 0) * 7 + (ci | 0) * 13 + 3) >>> 0, g = new T.Group(), parts = [];
-      [['cab', N[h % 8]], ['tor', N[(h >> 2) % 8]], ['pie', N[(h >> 4) % 8]]].forEach(q => { const r = sub('kgente', 'kg_' + q[0] + '_' + q[1]); if (r) { const fr = r.children.slice(); kframe(fr, 0); r.position.set(0, 0, 0); g.add(r); parts.push(fr); } });
+      const h = ((v | 0) * 7 + (ci | 0) * 13 + 3) >>> 0, N = (h >> 1) % 2 ? ['F_Casual', 'F_Formal', 'F_Punk', 'F_Suit', 'F_Worker', 'F_Adventurer'] : ['Casual_2', 'Casual_Hoodie', 'Worker', 'Punk', 'Suit', 'Beach'], g = new T.Group(), parts = [];      /* mitad mujeres, mitad hombres; las piezas se mezclan dentro de cada grupo */
+      [['cab', N[h % 6]], ['tor', N[(h >> 3) % 6]], ['pie', N[(h >> 6) % 6]]].forEach(q => { const r = sub('kgente', 'kg_' + q[0] + '_' + q[1]); if (r) { const fr = r.children.slice(); kframe(fr, 0); r.position.set(0, 0, 0); g.add(r); parts.push(fr); } });
       if (parts.length === 3) { g.userData = { legs: [], arms: [new T.Object3D()], kparts: parts, rot: true }; return g; } }
     if (!(GS.MODELS && GS.MODELS.gente)) return null; const all = model('gente'), k = 'abcd'[v % 4], root = all.userData.by['gente_' + k]; if (!root) return null;
     const C = { npc_ropa: NPC_ROPA[ci % 8], npc_pant: NPC_PANT[(ci * 3 + v) % 5], npc_pelo: k === 'd' ? 0xc8c8cc : NPC_PELO[(ci + v) % 6], npc_piel: SKINC[ci % 3], npc_detalle: NPC_ROPA[(ci + 3) % 8] };

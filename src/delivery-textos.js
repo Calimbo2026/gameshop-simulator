@@ -26,6 +26,7 @@ GS.DELIVERY_TXT = {
       a0: 'Buzo GameShop', tor_Casual_2: 'Remera', tor_Casual_Hoodie: 'Buzo violeta', tor_Farmer: 'Jardinero', tor_Worker: 'Chaleco reflectivo', tor_Punk: 'Chaleco punk', tor_Suit: 'Traje', tor_Swat: 'Táctico', tor_Spacesuit: 'Espacial',
       p0: 'Jean', pie_Casual_Hoodie: 'Short', pie_Farmer: 'Jardinero', pie_Worker: 'Cargo', pie_Punk: 'Jean roto', pie_Suit: 'De vestir', pie_Swat: 'Táctico', pie_Spacesuit: 'Espacial',
       c0: 'Casco GameShop', cab_Casual_2: 'Sin casco', cab_Casual_Hoodie: 'Sin casco II', cab_Suit: 'Peinado',
+      cab_F_Casual: 'Rubia', cab_F_Suit: 'Melena', cab_F_Punk: 'Cresta violeta', tor_F_Casual: 'Remera blanca', tor_F_Punk: 'Top punk', tor_F_Suit: 'Saco negro', pie_F_Casual: 'Pantalón marrón', pie_F_Punk: 'Jean roto negro', pie_F_Suit: 'De vestir negro',
       cab_Farmer: 'Sombrero', cab_Worker: 'Casco de obra', cab_Punk: 'Cresta roja', cab_Swat: 'Casco táctico', cab_Spacesuit: 'Casco espacial',
       k_scooter: 'Scooter', k_vespa: 'Motoneta clásica', k_motoneta: 'Motoneta celeste', k_toon: 'Mini', k_calle: 'De calle', k_cruiser: 'Cruiser', k_chopper: 'Chopper', k_sport: 'Deportiva', moto_trineo: 'Trineo de Papá Noel', casco_navidad: 'Gorro navideño' },
     devuelto: 'Cambiamos la Tienda: te devolvimos {n} monedas',

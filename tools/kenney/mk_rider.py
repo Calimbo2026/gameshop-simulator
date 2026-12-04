@@ -77,7 +77,8 @@ if __name__=='__main__':
             if (~m).any(): re.append((v,ix[~m],c[~m]))
         O.model(id,[re],FLIP,cell=0.02); O.model(id+'_pint',[pa],FLIP,cell=0.02,cq=0); info[id]['col']='#%02x%02x%02x'%tuple(int(x) for x in bc)
     Ms={c:anim.Model('descargas/qm/%s.gltf'%c) for c in CHARS}
-    cell=lambda part: (0.013 if part=='Head' else 0.03)
+    FEM=['F_Casual','F_Punk','F_Suit']; Ms.update({c:anim.Model('descargas/qw/%s.gltf'%c[2:]) for c in FEM}); CHARS=CHARS+FEM      # tres mujeres del pack compañero
+    cell=lambda part: (0.015 if part=='Head' else 0.038)
     H0=None; GSH=lambda n,c: (242,242,244) if n=='Swat_Black' else (225,6,0) if n=='Swat' else c
     Ms['GS']=Ms['Swat']
     for c in CHARS+['GS']:
